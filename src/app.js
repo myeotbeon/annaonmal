@@ -1,6 +1,6 @@
 // 화면. 들어야 할 말을 굵은 글자로 놓고, 나온 말은 홀쭉하게 만든다.
 import { finder } from '/ear/find.js';
-import { Listener, engine, supported } from '/listen.js';
+import { Listener, engine, microphone, supported } from '/listen.js';
 import { madi, clock, esc, josa, day, size, ends, span, askUrl } from '/ko.js';
 import { fresh } from '/fresh.js';
 import { plan, ics, google } from '/days.js';
@@ -24,14 +24,16 @@ async function copy(text, button) {
 
 // ── 뜨는 화면 하나를 돌려 쓴다 ─────────────────
 const sheet = document.createElement('dialog'); sheet.className = 'sheet'; document.body.append(sheet);
-sheet.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) sheet.acts[b.dataset.act]?.(b); });
+let opened = 0;   // 두 번 두드렸을 때 둘째 두드림이 막 열린 창의 단추를 누르지 않게 한다
+sheet.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !(e.detail > 1 && performance.now() - opened < 500)) sheet.acts[b.dataset.act]?.(b); });
 sheet.addEventListener('close', () => sheet.onend?.());
 function show(title, body, buttons = [], { side = '', onend } = {}) {
-  sheet.onend = null; sheet.acts = { close: () => sheet.close() };
+  const at = sheet.open ? $$('.acts .b', sheet).indexOf(document.activeElement) : -1;
+  sheet.setAttribute('aria-label', title); sheet.onend = null; sheet.acts = { close: () => sheet.close() };
   buttons.forEach(([, act], i) => sheet.acts['b' + i] = act);
   sheet.innerHTML = `<header><b>${title}</b><span>${side}</span><button class="t" data-act="close">닫기</button></header><div class="body">${body}</div>
 <div class="acts">${buttons.map(([label], i) => `<button class="b${i === buttons.length - 1 ? ' on' : ''}" data-act="b${i}">${label}</button>`).join('')}</div>`;
-  if (!sheet.open) sheet.showModal(); sheet.onend = onend; $('.body', sheet).scrollTop = 0;
+  if (!sheet.open) { sheet.showModal(); opened = performance.now(); } sheet.onend = onend; $('.body', sheet).scrollTop = 0; $$('.acts .b', sheet)[at]?.focus();   // 창을 갈아 끼워도 누르던 단추 자리에 초점을 둔다
 }
 
 const stage = $('#stage');
@@ -41,7 +43,11 @@ function desk() {
   const words = new Map(field.words.map(w => [w.id, w]));
   const items = new Map($$('.w', stage).map(li => [li.dataset.id, li])), heard = new Map();
   const head = $('h1', stage), state = $('.state', stage), talk = $('.talk', stage), dock = $('.dock', stage), title = head.innerHTML, idleDock = dock.innerHTML, hint = state.textContent;
+  const busy = () => ['listen', 'closing', 'feed', 'halt'].includes(mode);
+  /** 듣는 중에 새로 고치거나 떠나려 하면 브라우저가 한 번 묻는다. 듣지 않을 때는 걸어 두지 않는다 */
+  const stay = e => e.preventDefault(), guard = on => on ? addEventListener('beforeunload', stay) : removeEventListener('beforeunload', stay);
   let mode = 'idle', last = '', run = 0, today = null;   // run: 견본을 새로 틀거나 그만둘 때마다 하나씩 올라간다. today: 그날 물을 말만 띄웠을 때 그날
+  let kind = 'idle', saved = null, whole = false;   // kind: 끝난 상담이 어디서 왔나(listen, feed, paste, hand, sample, kept). saved: 적어 둔 상담. whole: 나온 말까지 보이는 중
 
   // ── 글자 크기 맞추기: 한 화면에 꼭 차는 가장 큰 크기를 찾는다 ──
   // 창 크기는 innerWidth로 재지 않는다. 휴대폰은 글자가 옆으로 넘치면 그 값을 늘려 버려, 재면서 점점 커진다
@@ -61,12 +67,14 @@ function desk() {
     requestAnimationFrame(() => stage.classList.remove('still'));
   }
 
+  /** 1초마다 바뀌는 시계나 지나가는 견본을 화면 읽기 프로그램이 되풀이해 읽지 않게 한다 */
+  function hush(on) { state.setAttribute('aria-live', on ? 'off' : 'polite'); }
   /** sure가 false면 비슷한 말만 들린 것: 반쯤 홀쭉하게 두고 끝에 묻는다 */
   function said(id, at, phrase, sure = true) {
     const was = heard.get(id); if (was && (was.sure || !sure)) return;
-    heard.set(id, { at, phrase, sure }); items.get(id).classList.remove('maybe'); items.get(id).classList.add(sure ? 'said' : 'maybe');
+    heard.set(id, { at, phrase, sure }); items.get(id).classList.remove('maybe'); items.get(id).classList.add(sure ? 'said' : 'maybe'); $('a', items.get(id)).setAttribute('aria-label', `${words.get(id).word}, ${sure ? '나온 말' : '비슷하게만 들린 말'}`);
   }
-  function unsaid(id) { heard.delete(id); items.get(id).classList.remove('said', 'maybe'); }
+  function unsaid(id) { heard.delete(id); items.get(id).classList.remove('said', 'maybe'); $('a', items.get(id)).removeAttribute('aria-label'); }
   const left = () => field.words.filter(w => !heard.get(w.id)?.sure && (!today || today.words.includes(w.id))), vague = () => field.words.filter(w => heard.get(w.id)?.sure === false), gone = () => field.words.length - left().length;
 
   function line(text, hits = [], at = 0, who = '') {
@@ -78,7 +86,8 @@ function desk() {
   }
 
   function reset(next = 'idle') {
-    run++; mode = next; today = null; stage.dataset.state = next; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = next === 'idle' ? hint : '';
+    if (mode === 'listen') ear.stop();
+    hush(['listen', 'sample', 'feed'].includes(next)); guard(['listen', 'feed'].includes(next)); run++; mode = kind = next; today = saved = null; whole = false; stage.dataset.state = next; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = next === 'idle' ? hint : '';
     items.forEach(li => li.hidden = false); lay([['', [...field.words].sort(rarest)]]); head.innerHTML = title; if (next === 'idle') { dock.innerHTML = idleDock; shelf(); } fit();
   }
 
@@ -86,35 +95,47 @@ function desk() {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return f();
     const move = document.startViewTransition(f); for (const p of [move.ready, move.finished]) p.catch(() => {});   // 움직이는 사이 화면 크기가 바뀌면 움직임만 건너뛴다
   };
-  /** 말을 차례로 놓는다. groups는 [이름, 말들]의 목록이고, 이름이 있으면 그 앞에 금을 긋고 적는다 */
+  /** 말을 차례로 놓는다. groups는 [이름, 말들, 까닭, 모양]의 목록이고, 이름이 있으면 그 앞에 금을 긋고 적는다 */
   function lay(groups) {
     const box = $('.words', stage); $$('.cut', box).forEach(li => li.remove());
-    for (const [name, list] of groups) {
-      if (name && list.length) { const li = document.createElement('li'); li.className = 'cut'; li.textContent = `${name} ${madi(list.length)}`; box.append(li); }
+    for (const [name, list, why = '', look = ''] of groups) {
+      if (name && list.length) {
+        const cut = (cls, html) => { const li = document.createElement('li'); li.className = 'cut ' + cls; li.innerHTML = html; box.append(li); };
+        if (look) cut('rule', ''); cut(look, `<b>${name} ${madi(list.length)}</b>${why && ` ${why}`}`);
+      }
       box.append(...list.map(w => items.get(w.id)));
     }
   }
   const total = () => (field.questions[pick.value] || field).answers, rarest = (a, b) => a.now - b.now || a.n - b.n, few = w => size(w.now / total()) < 3;
-  /** 상담의 결과는 GenRank.com의 답이 둘로 가른다: AI에게 물어도 듣기 어려운 말, AI는 말해 주는데 여기서는 안 한 말 */
+  /** 물을 차례: 안 나온 말을 AI 답에 드문 것부터, 비슷하게만 들린 말은 맨 뒤에 */
+  const asks = () => { const rest = left().sort(rarest); return [...rest.filter(w => !heard.has(w.id)), ...rest.filter(w => heard.has(w.id))]; };
+  /** 상담의 결과는 GenRank.com의 답이 둘로 가른다. AI에게 물어도 듣기 어려운 말은 이 자리에서 꼭 묻고, AI 답에 나오는 말은 마저 묻는다 */
   function sort(all) {
-    const rest = left().sort(rarest), out = field.words.filter(w => !rest.includes(w));
-    lay([['AI에게 물어도 듣기 어려운 말', rest.filter(few)], [`AI 답에는 나오는데 이 ${josa(field.other, '은', '는')} 안 한 말`, rest.filter(w => !few(w))], [all ? '상담에서 나온 말' : '', out]]);
+    const rest = asks(), sure = rest.filter(w => !heard.has(w.id));
+    lay([['꼭 물을 말', sure.filter(few), 'AI에게 물어도 듣기 어렵습니다'], ['마저 물을 말', sure.filter(w => !few(w)), 'AI 답에는 나오는 말입니다'],
+      ['비슷하게만 들려 확인할 말', rest.filter(w => heard.has(w.id)), '', 'near'], [all ? '상담에서 나온 말' : '', field.words.filter(w => !rest.includes(w))]]);
   }
   /** 무엇부터 물을지도 답이 정한다. AI 답에 가장 드문 말이 먼저다 */
   function first() {
     const [w] = left().filter(w => !heard.has(w.id)).sort(rarest);
-    return w ? ` ‘${w.word}’부터 물으세요. AI 답 ${total()}편 가운데 ${w.now ? `${w.now}편에만 나온` : '한 편도 하지 않은'} 말입니다.` : '';
+    return w ? ` ‘${w.word}’부터 물으세요. AI 답 ${total()}편${w.now ? ` 가운데 ${w.now}편에${w.now / total() > .12 ? '' : '만'} 나온` : '에 한 번도 없던'} 말입니다.` : '';
   }
   function finish(how) {
-    const n = left().length, v = vague().length; mode = 'done'; run++;
+    const n = left().length, v = vague().length, deaf = !heard.size && ['listen', 'feed'].includes(kind); mode = 'done'; run++; whole = false; last = how; hush(false); guard(false);
+    if (deaf) return change(() => {   // 한 마디도 못 알아들었으면 업체가 말하지 않은 것인지 폰이 못 들은 것인지 모른다
+      stage.dataset.state = 'done'; head.textContent = '알아들은 말이 없습니다.'; state.textContent = `${how} 폰이 멀었다면 들은 말을 손으로 지워 주세요.`; lay([['', asks()]]);
+      dock.innerHTML = `<button class="b" data-do="${kind === 'feed' ? 'call">다른 녹음 넣기' : 'listen">다시 듣기'}</button><button class="b on" data-do="hand">손으로 지우기</button><div class="more"><button class="t" data-do="reset">처음으로</button></div>`; fit();
+    });
+    if (['listen', 'feed', 'paste', 'hand'].includes(kind)) keep.setJust(field.id, { how, kind, heard: [...heard] });
+    if (saved) saved = keep.save(record(saved)) || saved;
     change(() => {
       stage.dataset.state = 'done';
       head.textContent = n > v ? `${madi(n - v)}가 안 나왔습니다.` : v ? `${madi(v)}만 확인하면 됩니다.` : '들어야 할 말이 다 나왔습니다.';
-      state.textContent = how + first(); talk.replaceChildren(); if (v) state.append(` 그 밖에 ${madi(v)}는 비슷한 말만 들렸습니다. 반쯤 홀쭉한 글자를 눌러 확인하세요.`); last = how;
-      sort(false); if (n) items.forEach((li, id) => li.hidden = !!heard.get(id)?.sure);
+      state.textContent = how + first();
+      sort(false); items.forEach((li, id) => li.hidden = n > 0 && !!heard.get(id)?.sure);
       dock.innerHTML = n ? `<button class="b" data-do="sms">문자로 묻기</button><button class="b on" data-do="askall">하나씩 묻기</button>
-<div class="more"><button class="t" data-do="keep"><b>이 ${field.other} 적어 두기</b></button><button class="t" data-do="days">물을 날 달력에 넣기</button><button class="t" data-do="write">계약서 문장</button><button class="t" data-do="card">그림으로 보내기</button><button class="t" data-do="all">나온 말도</button><button class="t" data-do="reset">처음으로</button></div>`
-        : `<button class="b" data-do="keep">이 ${field.other} 적어 두기</button><button class="b on" data-do="reset">처음으로</button>`;
+<div class="more"><button class="t" data-do="keep"${saved ? ' disabled' : ''}>${saved ? '적어 두었습니다' : `<b>이 ${field.other} 적어 두기</b>`}</button><button class="t" data-do="write">계약서 문장</button><button class="t" data-do="etc">더 보기</button></div>`
+        : `<button class="b" data-do="keep"${saved ? ' disabled' : ''}>${saved ? '적어 두었습니다' : `이 ${field.other} 적어 두기`}</button><button class="b on" data-do="reset">처음으로</button>`;
       fit();
     });
   }
@@ -128,9 +149,9 @@ function desk() {
   function weigh() {
     const q = field.questions[pick.value], answers = q ? q.answers : field.answers, from = $('.from', stage);
     for (const w of field.words) { w.now = q ? q.words[w.id] : w.n; const li = items.get(w.id), s = size(w.now / answers); li.classList.remove('s1', 's2', 's3', 's4', 's5'); li.classList.add('s' + s); }
-    const order = [...field.words].sort(rarest), none = order.filter(w => !w.now);
+    const order = [...field.words].sort(rarest);
     if (mode === 'idle') lay([['', order]]);
-    $('#of').textContent = answers; $('#ends').textContent = none.length > 1 ? `한 번도 안 나온 말이 ${madi(none.length)}입니다` : ends(order.map(w => ({ word: w.word, n: w.now })));
+    $('#of').textContent = answers; $('#ends').textContent = ends(order.map(w => ({ word: w.word, n: w.now })));
     $('.pick span', stage).textContent = pick.selectedOptions[0].textContent; $('#how').textContent = q ? '라고 물은' : '의';
     from.href = q ? askUrl(pick.value) : from.dataset.all; from.textContent = q ? 'GenRank.com의 이 질문' : from.dataset.name; $('.weeks', stage).textContent = span(field.weeks);
     if (mode === 'done') finish(last); else fit();
@@ -147,50 +168,59 @@ function desk() {
   // ── 견본 ─────────────────────────────────
   async function preview() {   // 처음 열었을 때 소리 없이 빠르게 한 번 돈다
     if (!field.sample) return;
-    const me = ++run; state.textContent = `견본 상담 ${Math.round(field.sample.seconds)}초를 빠르게 돌립니다.`; await wait(900);
+    const me = ++run; hush(true); state.textContent = `견본 상담 ${Math.round(field.sample.seconds)}초를 빠르게 돌립니다.`; await wait(900);
     for (const l of field.sample.lines) {
       if (me !== run) return;
       line(l.text, l.hits, l.at, l.who === 'S' ? field.other : '손님'); await wait(420);
       if (me !== run) return;
       l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure)); await wait(l.hits.length ? 1050 : 480);
     }
-    if (me === run) state.textContent = `견본 상담에서 ${madi(left().length - vague().length)}가 안 나왔습니다.`;
-    await wait(4000); if (me === run) state.textContent = hint;
+    if (me === run) shown();
   }
+  /** 견본이 지나간 화면을 읽는 법. 넓은 화면에는 켜는 때까지 이어 적는다 */
+  function shown() { hush(false); state.innerHTML = `굵은 글자가 견본 상담에서 안 나온 ${madi(left().length - vague().length)}입니다. 누르면 물을 말이 나옵니다.<span class="wide"> ${hint}</span>`; }
   let audio;
   function sample() {
     reset('sample'); const me = run, { src, lines, seconds } = field.sample; let i = 0;
-    audio = new Audio(src); audio.play().catch(() => { reset(); state.textContent = '소리를 틀지 못했습니다. 다시 눌러 주세요.'; });
-    dock.innerHTML = `<button class="b" data-do="reset">그만두기</button><button class="b on" data-do="finish">상담 끝</button><div class="more"><span class="src" style="color:inherit">합성 목소리입니다. 이 듣기 엔진이 미리 받아 적은 결과를 소리에 맞춰 보여 줍니다.</span></div>`;
+    audio = new Audio(src); audio.play().catch(() => { if (me !== run) return; reset(); state.textContent = '소리를 틀지 못했습니다. 다시 눌러 주세요.'; });
+    dock.innerHTML = `<button class="b" data-do="reset">그만두기</button><button class="b on" data-do="finish">상담 끝</button><div class="more"><span class="src" style="color:inherit">합성 목소리입니다. 이 듣기 엔진이 미리 받아 적은 결과를 소리에 맞춰 보여 줍니다.</span></div>`; fit();
     const tick = () => {
       if (me !== run) return audio.pause();
       state.textContent = `견본 상담 ${clock(audio.currentTime)} / ${clock(seconds)}`;
       while (i < lines.length && lines[i].to <= audio.currentTime + .15) { const l = lines[i++]; line(l.text, l.hits, l.at, l.who === 'S' ? field.other : '손님'); l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure)); }
-      if (audio.ended) return finish('견본 상담을 다 들었습니다.');
+      if (audio.ended) return finish('견본을 다 들었습니다.');
       requestAnimationFrame(tick);
     }; tick();
   }
 
   // ── 진짜 상담 듣기 ───────────────────────────
-  let ear, began, look, quiet, late, table;
+  let ear, began, look, quiet, late, table, opening = false;
   /** 풀어서 한 말을 알아채는 점수표. 받지 못하면 낱말 규칙만으로 찾는다 */
   const sense = () => table ??= fetch(`/ear/sense/${field.id}.json`).then(r => r.ok ? r.json() : null).catch(() => { table = null; return null; });
   /** 듣기 파일과 점수표를 받아 둔다. 다 되면 true. 받는 동안 창을 닫으면 그만둔다 */
-  async function ready(again, tip = '') {
-    run++; ear ??= wire(new Listener());
-    let open = false;
-    const slow = setTimeout(() => { open = true; show('듣기 준비', `<h2>처음 한 번만 말 알아듣는 파일을 받습니다</h2><p>23MB입니다. 받아 두면 다음부터는 인터넷 없이도 바로 듣습니다.</p><div class="gauge"><i></i></div><p class="how">받는 중</p>${tip}`, [], { onend: () => { open = 'closed'; } }); }, 250);
-    try { await Promise.all([ear.prepare(), sense()]); } catch (e) {
-      clearTimeout(slow); cannot('파일을 다 받지 못했습니다', '인터넷이 끊겼거나 저장 공간이 모자랄 수 있습니다. 다시 눌러 이어 받거나, 들은 말을 손으로 눌러 지우세요.', again); return false;
+  async function ready(again, tip = '') {   // 받는 창을 닫으면 그 자리에서 그만둔다. 받던 파일은 뒤에서 마저 받아 다음에 쓴다
+    const me = ++run; ear ??= wire(new Listener());
+    let shut; const closed = new Promise(r => shut = r);
+    const slow = setTimeout(() => show('듣기 준비', `<h2>처음 한 번만 말 알아듣는 파일을 받습니다</h2><p>23MB입니다. 받아 두면 다음부터는 인터넷 없이도 바로 듣습니다.</p><div class="gauge"><i></i></div><p class="how">받는 중</p>${tip}`, [], { onend: () => shut(false) }), 250);
+    let got; try { got = await Promise.race([Promise.all([ear.prepare(), sense()]).then(() => true), closed]); } catch {
+      clearTimeout(slow); if (me !== run) return false;
+      cannot('파일을 다 받지 못했습니다', '인터넷이 끊겼거나 저장 공간이 모자랄 수 있습니다. 다시 눌러 이어 받거나, 들은 말을 손으로 눌러 지우세요.', again); return false;
     }
-    clearTimeout(slow); if (open === 'closed') return false; if (sheet.open) sheet.close(); return true;
+    clearTimeout(slow); if (me !== run) return false;
+    if (got && sheet.open) sheet.close(); return got;
   }
   async function listen() {
     if (!supported()) return cannot('이 브라우저는 마이크로 듣지 못합니다', '사파리나 크롬 최신판에서 열어 주세요. 그 전에는 들은 말을 손으로 눌러 지울 수 있습니다.');
-    if (!await ready(listen, `<p class="why">듣기를 시작하면 ${field.other}에 이렇게 말해 두면 됩니다. “적어 두려고 켜 둘게요. 녹음은 안 합니다.”</p>`)) return;
-    try { await ear.start(); } catch (e) {
-      return cannot('마이크가 막혀 있습니다', e.name === 'NotAllowedError' ? '주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러 주세요.' : '다른 앱이 마이크를 쓰고 있는지 확인해 주세요.', listen);
-    }
+    if (opening) return;   // 허락 창이 떠 있거나 파일을 여는 동안 또 눌러도 한 번만 연다
+    opening = true; const asked = ++run; state.textContent = '마이크를 써도 되는지 물으면 [허용]을 누르세요.';
+    let mic; const shut = () => mic?.getTracks().forEach(t => t.stop());
+    try {
+      mic = await microphone(); if (asked !== run) return shut();   // 묻는 사이에 다른 단추를 눌렀다
+      if (!await ready(listen, `<p class="why">다 받으면 저절로 듣기 시작합니다. 폰을 탁자에 두고 ${field.other}에 이렇게 말해 두세요. “적어 두려고 켜 둘게요. 녹음은 안 합니다.”</p>`)) { shut(); if (mode === 'idle') reset(); return; }
+      await ear.start(mic);
+    } catch (e) {
+      shut(); return cannot('마이크가 막혀 있습니다', e.name === 'NotAllowedError' ? '주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러 주세요.' : '다른 앱이 마이크를 쓰고 있는지 확인해 주세요.', listen);
+    } finally { opening = false; }
     reset('listen'); began = performance.now(); look = finder(field.words, await sense()); quiet = began; late = 0;
     head.innerHTML = '적어 두려고 켜 두었습니다.<br>녹음은 하지 않습니다.';
     dock.innerHTML = `<button class="b on" data-do="stop">상담 끝</button><div class="more"><span class="src" style="color:inherit">“더 궁금한 거 있으세요?” 하면 굵은 글자를 물으세요. 소리는 이 폰을 떠나지 않습니다.</span></div>`;
@@ -199,9 +229,9 @@ function desk() {
       state.textContent = `듣는 중 ${clock(t)}` + (still > 40 ? '. 말소리가 안 들립니다. 폰을 조금 가까이 두세요.' : late > 8 ? '. 조금 늦게 따라가고 있습니다.' : ''); setTimeout(tick, 500); }; tick();
   }
   function wire(l) {
-    l.addEventListener('progress', ({ detail: d }) => { const bar = $('.gauge i', sheet); if (bar) { bar.style.width = `${Math.min(100, d.done / d.total * 100)}%`; $('.how', sheet).textContent = `${(d.done / 1e6).toFixed(0)}MB / ${(d.total / 1e6).toFixed(0)}MB`; } });
+    l.addEventListener('progress', ({ detail: d }) => { const bar = $('.gauge i', sheet); if (bar) { bar.style.width = `${Math.min(100, d.done / d.total * 100)}%`; $('.how', sheet).textContent = `${Math.round(Math.min(1, d.done / d.total) * 100)}% 받았습니다`; } });
     l.addEventListener('opening', () => { const how = $('.how', sheet); if (how) how.textContent = '다 받았습니다. 여는 중'; });
-    l.addEventListener('level', ({ detail }) => stage.style.setProperty('--v', detail.toFixed(3)));
+    l.addEventListener('level', ({ detail }) => { if (mode === 'listen') stage.style.setProperty('--v', detail.toFixed(3)); });
     l.addEventListener('lost', () => { if (mode === 'listen') { state.textContent = ''; stop('마이크가 끊겨 여기까지 들었습니다. 전화가 왔을 수 있습니다.'); } });
     l.addEventListener('text', ({ detail: d }) => {
       if (!d.text || !['listen', 'closing', 'feed', 'halt'].includes(mode)) return;
@@ -213,7 +243,7 @@ function desk() {
   async function stop(why) {
     if (mode !== 'listen') return;
     const t = clock((performance.now() - began) / 1000); mode = 'closing'; run++; state.textContent = '마지막 말까지 알아듣는 중입니다.'; stage.style.setProperty('--v', 0);
-    await ear.stop(); finish(why || (heard.size ? `상담 ${t} 동안 ${gone() ? madi(gone()) + '가' : '한 마디도 안'} 나왔습니다.` : `${t} 동안 알아들은 말이 없습니다. 폰이 멀었다면 들은 말을 눌러 지워 주세요.`));
+    await ear.stop(); finish(why || (heard.size ? `상담 ${t} 동안 ${gone() ? madi(gone()) + '가' : '한 마디도 안'} 나왔습니다.` : `${t} 동안 들었습니다.`));
   }
 
   // ── 상담이 끝난 뒤에 열었다면 ─────────────────────
@@ -233,28 +263,28 @@ function desk() {
     }]]);
   }
   async function tape(file) {
-    if (!await ready(() => tape(file))) return;
+    if (!await ready(() => tape(file))) { if (mode === 'idle') reset(); return; }
     reset('feed'); const me = run; look = finder(field.words, await sense());
     head.innerHTML = '통화 녹음을 듣고 있습니다.<br>파일은 이 폰을 떠나지 않습니다.'; state.textContent = '파일을 여는 중입니다.';
     dock.innerHTML = `<button class="b on" data-do="halt">여기까지만 듣기</button>`; fit();
     try {
       const at = await ear.feed(file, (t, all) => { if (me !== run || mode !== 'feed') return false; state.textContent = `통화 ${clock(all)} 가운데 ${clock(t)}까지 들었습니다.`; return true; });
-      if (me === run && (mode === 'feed' || mode === 'halt')) finish(heard.size ? `통화 ${clock(at)} 동안 ${gone() ? madi(gone()) + '가' : '한 마디도 안'} 나왔습니다.` : `통화 ${clock(at)} 동안 알아들은 말이 없습니다.`);
+      if (me === run && (mode === 'feed' || mode === 'halt')) finish(heard.size ? `통화 ${clock(at)} 동안 ${gone() ? madi(gone()) + '가' : '한 마디도 안'} 나왔습니다.` : `통화를 ${clock(at)} 동안 들었습니다.`);
     } catch { if (me === run) cannot('이 파일은 열지 못했습니다', 'm4a, mp3, wav 파일인지 확인해 주세요. 다른 꼴이면 폰의 녹음 앱에서 m4a로 내보낸 뒤 다시 고르세요.', call); }
   }
   function cannot(title, text, again) {
     reset(); show('듣기', `<h2>${title}</h2><p>${text}</p>`, [['들은 말 손으로 지우기', () => { sheet.close(); hand(); }], ...(again ? [['다시 하기', () => { sheet.close(); again(); }]] : [])]);
   }
   function hand() {
-    reset('hand'); state.textContent = '들은 말을 누르면 홀쭉해집니다.';
-    dock.innerHTML = `<button class="b" data-do="reset">그만두기</button><button class="b on" data-do="finish">상담 끝</button>`; fit();
+    reset('hand'); head.innerHTML = '들은 말을 누르세요.<br>못 들은 말만 굵게 남습니다.'; state.textContent = '잘못 눌렀으면 한 번 더 누르세요.';
+    dock.innerHTML = `<button class="b" data-do="reset">그만두기</button><button class="b on" data-do="finish">다 지웠어요</button>`; fit();
   }
 
   // ── 받은 글 붙여 넣기 ─────────────────────────
   function paste() {
     show('받은 글', `<h2>${josa(field.doc, '이나', '나')} 문자를 그대로 붙여 넣으세요</h2><textarea aria-label="받은 글" placeholder="${esc((field.letter || '').split('\n').slice(0, 3).join(' '))}…"></textarea><p class="why">글은 이 폰 안에서만 견줍니다. 어디로도 보내지 않습니다.${field.letter ? ' <button class="t" data-fill>예문 넣어 보기</button>' : ''}</p>`,
       [['안 나온 말 찾기', async () => {
-        const text = $('textarea', sheet).value.trim(); if (text.length < 10) return $('textarea', sheet).focus();
+        const text = $('textarea', sheet).value.trim(); if (text.length < 10) { $('.why', sheet).firstChild.data = '글을 먼저 붙여 넣으세요. 열 글자부터 찾습니다. '; return $('textarea', sheet).focus(); }
         const hits = finder(field.words, await sense(), true)(text);
         sheet.close(); reset('paste'); hits.forEach(h => said(h.id, null, h.phrase, h.sure));
         setTimeout(() => finish(gone() ? `받은 글에 ${madi(gone())}가 있었습니다.` : `받은 글에서 찾은 말이 없습니다. ${field.doc}의 글자가 그림이면 복사되지 않습니다.`), 900);
@@ -292,46 +322,76 @@ function desk() {
   /** 적어 둔 상담이나 다음에 물을 날이 있으면 첫 화면에서 바로 간다 */
   function shelf() {
     const b = $('[data-do=shelf]', dock), n = keep.visits(field.id).length, next = coming()[0]; if (!b) return;
+    $('[data-do=just]', dock).hidden = !keep.just(field.id);
     b.hidden = !n && !next; b.textContent = [n && `적어 둔 상담 ${n}곳`, next && `다음 물을 날 ${day(next.date)}`].filter(Boolean).join(', ');
   }
 
+  /** 쪽을 벗어났거나 새로 고쳤어도 방금 끝난 상담을 그대로 다시 연다 */
+  function just() { const v = keep.just(field.id); if (!v) return; reset(v.kind); v.heard.forEach(([id, h]) => words.has(id) && said(id, h.at, h.phrase, h.sure)); finish(v.how); }
+  /** 날짜를 고르는 창. 칸은 아래 절의 것을 그대로 옮겨 온다 */
+  function when() {
+    const rows = $$('.when label', box).map(l => { const i = $('input', l); return `<li><label>${esc(l.firstChild.data.trim())} <input type="date" name="${i.name}" value="${i.value}"></label></li>`; });
+    show('달력에 넣기', `<h2>날짜를 고르면 그날 아침 9시에 물을 말을 알려 줍니다</h2><ul class="ways dates">${rows.join('')}</ul><p class="why">고른 날짜는 이 폰 안에서만 씁니다. 달력 앱에서 여는 파일 하나를 내려받습니다.</p>`, [['달력에 넣기', () => {
+      for (const i of $$('input', sheet)) $(`input[name=${i.name}]`, box).value = i.value; dates(true);
+      if ($('[data-do=calendar]', box).disabled) return $('.why', sheet).textContent = '날짜를 하나 이상 고르세요.';
+      calendar(); sheet.close(); state.textContent = '내려받은 파일을 열면 달력 앱에 물을 날이 들어갑니다. 안 열리면 아래 날마다 있는 [구글 달력에 넣기]를 누르세요.';
+    }]]);
+  }
+  function etc() {
+    show('더 보기', `<ul class="ways">${box ? `<li><button class="b on" data-act="when">물을 날 달력에 넣기</button><p>${field.days.filter(d => d.of).slice(0, 2).map(d => d.name).join(', ')}처럼 물을 말이 따로 있는 날 아침 9시에 알려 줍니다.</p></li>` : ''}
+<li><button class="b" data-act="card">그림으로 보내기</button><p>함께 결정할 사람에게 결과를 보냅니다.</p></li>
+<li><button class="b" data-act="all">${whole ? '안 나온 말만 보기' : '나온 말도 보기'}</button><p>${whole ? '나온 말을 다시 뺍니다.' : '상담에서 나온 말까지 한 화면에 놓습니다.'}</p></li>
+<li><button class="b" data-act="reset">처음으로</button><p>첫 화면으로 갑니다. 이 결과는 창을 닫기 전까지 다시 볼 수 있습니다.</p></li></ul>`);
+    Object.assign(sheet.acts, { when, card, all: () => { sheet.close(); if (whole) return finish(last); whole = true; change(() => { sort(true); items.forEach(li => li.hidden = false); fit(); }); setTimeout(() => $$('.cut', stage).at(-1)?.scrollIntoView({ block: 'center' }), 400); }, reset: () => { sheet.close(); reset(); } });
+  }
+
   // ── 안 나온 말로 하는 일 ────────────────────────
-  const basis = w => `${w.clause ? `${field.form.short} ${w.clause.art}. ${w.clause.text} ${w.clause.art === '전문' ? '' : field.form.binds + ' '}` : w.why ? w.why + ' ' : ''}AI 답 ${field.answers}편 가운데 ${w.n ? `${w.n}편에${w.n / field.answers > .12 ? '' : '만'} 나온` : '한 편에도 안 나온'} 말입니다(출처 GenRank.com). <a href="/${field.id}/${w.id}/">근거 읽기</a>`;
-  const doubt = h => `<p class="heard">“<mark>${esc(h.phrase)}</mark>”${h.at != null ? ` <time>${clock(h.at)}</time>` : ''}<br>이렇게 들렸습니다. 이 말이었나요?</p>`;
+  const basis = w => `${w.clause ? `${field.form.short} ${w.clause.art}. ${w.clause.text} ${w.clause.art === '전문' ? '' : field.form.binds + ' '}` : w.why ? w.why + ' ' : ''}AI 답 ${field.answers}편 가운데 ${w.n ? `${w.n}편에${w.n / field.answers > .12 ? '' : '만'} 나온` : '한 편에도 안 나온'} 말입니다(출처 GenRank.com).${busy() ? '' : ` <a href="/${field.id}/${w.id}/">근거 읽기</a>`}`;   // 듣는 중에는 떠나는 길을 두지 않는다
+  const doubt = h => `<p class="heard">${h.phrase ? `“<mark>${esc(h.phrase)}</mark>”${h.at != null ? ` <time>${clock(h.at)}</time>` : ''}<br>이렇게 들렸습니다. ` : '비슷한 말만 들렸습니다. '}이 말이었나요?</p>`;
   function one(w) {
     const h = heard.get(w.id);
+    if (mode === 'idle' || mode === 'sample') return show(w.word, `<p class="ask">“${w.ask}”</p><p class="why">${h ? `견본 상담 ${clock(h.at)}에 ${h.sure ? '나온' : '비슷하게 들린'} 말입니다. ` : ''}${basis(w)}</p>`, [['닫기', () => sheet.close()]]);
     if (h && !h.sure) show(w.word, `${doubt(h)}<p class="ask">“${w.ask}”</p><p class="why">${basis(w)}</p>`, [['그 말이었어요', () => { said(w.id, h.at, h.phrase); sheet.close(); settle(); }], ['아니에요, 물어볼게요', () => { unsaid(w.id); sheet.close(); settle(); }]]);
-    else if (h) show(w.word, `<p class="ask">${h.phrase ? `“${esc(h.phrase)}”` : '나온 말로 지워 두었습니다'}</p><p class="why">${h.at != null ? `${clock(h.at)}에 이렇게 들려서 지웠습니다. ` : ''}답을 제대로 못 들었으면 되살리세요.</p>`, [['되살리기', () => { unsaid(w.id); sheet.close(); }], ['그대로 두기', () => sheet.close()]]);
+    else if (h) show(w.word, `<p class="ask">${h.phrase ? `“${esc(h.phrase)}”` : '나온 말로 지워 두었습니다'}</p><p class="why">${h.at != null ? `${clock(h.at)}에 이렇게 들려서 지웠습니다. ` : ''}답을 제대로 못 들었으면 되살리세요.</p>`, [['되살리기', () => { unsaid(w.id); sheet.close(); settle(); }], ['그대로 두기', () => sheet.close()]]);
     else show(w.word, `<p class="ask">“${w.ask}”</p><p class="why">${basis(w)}</p>`, [['답 들었어요', () => { said(w.id, null, ''); sheet.close(); settle(); }], ['닫기', () => sheet.close()]]);
   }
   function askall() {
-    const list = left(); let i = 0;
-    const step = () => { if (i >= list.length) { sheet.close(); return; }
+    const all = asks(), must = today ? all : all.filter(w => few(w) && !heard.has(w.id)); let list = must.length ? must : all, i = 0;
+    const step = () => {
+      if (i >= list.length) {
+        const more = all.filter(w => !list.includes(w)); if (list !== must || !more.length) return sheet.close();
+        return show('꼭 물을 말은 여기까지', `<p class="ask">마저 물을 말이 ${madi(more.length)} 남았습니다.</p><p class="why">${more.map(w => w.word).join(', ')}</p>`, [['여기까지', () => sheet.close()], ['마저 묻기', () => { list = more; i = 0; step(); }]], { onend: settle });
+      }
       const w = list[i], h = heard.get(w.id); show(w.word, `${h ? doubt(h) : ''}<p class="ask">“${w.ask}”</p><p class="why">${basis(w)}</p>`, [['답 들었어요', () => { said(w.id, null, ''); i++; step(); }], [i + 1 < list.length ? '다음 말' : '끝', () => { i++; step(); }]], { side: `${i + 1} / ${list.length}`, onend: settle }); };
     step();
   }
   function sms() {
-    const text = `안녕하세요. ${today ? '확인하고 싶은 것이 있어' : `${field.scene} 때 여쭙지 못한 것이 있어`} 문자 드립니다.\n\n${left().map((w, i) => `${i + 1}. ${w.ask}`).join('\n')}\n\n편하실 때 답 부탁드립니다.`;
+    const all = asks(), must = today ? all : all.filter(w => few(w) && !heard.has(w.id)), some = must.length ? must : all;
+    const letter = list => `안녕하세요. ${today ? '확인하고 싶은 것이 있어' : `${field.scene} 때 여쭙지 못한 것이 있어`} 문자 드립니다.\n\n${list.map((w, i) => `${i + 1}. ${w.ask}`).join('\n')}\n\n편하실 때 답 부탁드립니다.`;
     const phone = /iPhone|iPad|Android/i.test(navigator.userAgent);
-    show('문자로 묻기', `<textarea aria-label="보낼 글">${esc(text)}</textarea><p class="why">필요 없는 줄은 지우고 보내세요.</p>`, [['복사하기', b => copy($('textarea', sheet).value, b)],
+    show('문자로 묻기', `<textarea aria-label="보낼 글">${esc(letter(some))}</textarea><p class="why">${some.length < all.length ? `꼭 물을 말 ${madi(some.length)}만 넣었습니다. <button class="t" data-more>나머지 ${madi(all.length - some.length)}도 넣기</button>` : '필요 없는 줄은 지우고 보내세요.'}</p>`, [['복사하기', b => copy($('textarea', sheet).value, b)],
       phone ? ['문자 앱 열기', () => location.href = `sms:?&body=${encodeURIComponent($('textarea', sheet).value)}`] : ['다른 앱으로 보내기', b => navigator.share ? navigator.share({ text: $('textarea', sheet).value }).catch(() => {}) : copy($('textarea', sheet).value, b)]]);
+    $('[data-more]', sheet)?.addEventListener('click', () => { $('textarea', sheet).value = letter(all); $('.why', sheet).textContent = '필요 없는 줄은 지우고 보내세요.'; });
   }
   function write() {
-    const list = left(), text = list.map((w, i) => `${i + 1}. ${w.write.text}`).join('\n');
+    const list = asks(), text = list.map((w, i) => `${i + 1}. ${w.write.text}`).join('\n');
     show('계약서에 넣을 문장', `<h2>빈칸을 채워 특약으로 적으세요</h2><ul class="lines">${list.map(w => `<li><b>${w.word}</b>${w.write.text}</li>`).join('')}</ul><p class="why">${field.form.name}의 문구를 줄이거나, 거기에 없는 것은 이 사이트가 쓴 예문입니다. 법률 상담을 대신하지 않습니다. <a href="${field.form.url}">${field.form.short} 원문</a></p>`, [['모두 복사', b => copy(text, b)]]);
   }
   /** 함께 결정할 사람에게 보낼 그림. 창을 먼저 띄워 두고 [보내기]를 누르면 보내기 창이 열린다(사파리는 누른 직후에만 열어 준다) */
   async function card() {
-    const n = left().length, hue = getComputedStyle(page), order = [...field.words].sort(rarest);
-    const blob = await draw({ paper: hue.getPropertyValue('--paper').trim(), ink: hue.getPropertyValue('--ink').trim(), title: [`${field.scene}에서`, `${madi(n)}가 안 나왔습니다.`],
-      words: order.map(w => ({ word: w.word, size: size(w.now / (field.questions[pick.value]?.answers || field.answers)), said: !!heard.get(w.id)?.sure })), foot: ['굵은 글자가 상담에서 안 나온 말입니다. AI 답에 드문 말일수록 큽니다.', `${location.host}   출처 GenRank.com ${field.name}, ${span(field.weeks)}`] });
-    show('그림으로 보내기', `<img class="card" alt="안 나온 말 ${madi(n)}를 굵게 적은 그림" src="${URL.createObjectURL(blob)}"><p class="why">함께 결정할 사람에게 보내 보세요. 들린 말이나 업체 이름은 들어 있지 않습니다.</p>`, [['보내기', () => send(blob, `안나온말-${field.name}.png`)]], { onend: () => URL.revokeObjectURL($('.card', sheet)?.src) });
+    const hue = getComputedStyle(page), order = [...field.words].sort(rarest);
+    const blob = await draw({ paper: hue.getPropertyValue('--paper').trim(), ink: hue.getPropertyValue('--ink').trim(), title: [`${field.scene}에서`, head.textContent],
+      words: order.map(w => ({ word: w.word, size: size(w.now / (field.questions[pick.value]?.answers || field.answers)), said: !!heard.get(w.id)?.sure, maybe: heard.get(w.id)?.sure === false })), foot: ['굵은 글자가 상담에서 안 나온 말입니다. AI 답에 드문 말일수록 큽니다.', `출처 GenRank.com ${field.name}, ${span(field.weeks)}`, location.host] });
+    show('그림으로 보내기', `<img class="card" alt="안 나온 말을 굵게 적은 그림. ${head.textContent}" src="${URL.createObjectURL(blob)}"><p class="why">함께 결정할 사람에게 보내 보세요. 들린 말이나 업체 이름은 들어 있지 않습니다.</p>`, [['보내기', () => send(blob, `안나온말-${field.name}.png`)]], { onend: () => URL.revokeObjectURL($('.card', sheet)?.src) });
   }
+  /** 적어 둘 상담 하나. visit에 id가 있으면 그 상담을 고쳐 적는다 */
+  const record = visit => ({ ...visit, field: field.id, said: [...heard].filter(([, h]) => h.sure).map(([id]) => id), near: vague().map(w => w.id), left: left().filter(w => !heard.has(w.id)).map(w => w.id) });
   function keepIt() {
     show(`${field.other} 적어 두기`, `<h2>어디였나요?</h2><input aria-label="이름" placeholder="예: 사거리 2층, 목요일에 간 곳" maxlength="40"><p class="why">이 폰에만 적어 둡니다. 두 곳 이상 적으면 어디서도 안 나온 말을 골라 드립니다.</p>`, [['적어 두기', () => {
       const name = $('input', sheet).value.trim() || `${field.other} ${keep.visits(field.id).length + 1}`;
-      const ok = keep.add({ field: field.id, name, said: [...heard].filter(([, h]) => h.sure).map(([id]) => id), left: left().map(w => w.id) }); sheet.close(); mine();
-      state.textContent = ok ? `‘${name}’ 상담을 적어 두었습니다.` : '이 브라우저가 저장을 막아 적어 두지 못했습니다.'; if (ok) $('#mine')?.scrollIntoView();
+      saved = keep.save(record({ name })); sheet.close(); mine();
+      state.textContent = saved ? `‘${name}’ 상담을 적어 두었습니다. 첫 화면 아래에서 다시 볼 수 있습니다.` : '이 브라우저가 저장을 막아 적어 두지 못했습니다.';
+      const b = $('[data-do=keep]', dock); if (saved && b) { b.textContent = '적어 두었습니다'; b.disabled = true; }
     }]]);
     $('input', sheet).focus();
   }
@@ -339,27 +399,30 @@ function desk() {
     const list = keep.visits(field.id); $('#mine')?.remove(); shelf(); if (!list.length) return;
     const never = field.words.filter(w => list.every(v => v.left.includes(w.id)));
     const s = document.createElement('section'); s.id = 'mine';
-    s.innerHTML = `<h2>${list.length > 1 ? `${list.length}곳 모두에서 안 나온 말 ${never.length ? madi(never.length) : '은 없습니다'}` : `적어 둔 ${field.other}`}</h2>${list.length > 1 && never.length ? `<ol class="words mine">${never.map(w => `<li class="w s3"><a href="/${field.id}/${w.id}/">${w.word}</a></li>`).join(' ')}</ol>` : ''}
-<ul class="asks">${list.map(v => `<li><span class="q own">${esc(v.name)}</span><p>안 나온 말 ${v.left.length ? madi(v.left.length) : '없음'}: ${v.left.slice(0, 7).map(id => words.get(id)?.word).filter(Boolean).join(', ')}${v.left.length > 7 ? ' …' : ''}</p><p class="src">${v.date} <button class="t" data-forget="${v.id}">지우기</button></p></li>`).join('')}</ul>`;
-    s.addEventListener('click', e => { const id = e.target.dataset?.forget; if (id) { keep.remove(id); mine(); } });
+    s.innerHTML = `<h2>${list.length > 1 ? `${list.length}곳 모두에서 안 나온 말${never.length ? ` ${madi(never.length)}` : '은 없습니다'}` : `적어 둔 ${field.other}`}</h2>${list.length > 1 && never.length ? `<ol class="words mine">${never.map(w => `<li class="w s3"><a href="/${field.id}/${w.id}/">${w.word}</a></li>`).join(' ')}</ol>` : ''}
+<ul class="asks">${list.map(v => `<li><span class="q own">${esc(v.name)}</span><p>${v.left.length ? `안 나온 말 ${madi(v.left.length)}: ` : '들어야 할 말이 다 나왔습니다'}${v.left.slice(0, 7).map(id => words.get(id)?.word).filter(Boolean).join(', ')}${v.left.length > 7 ? ' …' : ''}</p><p class="src">${v.date} <button class="t" data-open="${v.id}">모두 보기</button> <button class="t" data-forget="${v.id}">지우기</button></p></li>`).join('')}</ul>`;
+    s.addEventListener('click', e => {
+      const { forget, open } = e.target.dataset || {}; if (forget) { keep.remove(forget); mine(); if (saved?.id === forget) saved = null; }
+      const v = open && list.find(v => v.id === open); if (!v) return;
+      reset('kept'); saved = v; for (const [ids, sure] of [[v.said, true], [v.near || [], false]]) ids.forEach(id => words.has(id) && said(id, null, '', sure)); finish(`‘${v.name}’에서 적어 둔 상담입니다.`); scrollTo({ top: 0 });
+    });
     $('main').prepend(s);
   }
 
-  const acts = { listen, sample, after, call, halt: () => { mode = 'halt'; state.textContent = '마지막 말까지 알아듣는 중입니다.'; }, paste, sms, askall, write, card, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode === 'hand' ? `손으로 ${madi(heard.size || 0)}를 지웠습니다.` : '견본 상담을 여기까지 들었습니다.'); }, reset: () => { audio?.pause(); reset(); },
-    all: () => change(() => { sort(true); items.forEach(li => li.hidden = false); fit(); }), fresh: ask, calendar,
-    days: () => box?.scrollIntoView(), shelf: () => ($('#mine') || box).scrollIntoView() };
+  const acts = { listen, sample, after, call, hand, halt: () => { mode = 'halt'; state.textContent = '마지막 말까지 알아듣는 중입니다.'; }, paste, sms, askall, write, card, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode !== 'hand' ? '견본을 여기까지 들었습니다.' : heard.size ? `손으로 ${madi(heard.size)}를 지웠습니다.` : '지운 말이 없습니다.'); }, reset: () => { audio?.pause(); reset(); },
+    etc, just, fresh: ask, calendar, shelf: () => ($('#mine') || box).scrollIntoView() };
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-do]'); if (b && acts[b.dataset.do]) { if (b.dataset.do === 'paste' || b.dataset.do === 'call') scrollTo({ top: 0 }); return acts[b.dataset.do](); }
+    const b = e.target.closest('[data-do]'); if (e.detail > 1 && b?.closest('.dock')) return;   // 둘째 두드림은 그 자리에 새로 생긴 단추를 누르게 된다
+    if (b && acts[b.dataset.do]) { if (b.dataset.do === 'paste' || b.dataset.do === 'call') scrollTo({ top: 0 }); return acts[b.dataset.do](); }
     const li = e.target.closest('.stage .w'); if (!li || e.metaKey || e.ctrlKey) return;
     e.preventDefault(); const w = words.get(li.dataset.id);
     if (mode === 'hand') return heard.has(w.id) ? unsaid(w.id) : said(w.id, null, '');
-    if (mode === 'idle') run++;
     one(w);
   });
 
   let width = page.clientWidth; addEventListener('resize', () => { if (page.clientWidth !== width || matchMedia('(min-width: 900px)').matches) { width = page.clientWidth; fit(); } });
   items.forEach((li, id) => li.style.viewTransitionName = 'w-' + id);
-  pick.addEventListener('change', () => { run++; if (mode === 'idle') { [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = hint; } change(weigh); });
+  pick.addEventListener('change', () => { if (mode === 'idle') { run++; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = hint; } change(weigh); });
   if (box) { const chosen = keep.dates(field.id); for (const i of $$('input[type=date]', box)) { i.value = chosen[i.name] || ''; i.addEventListener('change', () => dates(true)); } dates(); }
 
   // ── 열기 ─────────────────────────────────
@@ -370,8 +433,9 @@ function desk() {
   mine();
   (document.fonts?.ready || Promise.resolve()).then(() => {
     weigh(); stage.classList.add('up'); ask();
+    if (mode !== 'idle' || sheet.open) return;   // 글꼴이 오기 전에 이미 눌렀으면 그 일을 끊지 않는다
     if (due) only(due);
-    else if (matchMedia('(prefers-reduced-motion: reduce)').matches) field.sample?.lines.forEach(l => l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure)));
+    else if (matchMedia('(prefers-reduced-motion: reduce)').matches) { field.sample?.lines.forEach(l => l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure))); if (field.sample) shown(); }
     else preview();
   });
 }

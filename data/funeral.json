@@ -63,6 +63,13 @@
    "questions": {},
    "quotes": []
   },
+  "cancel": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
   "receipt": {
    "n": 0,
    "marks": [],
@@ -129,24 +136,6 @@
      "ai": "Google AI Overviews",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-general"
-    }
-   ]
-  },
-  "cancel": {
-   "n": 1,
-   "marks": [6],
-   "weeks": {
-    "2026-12-20": 1
-   },
-   "questions": {
-    "care-funeral-transactional-simple-funeral": 1
-   },
-   "quotes": [
-    {
-     "text": "상조 계약 방식: 선납형인지 후불제인지, 중도 해지나 환급 조건이 어떤지 계약 전에 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
     }
    ]
   },
@@ -253,14 +242,14 @@
    },
    "quotes": [
     {
-     "text": "특징: 선불식 상조와 달리 미리 돈을 내지 않고 장례가 끝난 뒤 비용을 지불하는 합리적인 후불제 상조사들입니다",
-     "ai": "Gemini 3.5 Flash-Lite",
+     "text": "상조 계약 방식: 선납형인지 후불제인지, 중도 해지나 환급 조건이 어떤지 계약 전에 확인하세요",
+     "ai": "Claude Haiku 5.5",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "상조 계약 방식: 선납형인지 후불제인지, 중도 해지나 환급 조건이 어떤지 계약 전에 확인하세요",
-     "ai": "Claude Haiku 5.5",
+     "text": "특징: 선불식 상조와 달리 미리 돈을 내지 않고 장례가 끝난 뒤 비용을 지불하는 합리적인 후불제 상조사들입니다",
+     "ai": "Gemini 3.5 Flash-Lite",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-simple-funeral"
     }

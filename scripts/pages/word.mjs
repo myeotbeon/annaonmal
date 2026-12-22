@@ -7,7 +7,7 @@ export function wordPage(f, w, fields) {
   return shell({
     path: `/${f.id}/${w.id}/`, og: `${f.id}-${w.id}`, paper: f.paper, ink: f.ink,
     title: `${w.word}: ${f.scene}에서 물어볼 말 | 안 나온 말`,
-    desc: `“${w.ask}” ${w.clause ? `${f.form.short} ${w.clause.art}에 있는 약속입니다. ` : ''}${share}에 나온 말입니다.`,
+    desc: `“${w.ask}” ${w.clause ? `${f.form.short} ${w.clause.art}에 있는 약속입니다. ` : ''}${w.n ? `${share}에 나온 말입니다.` : `AI 답 ${d.answers}편 가운데 한 편에도 안 나온 말입니다.`}`,
     body: `<div class="one">${bar(fields, f.id)}
 <h1>${w.word}</h1><p class="ask">“${w.ask}”</p>
 <div class="go"><a class="b on" href="/${f.id}/">${f.scene} 듣기</a><button class="b" data-do="copy" data-text="${esc(w.ask)}">질문 복사</button></div></div>

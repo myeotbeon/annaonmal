@@ -1,4 +1,4 @@
-// 첫 화면(/)에만 있는 절. 여섯 업종을 가로질러, 그만두면 돈을 어떻게 하는지 입에 올린 AI 답을 센다.
+// 첫 화면(/)에만 있는 절. 여섯 업종을 가로질러, 그만두거나 취소할 때를 말한 AI 답을 센다.
 // 업종마다 센 말은 content의 quit에 있다(인테리어 ‘계약을 물리면’, 헬스장 ‘중간에 그만두면’ …).
 import { madi, span, catUrl } from '../lib/page.mjs';
 
@@ -11,9 +11,9 @@ const all = (list, key) => list.reduce((n, x) => n + key(x), 0);
 // 피해 이야기의 몫은 content의 harm에 적은 수다: 필라테스 2,273/2,487건, 산후조리원 105/189건, 헬스장 6,836/13,700건
 export function six(fields) {
   const rows = quits(fields), answers = all(rows, r => r.answers), n = all(rows, r => r.n), named = all(fields, f => f.data.named), mute = fields.filter(f => !f.data.named);
-  return `<section id="six"><h2>고르는 법은 말해 주는데<br>그만두는 법은 말해 주지 않습니다</h2>
-<p>${madi(fields.length).replace(' 마디', '')} 업종의 AI 답 ${answers}편을 모두 뒤졌습니다. 환불이나 위약금, 취소를 한 번이라도 입에 올린 답은 ${n}편입니다.</p>
-<p>정작 피해는 거기서 났습니다. 한국소비자원 피해구제에서 필라테스는 열 건 가운데 아홉 건이, 산후조리원은 절반이 넘게 계약을 끝내다 생긴 일이었습니다. 헬스장은 절반이 PT 계약을 끝내다 생긴 일이었습니다.</p>
+  return `<section id="six"><h2>고르는 법은 말해 주는데<br>그만두는 법은 거의 빠져 있습니다</h2>
+<p>${madi(fields.length).replace(' 마디', '')} 업종의 AI 답 ${answers}편을 모두 뒤졌습니다. 그만두거나 취소할 때를 한 번이라도 말한 답은 ${n}편입니다.</p>
+<p>필라테스, 산후조리원, 헬스장은 정작 피해가 거기서 났습니다. 한국소비자원 피해구제에서 필라테스는 열 건 가운데 아홉 건이, 산후조리원은 절반이 넘게 계약을 끝내다 생긴 일이었습니다. 헬스장은 절반이 PT 계약을 끝내다 생긴 일이었습니다. 이사와 인테리어는 열 건에 한 건이 안 됩니다.</p>
 <p>공정거래위원회는 여섯 업종 모두에 표준약관이나 표준계약서를 만들어 두었습니다. 그 이름을 댄 답은 ${named}편${mute.length ? `이고, ${mute.map(f => f.name).join(', ')} 답에는 한 편도 없었습니다` : '입니다'}.</p>
 <ol class="six">
 ${rows.map(({ f, w, n, answers }) => `<li style="--paper:${f.paper};--ink:${f.ink}"><a class="w" href="/${f.id}/${w.id}/">${w.word}</a><div><p><b>${f.name}</b> AI 답 ${answers}편 가운데 <b>${n}편</b>. 가장 많이 나온 말은 ‘${most(f).word}’ ${most(f).n}편입니다.</p><p>${w.harm ? `${f.harm.text} 가운데 ${w.harm}` : w.why}</p></div></li>`).join('\n')}

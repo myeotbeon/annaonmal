@@ -1,6 +1,6 @@
 # 따로 열리는 주소와 폴더
 
-업종, 말, 질문마다 따로 열리는 쪽이 163개 있습니다. [`scripts/build.mjs`](../scripts/build.mjs)가 쪽마다 제목, 설명, 공유 그림, 대표 주소를 다르게 넣어 HTML로 만들고 [`sitemap.xml`](https://annaonmal.vercel.app/sitemap.xml)에 올립니다. 스크립트 없이도 글이 모두 보입니다.
+업종, 말, 질문마다 따로 열리는 쪽이 있습니다. [`scripts/build.mjs`](../scripts/build.mjs)가 쪽마다 제목, 설명, 공유 그림, 대표 주소를 다르게 넣어 HTML로 만들고 [`sitemap.xml`](https://annaonmal.vercel.app/sitemap.xml)에 올립니다. 스크립트 없이도 글이 모두 보입니다.
 
 | 업종 | 상담 듣는 화면 | 말마다 한 쪽 | 질문마다 한 쪽 |
 | --- | --- | --- | --- |

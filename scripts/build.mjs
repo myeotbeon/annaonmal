@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { shell, bar, josa, SITE } from './lib/page.mjs';
+import { FIELDS } from './lib/fields.mjs';
 import { fieldBody, client } from './pages/field.mjs';
 import { wordPage } from './pages/word.mjs';
 import { questionPage, questionsPage } from './pages/question.mjs';
@@ -18,10 +19,8 @@ const save = (p, text) => { const f = path.join(OUT, p); fs.mkdirSync(path.dirna
 const copy = (from, to) => fs.existsSync(path.join(ROOT, from)) && fs.cpSync(path.join(ROOT, from), path.join(OUT, to), { recursive: true });
 
 // ── 읽기 ──
-const order = ['interior', 'moving', 'gym', 'pilates', 'postpartum', 'funeral'];
 const fields = [];
-for (const id of order) {
-  if (!fs.existsSync(path.join(ROOT, `content/${id}.mjs`)) || !fs.existsSync(path.join(ROOT, `data/${id}.json`))) continue;
+for (const id of FIELDS) {
   const f = (await import(`../content/${id}.mjs`)).default, d = json(`data/${id}.json`);
   f.data = d;
   f.words = f.words.map(w => ({ ...w, n: d.words[w.id].n, share: d.words[w.id].n / d.answers })).sort((a, b) => a.n - b.n);
@@ -38,7 +37,7 @@ const ld = f => `<script type="application/ld+json">${JSON.stringify({ '@context
 const main = fields[0];
 put('/', shell({ path: '/', og: 'home', paper: main.paper, ink: main.ink, extra: ld(main), title: '안 나온 말: 상담에서 안 나온 말을 찾아 줍니다', desc: `견적서를 앞에 두고 업체와 마주 앉았을 때 폰을 탁자에 켜 두면, 끝까지 안 나온 말만 남습니다. ${fields.map(f => f.name).join(', ')} 상담에서 들어야 할 말을 AI 답 원문과 공정위 표준약관에서 골랐습니다.`, data: client(main), body: fieldBody(main, fields, proof, true) }));
 for (const f of fields) {
-  put(`/${f.id}/`, shell({ path: `/${f.id}/`, og: f.id, paper: f.paper, ink: f.ink, title: `${f.scene}에서 안 나온 말 찾기 | 안 나온 말`, desc: `${f.scene} 자리에 폰을 두면 ${f.words.slice(0, 5).map(w => w.word).join(', ')}처럼 끝까지 안 나온 말만 남습니다. AI 답 ${f.data.answers}편과 ${josa(f.form.short, '을', '를')} 견주었습니다.`, data: client(f), body: fieldBody(f, fields, proof) }));
+  put(`/${f.id}/`, shell({ path: `/${f.id}/`, og: f.id, paper: f.paper, ink: f.ink, title: `${f.scene}에서 안 나온 말 찾기 | 안 나온 말`, desc: `${f.scene} 자리에 폰을 두면 ${f.words.slice(0, 3).map(w => `‘${w.word}’`).join(', ')}처럼 끝까지 안 나온 말만 남습니다. AI 답 ${f.data.answers}편과 ${josa(f.form.short, '을', '를')} 견주었습니다.`, data: client(f), body: fieldBody(f, fields, proof) }));
   for (const w of f.words) put(`/${f.id}/${w.id}/`, wordPage(f, w, fields));
   for (const q of f.data.questions) put(`/q/${q.slug}/`, questionPage(f, q, fields));
 }

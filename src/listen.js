@@ -2,6 +2,9 @@
 export const engine = () => !!(window.Worker && window.DecompressionStream && window.WebAssembly);
 export const supported = () => engine() && !!(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
 
+/** 마이크 허락을 받는다. 듣기 파일을 받는 동안에도 열어 두어, 허락 창이 [상담 듣기]를 누른 바로 그때 뜨게 한다 */
+export const microphone = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+
 export class Listener extends EventTarget {
   #worker; #ready; #ctx; #stream; #lock;
   say(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
@@ -13,15 +16,15 @@ export class Listener extends EventTarget {
       w.onerror = e => { this.#ready = null; no(new Error(e.message || '듣기 일꾼을 열지 못했습니다')); };
       w.onmessage = ({ data }) => {
         if (data.type === 'ready') ok(data);
-        else if (data.type === 'error' && !this.#ctx) { this.#ready = null; w.terminate(); no(new Error(data.message)); }
+        else if (data.type === 'error' && data.at === 'load') { this.#ready = null; w.terminate(); no(new Error(data.message)); }
         this.say(data.type, data);
       };
       w.postMessage({ type: 'load' });
     });
   }
 
-  async start() {
-    this.#stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  async start(stream) {
+    this.#stream = stream;
     this.#ctx = new AudioContext(); await this.#ctx.resume();
     await this.#ctx.audioWorklet.addModule('/ear/mic.js');
     const mic = new AudioWorkletNode(this.#ctx, 'mic', { numberOfOutputs: 0 });
@@ -35,8 +38,8 @@ export class Listener extends EventTarget {
     this.#stream.getAudioTracks()[0].onended = () => this.say('lost');
     this.#awake(); document.addEventListener('visibilitychange', this.#awake);
   }
-  /** 듣는 동안 화면이 꺼지지 않게 한다. 화면이 꺼지면 폰이 마이크를 닫는다 */
-  #awake = async () => { if (this.#ctx && document.visibilityState === 'visible') { try { this.#lock = await navigator.wakeLock?.request('screen'); } catch { /* 배터리 절약 중이면 거절된다 */ } } };
+  /** 듣는 동안 화면이 꺼지지 않게 한다. 화면이 꺼지면 폰이 마이크를 닫는다. 다른 앱에 다녀온 사이 멈춘 소리 장치도 다시 켠다 */
+  #awake = async () => { if (this.#ctx && document.visibilityState === 'visible') { if (this.#ctx.state !== 'running') this.#ctx.resume().catch(() => {}); try { this.#lock = await navigator.wakeLock?.request('screen'); } catch { /* 배터리 절약 중이면 거절된다 */ } } };
 
   async stop() {
     document.removeEventListener('visibilitychange', this.#awake);

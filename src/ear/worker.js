@@ -43,10 +43,11 @@ async function hear(pcm) {
 const jobs = {
   load,
   start({ sampleRate }) { rate = sampleRate === RATE ? null : new Resampler(sampleRate); cutter.reset(); parts.length = 0; },
-  async pcm({ data, back }) { await hear(data); if (back) postMessage({ type: 'heard' }); },
-  async stop() { cutter.flush(); await hear(new Float32Array(0)); postMessage({ type: 'stopped' }); }
+  // 한 토막을 못 알아들어도 답은 꼭 돌려준다. 기다리는 쪽이 멈추지 않는다
+  async pcm({ data, back }) { try { await hear(data); } finally { if (back) postMessage({ type: 'heard' }); } },
+  async stop() { try { cutter.flush(); await hear(new Float32Array(0)); } finally { postMessage({ type: 'stopped' }); } }
 };
 onmessage = ({ data }) => {
   waiting++;
-  queue = queue.then(() => jobs[data.type](data)).catch(e => postMessage({ type: 'error', message: String(e?.message || e) })).finally(() => waiting--);
+  queue = queue.then(() => jobs[data.type](data)).catch(e => postMessage({ type: 'error', at: data.type, message: String(e?.message || e) })).finally(() => waiting--);
 };

@@ -1,13 +1,16 @@
 // 질문마다 한 쪽: /q/home-remodeling-best-turnkey/ … 그 질문의 AI 답에 한 번도 안 나온 말
 // 질문을 모은 쪽: /q/
+import fs from 'node:fs';
 import { esc, madi, span, askUrl, source, shell, bar, foot } from '../lib/page.mjs';
 
+// 공유 그림은 따로 그린다(scripts/og.mjs). 매주 갱신에서 새 질문이 생겨 아직 그림이 없으면 업종 그림을 쓴다
+const picture = (f, q) => fs.existsSync(new URL(`../../src/og/q-${q.slug}.png`, import.meta.url)) ? `q-${q.slug}` : f.id;
 const never = (f, q) => f.words.filter(w => !f.data.words[w.id].questions[q.slug]);
 
 export function questionPage(f, q, fields) {
   const d = f.data, count = w => d.words[w.id].questions[q.slug] || 0, none = never(f, q), few = f.words.filter(w => count(w) && count(w) <= 2);
   return shell({
-    path: `/q/${q.slug}/`, og: `q-${q.slug}`, paper: f.paper, ink: f.ink,
+    path: `/q/${q.slug}/`, og: picture(f, q), paper: f.paper, ink: f.ink,
     title: `“${q.text}” AI 답에 안 나온 말${none.length ? ` ${madi(none.length)}` : ''} | 안 나온 말`,
     desc: `“${q.text}” 이렇게 물었을 때 AI가 한 답 ${q.answers}편에 ${none.length ? `단 한 번도 안 나온 말: ${none.slice(0, 7).map(w => w.word).join(', ')}` : '모든 말이 한 번은 나왔습니다'}. ${span(d.weeks)}.`,
     body: `<div class="one">${bar(fields, f.id)}

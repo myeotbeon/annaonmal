@@ -20,12 +20,12 @@ function stage(f, fields) {
 ${bar(fields, f.id)}
 <div class="lead"><h1>상담에서 안 나온 말을 찾아 줍니다.<br>폰을 탁자에 두기만 하세요.</h1><p class="state" role="status">${f.when} 켜세요. ${f.back}</p></div>
 <div class="dock"><button class="b on" data-do="listen">상담 듣기</button>${f.sample ? `<button class="b" data-do="sample">견본 상담 틀기 <small>${Math.round(f.sample.seconds)}초</small></button>` : ''}
-<div class="more"><button class="t" data-do="after">상담이 벌써 끝났나요?</button><button class="t" data-do="shelf" hidden></button></div></div>
+<div class="more"><button class="t" data-do="after">상담이 벌써 끝났나요?</button><button class="t" data-do="just" hidden>방금 한 상담 다시 보기</button><button class="t" data-do="shelf" hidden></button></div></div>
 <ol class="words">
 ${f.words.map(w => `<li class="w s${size(w.share)}" data-id="${w.id}"><a href="/${f.id}/${w.id}/">${w.word}</a></li>`).join('\n')}
 </ol>
 <ol class="talk" aria-label="상담에서 들린 말"></ol>
-<div class="key"><p>AI에게 <span class="pick"><span>${josa(f.other, '을', '를')} 물은 질문 ${d.questions.length}개</span><select aria-label="AI에게 물은 말 바꾸기" aria-describedby="ends"><option value="">${josa(f.other, '을', '를')} 물은 질문 ${d.questions.length}개</option>${d.questions.map(q => `<option value="${q.slug}">“${esc(q.text)}”</option>`).join('')}</select></span><span id="how">의</span> 답 <span id="of">${d.answers}</span>편에 드물게 나온 말일수록 큽니다. <span id="ends">${ends(f.words)}</span>. 출처 <a class="from" href="${catUrl(f.categories[0])}" data-all="${catUrl(f.categories[0])}" data-name="GenRank.com ${f.name}">GenRank.com ${f.name}</a>, <span class="weeks">${span(d.weeks)}</span>. <span class="fresh" role="status"></span></p></div>
+<div class="key"><p>AI에게 <span class="pick"><span>${josa(f.other, '을', '를')} 물은 질문 ${d.questions.length}개</span><select aria-label="AI에게 물은 말 바꾸기" aria-describedby="ends"><option value="">${josa(f.other, '을', '를')} 물은 질문 ${d.questions.length}개</option>${d.questions.map(q => `<option value="${q.slug}">“${esc(q.text)}”</option>`).join('')}</select></span><span id="how">의</span> 답 <span id="of">${d.answers}</span>편에 드물게 나온 말일수록 큽니다. <span class="also"><span id="ends">${ends(f.words)}</span>. </span>출처 <a class="from" href="${catUrl(f.categories[0])}" data-all="${catUrl(f.categories[0])}" data-name="GenRank.com ${f.name}">GenRank.com ${f.name}</a>, <span class="weeks">${span(d.weeks)}</span>. <span class="fresh" role="status"></span></p></div>
 </section>`;
 }
 
@@ -72,7 +72,7 @@ ${again(f)}
 <ul class="asks">${d.questions.map(q => { const none = f.words.filter(w => !d.words[w.id].questions[q.slug]); return `<li><a class="q" href="/q/${q.slug}/">“${esc(q.text)}”</a><p>${none.length ? `답 ${q.answers}편에 안 나온 말 ${madi(none.length)}: ${none.slice(0, 6).map(w => w.word).join(', ')}${none.length > 6 ? ' …' : ''}` : `답 ${q.answers}편에 모든 말이 한 번은 나왔습니다`}</p><p class="src"><a href="${askUrl(q.slug)}">GenRank.com에서 이 질문의 답 보기</a>, ${span(d.weeks)}</p></li>`; }).join('')}</ul></section>
 
 <section id="sound"><h2>소리는 폰 밖으로 나가지 않습니다</h2>
-<p>말소리를 글자로 바꾸는 파일을 폰에 내려받아 폰 안에서 돌립니다. 이 사이트에는 소리를 받을 서버가 없고, 한 번 받아 두면 비행기 모드에서도 듣습니다. 소리는 글자로 바뀌는 즉시 버리고, 걸린 말 앞뒤 몇 어절만 폰에 남깁니다.</p>
+<p>말소리를 글자로 바꾸는 파일을 폰에 내려받아 폰 안에서 돌립니다. 이 사이트에는 소리를 받을 서버가 없고, 한 번 받아 두면 비행기 모드에서도 듣습니다. 소리는 글자로 바뀌는 즉시 버리고, 걸린 말 앞뒤 몇 어절은 이 창을 닫을 때까지만 남습니다. [적어 두기]를 누르면 이름과 날짜, 무엇이 나왔고 안 나왔는지만 폰에 남습니다.</p>
 <p>전화로 상담했다면 통화 녹음 파일을 넣으세요. 그 파일도 폰 안에서만 듣습니다. <button class="t" data-do="call">통화 녹음 넣기</button></p>
 ${proof?.line[f.id] ? `<p>${proof.line[f.id]}</p>` : ''}<p class="src"><a href="/how/">세는 법과 알아듣는 정확도</a></p></section>
 
