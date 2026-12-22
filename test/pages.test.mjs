@@ -29,9 +29,23 @@ test('브라우저 코드가 바깥 주소를 부르지 않는다', () => {
   for (const f of walk(path.join(ROOT, 'src')).filter(f => f.endsWith('.js'))) { const text = link.reduce((t, l) => t.replaceAll(l, ''), fs.readFileSync(f, 'utf8')); assert.ok(!/https?:\/\/(?!localhost)/.test(text), f); }
   const csp = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value; assert.match(csp, /connect-src 'self';/);
 });
-test('질문마다 여는 쪽과 첫 화면의 질문 고르기가 짝이 맞는다', { skip }, () => {
-  const home = pages.find(p => p.at === '/interior/').html, ids = [...home.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]); assert.equal(ids.length, 8);
-  for (const id of ids) { const p = pages.find(p => p.at === `/q/${id}/`); assert.ok(p, id); assert.ok(p.html.includes(`/interior/?q=${id}`)); assert.ok(p.html.includes(`https://www.genrank.com/ko-kr/q/${id}`)); }
+const data = fs.readdirSync(path.join(ROOT, 'data')).filter(f => f !== 'hearing.json').map(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')));
+test('업종마다 질문 고르기와 질문 쪽이 짝이 맞는다', { skip }, () => {
+  assert.equal(data.length, 6);
+  for (const d of data) {
+    const home = pages.find(p => p.at === `/${d.field}/`).html, ids = [...home.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids, d.questions.map(q => q.slug));
+    for (const id of ids) { const p = pages.find(p => p.at === `/q/${id}/`); assert.ok(p, id); assert.ok(p.html.includes(`/${d.field}/?q=${id}`)); assert.ok(p.html.includes(`https://www.genrank.com/ko-kr/q/${id}`)); }
+    assert.ok(home.includes(`<a href="/${d.field}/" aria-current="page">`), d.field); assert.ok(home.includes('data-do="sample"'), d.field);
+  }
+});
+test('첫 화면의 여섯 업종 띠에 적은 편수가 자료와 같다', { skip }, async () => {
+  const text = bare(pages.find(p => p.at === '/').html); let all = 0, quit = 0;
+  for (const d of data) { const f = (await import(`../content/${d.field}.mjs`)).default, n = new Set(f.quit.flatMap(id => d.words[id].marks)).size; assert.ok(text.includes(`${f.name} AI 답 ${d.answers}편 가운데 ${n}편`), f.name); all += d.answers; quit += n; }
+  assert.ok(text.includes(`AI 답 ${all}편을 모두 뒤졌습니다`)); assert.ok(text.includes(`입에 올린 답은 ${quit}편`)); assert.ok(text.includes(`이름을 댄 답은 ${data.reduce((n, d) => n + d.named, 0)}편`));
+});
+test('견본 상담에서 걸린 말이 모두 말 목록에 있고, 줄이 시간 차례다', async () => {
+  for (const d of data) { const s = JSON.parse(fs.readFileSync(path.join(ROOT, `src/sample/${d.field}.json`), 'utf8')); let at = -1;
+    for (const l of s.lines) { assert.ok(l.at > at && l.to <= s.seconds + 1, d.field); at = l.at; for (const h of l.hits) assert.ok(d.words[h.id], h.id); } assert.ok(s.lines.some(l => l.hits.length), d.field); }
 });
 test('저장소에 키가 없다', () => {
   for (const f of walk(ROOT).filter(f => !/node_modules|[\\/]\.cache|[\\/]model[\\/]|[\\/]vendor[\\/]|[\\/]public[\\/]|\.(png|woff2|mp3)$/.test(f))) assert.ok(!/(gr|genrank|sk)[-_](live|test|key|api)?[-_]?[A-Za-z0-9]{24,}/i.test(fs.readFileSync(f, 'utf8')), f);

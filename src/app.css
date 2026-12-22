@@ -6,7 +6,7 @@
          색을 못 가려도, 탁자 위에 놓고 곁눈으로 봐도 알아보게 하려고 굵기를 골랐다. 읽는 글은 IBM Plex Sans KR.
    크기  다섯 단. 고른 질문의 AI 답에 드물게 나온 말일수록 크다(--u의 14.2, 11.2, 8.1, 6.15, 5배).
          --u는 app.js의 fit()이 화면마다 잰다. 390×664(주소창이 있는 폰)부터 1440×900까지 첫 화면이 스크롤 없이 한 화면에 찬다.
-         더 작은 폰에서는 글자를 11px 아래로 줄이지 않고 아래로 조금 넘긴다.
+         한 번도 안 나온 말이 많아 다 큰 글자가 되면 다섯 단의 차이(--k)를 줄여 맞춘다. 가장 작은 글자도 11px 아래로 줄이지 않는다.
    배치  휴대폰에서는 위가 읽는 곳, 아래가 누르는 곳이다. 단추는 엄지가 닿는 아래에 붙고 높이 58px, 고르는 칸은 46px.
          900px부터는 왼쪽에 말, 오른쪽에 들린 말과 단추를 둔다.
    여백  양옆은 clamp(20px, 5vw, 72px) 하나로 통일하고, 절 사이는 56px에서 112px까지 화면 폭을 따라간다.
@@ -25,7 +25,7 @@
   --read: Plex, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   --live: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /* 받아 적은 글처럼 미리 알 수 없는 글자 */
   --side: clamp(20px, 5vw, 72px);
-  --u: min(1vw, .545svh);
+  --u: min(1vw, .545svh); --k: 1;
 }
 * { box-sizing: border-box; margin: 0 }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--paper) }
@@ -42,9 +42,11 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 .stage { overflow-x: clip; min-height: 100svh; padding: 0 var(--side); background: var(--paper); display: grid; grid-template: auto auto 1fr auto auto / minmax(0, 1fr); position: relative }
 .bar { display: flex; align-items: baseline; gap: 22px; padding: 10px 0 0; font-size: 15px }
 .bar .name { font: 860 18px/1 var(--big); letter-spacing: -.04em; text-decoration: none; white-space: nowrap }
-.bar nav { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; margin-right: calc(var(--side) * -1); padding: 6px var(--side) 6px 0 }
-.bar nav a { text-decoration: none; opacity: .72 }
+.bar nav { display: flex; gap: 18px; white-space: nowrap }
+.bar nav a { text-decoration: none; opacity: .76; padding: 6px 0 }
 .bar nav a[aria-current] { opacity: 1; font-weight: 600; box-shadow: inset 0 -2px var(--ink) }
+/* 휴대폰에서는 업종 이름 여섯을 이름 아래 한 줄에 채운다. 스물두 글자라 320px 폰에서도 넘치지 않는다 */
+@media (max-width: 899px) { .bar { flex-direction: column; gap: 4px; padding-top: 14px } .bar nav { align-self: stretch; justify-content: space-between; gap: 0; font-size: min(15.5px, 3.8vw); border-bottom: 1px solid var(--rule) } .bar nav a { padding: 7px 0 } .bar nav a[aria-current] { box-shadow: 0 1px var(--ink), inset 0 -2px var(--ink) } }
 
 .lead { padding: 10px 0 10px }
 .lead h1 { font-size: clamp(20px, 5.2vw, 23px); line-height: 1.42 }
@@ -53,8 +55,8 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 .words { list-style: none; padding: 0; font-family: var(--big); align-self: start; margin-left: -.02em }
 .w { display: inline-block; vertical-align: baseline; margin-right: .24em; font-weight: 880; letter-spacing: -.045em; line-height: 1.13; white-space: nowrap; position: relative; transition: font-weight .9s cubic-bezier(.3, 0, .1, 1), color .9s, opacity .5s, letter-spacing .9s }
 .w a { text-decoration: none; display: block }
-.s1 { font-size: calc(14.2 * var(--u)) } .s2 { font-size: calc(11.2 * var(--u)) } .s3 { font-size: calc(8.1 * var(--u)) }
-.s4 { font-size: calc(6.15 * var(--u)) } .s5 { font-size: calc(5 * var(--u)) }
+.s1 { font-size: calc((5 + 9.2 * var(--k)) * var(--u)) } .s2 { font-size: calc((5 + 6.2 * var(--k)) * var(--u)) } .s3 { font-size: calc((5 + 3.1 * var(--k)) * var(--u)) }
+.s4 { font-size: calc((5 + 1.15 * var(--k)) * var(--u)) } .s5 { font-size: calc(5 * var(--u)) }
 .w.said { font-weight: 150; color: var(--thin); letter-spacing: -.02em }
 .w.maybe { font-weight: 430; letter-spacing: -.035em }
 .w.now { font-weight: 880; color: var(--ink) }
@@ -80,6 +82,7 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 .dock { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--paper) 14px); z-index: 2 }
 .b { min-height: 58px; padding: 8px 14px; border: 2px solid var(--ink); background: none; font: 600 17px/1.25 var(--read); text-align: center; text-decoration: none; display: grid; place-content: center; border-radius: 3px }
 .b small { font-weight: 400; font-size: 12.5px }
+.dock > .b:only-child, .dock > .b:first-child:has(+ .more) { grid-column: 1 / -1 }   /* 단추가 하나뿐이면 줄을 다 쓴다 */
 .b.on { background: var(--ink); color: var(--paper) }
 .b:active { transform: translateY(1px) }
 .dock .more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px }
@@ -102,7 +105,7 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 }
 
 /* ── 듣는 동안과 끝난 뒤 ─────────────────────── */
-[data-state=sample] .key, [data-state=listen] .key, [data-state=closing] .key, [data-state=hand] .key, [data-state=day] .key { display: none }
+[data-state=sample] .key, [data-state=listen] .key, [data-state=closing] .key, [data-state=feed] .key, [data-state=hand] .key, [data-state=day] .key { display: none }
 [data-state=done] .lead h1 { font-size: clamp(27px, 7.4vw, 44px); font-weight: 860 }
 
 /* ── 아래 글 ───────────────────────────────── */
@@ -118,6 +121,13 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .found h3 a { text-decoration: none }
 .found .n { font: 760 clamp(17px, 4.4vw, 21px)/1.5 var(--big); letter-spacing: -.02em }
 @media (min-width: 900px) { .found > li { grid-template-columns: 5fr 6fr } .found .left { grid-row: span 4 } }
+
+/* 여섯 업종을 가로질러 본 절: 업종마다 제 종이색으로 띠를 두른다 */
+.six { list-style: none; padding: 0; margin: clamp(26px, 4vw, 48px) calc(var(--side) * -1) 14px }
+.six li { background: var(--paper); color: var(--ink); padding: 16px var(--side) 20px; font-size: 15px; line-height: 1.6; display: grid; gap: 6px 40px }
+.six .w { font: 880 clamp(44px, 13.4vw, 104px)/1.12 var(--big); letter-spacing: -.055em; text-decoration: none; justify-self: start; margin: 0 }
+.six b { font-weight: 600 }
+@media (min-width: 900px) { .six li { grid-template-columns: 6fr 5fr; align-items: end; font-size: 17px; padding-bottom: 26px } }
 
 /* 물을 말은 날마다 다르다 */
 .days { list-style: none; padding: 0; margin-top: 26px } .days > li { border-top: 2px solid var(--ink); padding: 16px 0 30px; display: grid; gap: 8px 40px }
@@ -165,6 +175,7 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .sheet .b { border-color: var(--paper) } .sheet .b.on { background: var(--paper); color: var(--ink) }
 .sheet textarea, .sheet input { width: 100%; max-width: 760px; background: color-mix(in oklab, var(--paper) 14%, var(--ink)); color: #fff; border: 0; border-bottom: 2px solid var(--paper); border-radius: 0; padding: 14px; font: 400 16px/1.65 var(--live); resize: vertical }
 .sheet textarea { min-height: 42dvh } .sheet h2 { font-size: clamp(25px, 7vw, 40px); margin-bottom: 14px } .sheet p + p { margin-top: 10px }
+.sheet .card { display: block; height: min(58dvh, 620px); aspect-ratio: 4 / 5; outline: 1px solid color-mix(in oklab, var(--paper) 50%, transparent) }
 .gauge { height: 10px; border: 2px solid var(--paper); margin: 22px 0 8px; max-width: 640px } .gauge i { display: block; height: 100%; width: 0; background: var(--paper) }
 .lines { list-style: none; padding: 0; max-width: 760px } .lines li { border-top: 1px solid color-mix(in oklab, var(--paper) 40%, transparent); padding: 12px 0; font-size: 16px } .lines b { display: block; font: 760 15px/1.5 var(--big) }
 

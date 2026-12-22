@@ -32,13 +32,14 @@ export function sum(rows, ids) {
 
 /**
  * 저장해 둔 값(base)에 새로 잰 주를 더하고, 그만큼 오래된 주를 뺀다.
- * ask(slug, week?)는 GenRank.com 응답을 돌려주는 함수. week를 안 주면 가장 최근 주를 준다.
+ * ask(slug, week?)는 GenRank.com 응답을 돌려주는 함수. week를 안 주면 가장 최근 주를 준다. 재기를 끝낸 질문이면 null을 준다.
  */
 export async function recount(field, base, ask) {
-  const newest = await ask(field.slugs[0]), rows = rowsOf(base), added = [];
-  for (let week = step(base.weeks.at(-1), 7); week <= newest.week_start; week = step(week, 7)) {
-    const bodies = await Promise.all(field.slugs.map(s => s === field.slugs[0] && week === newest.week_start ? newest : ask(s, week)));
-    const fresh = bodies.flatMap((b, k) => answersOf(b, week, field.slugs[k])).map(a => ({ ...a, said: [] }));
+  let lead, newest; for (lead of field.slugs) if (newest = await ask(lead)) break;   // 아직 재고 있는 첫 질문으로 가장 최근 주를 안다
+  const rows = rowsOf(base), added = [], last = newest?.week_start || base.weeks.at(-1);
+  for (let week = step(base.weeks.at(-1), 7); week <= last; week = step(week, 7)) {
+    const bodies = await Promise.all(field.slugs.map(s => s === lead && week === last ? newest : ask(s, week)));
+    const fresh = bodies.flatMap((b, k) => b ? answersOf(b, week, field.slugs[k]) : []).map(a => ({ ...a, said: [] }));
     for (const { w, found } of find(field.words, fresh)) for (const { a } of found) fresh[a.i].said.push(w.id);
     rows.push(...fresh.map(({ slug, said }) => ({ week, slug, said }))); added.push({ week, answers: fresh.length });
   }

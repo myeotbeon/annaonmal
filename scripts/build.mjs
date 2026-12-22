@@ -6,7 +6,7 @@
 //   /how/                      세는 법과 정확도    scripts/pages/how.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { shell, bar, SITE } from './lib/page.mjs';
+import { shell, bar, josa, SITE } from './lib/page.mjs';
 import { fieldBody, client } from './pages/field.mjs';
 import { wordPage } from './pages/word.mjs';
 import { questionPage, questionsPage } from './pages/question.mjs';
@@ -36,9 +36,9 @@ const urls = [];
 const put = (p, html) => { save(path.join(p, 'index.html'), html); urls.push(p); };
 const ld = f => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: '안 나온 말', url: SITE + '/', applicationCategory: 'UtilitiesApplication', operatingSystem: '웹 브라우저', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: '상담받는 동안 폰을 탁자에 두면, 끝났을 때 안 나온 말만 남습니다.' })}</script>\n`;
 const main = fields[0];
-put('/', shell({ path: '/', og: 'home', paper: main.paper, ink: main.ink, extra: ld(main), title: '안 나온 말: 상담받는 동안 폰을 탁자에 두세요', desc: `상담이 끝나면 안 나온 말만 남습니다. ${fields.map(f => f.name).join(', ')} 상담에서 들어야 할 말을 AI 답 원문과 공정위 표준계약서에서 모았습니다.`, data: client(main), body: fieldBody(main, fields, proof) }));
+put('/', shell({ path: '/', og: 'home', paper: main.paper, ink: main.ink, extra: ld(main), title: '안 나온 말: 상담에서 안 나온 말을 찾아 줍니다', desc: `상담받는 동안 폰을 탁자에 두면, 끝났을 때 안 나온 말만 남습니다. ${fields.map(f => f.name).join(', ')} 상담에서 들어야 할 말을 AI 답 원문과 공정위 표준계약서에서 모았습니다.`, data: client(main), body: fieldBody(main, fields, proof, true) }));
 for (const f of fields) {
-  put(`/${f.id}/`, shell({ path: `/${f.id}/`, og: f.id, paper: f.paper, ink: f.ink, title: `${f.scene}에서 안 나온 말 찾기 | 안 나온 말`, desc: `${f.scene} 자리에 폰을 두면 ${f.words.slice(0, 5).map(w => w.word).join(', ')}처럼 끝까지 안 나온 말만 남습니다. AI 답 ${f.data.answers}편과 ${f.form.short}를 견주었습니다.`, data: client(f), body: fieldBody(f, fields, proof) }));
+  put(`/${f.id}/`, shell({ path: `/${f.id}/`, og: f.id, paper: f.paper, ink: f.ink, title: `${f.scene}에서 안 나온 말 찾기 | 안 나온 말`, desc: `${f.scene} 자리에 폰을 두면 ${f.words.slice(0, 5).map(w => w.word).join(', ')}처럼 끝까지 안 나온 말만 남습니다. AI 답 ${f.data.answers}편과 ${josa(f.form.short, '을', '를')} 견주었습니다.`, data: client(f), body: fieldBody(f, fields, proof) }));
   for (const w of f.words) put(`/${f.id}/${w.id}/`, wordPage(f, w, fields));
   for (const q of f.data.questions) put(`/q/${q.slug}/`, questionPage(f, q, fields));
 }
@@ -48,5 +48,5 @@ save('404.html', shell({ path: '/404', og: 'home', paper: main.paper, ink: main.
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${main.data.weeks.at(-1)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 save('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 save('manifest.webmanifest', JSON.stringify({ name: '안 나온 말', short_name: '안 나온 말', start_url: '/', display: 'standalone', background_color: main.paper, theme_color: main.paper, lang: 'ko', icons: [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }] }));
-for (const [a, b] of [['src/app.js', 'app.js'], ['src/listen.js', 'listen.js'], ['src/keep.js', 'keep.js'], ['src/ko.js', 'ko.js'], ['src/fresh.js', 'fresh.js'], ['src/days.js', 'days.js'], ['src/sw.js', 'sw.js'], ['src/ear', 'ear'], ['src/fonts', 'fonts'], ['src/sample', 'sample'], ['src/og', 'og'], ['src/icons', '.'], ['model/dist', 'model'], ['vendor', 'vendor']]) copy(a, b);
+for (const [a, b] of [['src/app.js', 'app.js'], ['src/listen.js', 'listen.js'], ['src/keep.js', 'keep.js'], ['src/ko.js', 'ko.js'], ['src/fresh.js', 'fresh.js'], ['src/days.js', 'days.js'], ['src/card.js', 'card.js'], ['src/sw.js', 'sw.js'], ['src/ear', 'ear'], ['src/fonts', 'fonts'], ['src/sample', 'sample'], ['src/og', 'og'], ['src/icons', '.'], ['model/dist', 'model'], ['vendor', 'vendor']]) copy(a, b);
 console.log(`쪽 ${urls.length}개를 만들었습니다`);

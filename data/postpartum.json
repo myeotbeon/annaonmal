@@ -1,0 +1,501 @@
+{
+ "field": "postpartum",
+ "weeks": [
+  "2026-12-20"
+ ],
+ "answers": 12,
+ "named": 0,
+ "byWeek": {
+  "2026-12-20": 12
+ },
+ "cells": {
+  "2026-12-20": [6,6]
+ },
+ "byAI": {
+  "Claude Haiku 5.5": 2,
+  "Gemini 3.5 Flash-Lite": 2,
+  "GPT-6 Luna": 2,
+  "Google AI Overviews": 2,
+  "Naver AI Tab": 2,
+  "Naver AI Briefing": 2
+ },
+ "questions": [
+  {
+   "slug": "care-postpartum-best-general-3",
+   "text": "산부인과랑 같이 있는 산후조리원 추천해 줘",
+   "answers": 6
+  },
+  {
+   "slug": "care-postpartum-best-general-4",
+   "text": "신생아 관리 꼼꼼하기로 유명한 산후조리원 어디야?",
+   "answers": 6
+  }
+ ],
+ "words": {
+  "hospitalized": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "duedate": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "waiting": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "fault": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "infect": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "deposit": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "insurance": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "stdform": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "fire": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "staffhealth": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "cancel": {
+   "n": 1,
+   "marks": [11],
+   "weeks": {
+    "2026-12-20": 1
+   },
+   "questions": {
+    "care-postpartum-best-general-4": 1
+   },
+   "quotes": [
+    {
+     "text": "산후조리원 선택 시에는 단순히 시설의 크기나 외관뿐만 아니라, 신생아 케어 시스템, 위생 관리, 산모 회복 프로그램, 그리고 계약 및 환불 규정까지 다각도로 비교하는 것이 중요합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    }
+   ]
+  },
+  "early": {
+   "n": 1,
+   "marks": [11],
+   "weeks": {
+    "2026-12-20": 1
+   },
+   "questions": {
+    "care-postpartum-best-general-4": 1
+   },
+   "quotes": [
+    {
+     "text": "산후조리원 선택 시에는 단순히 시설의 크기나 외관뿐만 아니라, 신생아 케어 시스템, 위생 관리, 산모 회복 프로그램, 그리고 계약 및 환불 규정까지 다각도로 비교하는 것이 중요합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    }
+   ]
+  },
+  "otherhosp": {
+   "n": 1,
+   "marks": [3],
+   "weeks": {
+    "2026-12-20": 1
+   },
+   "questions": {
+    "care-postpartum-best-general-3": 1
+   },
+   "quotes": [
+    {
+     "text": "병원 부설 조리원은 해당 병원에서 출산한 산모에게 우선권과 할인 혜택을 주는 경우가 많으므로, 분만 병원 결정 시 조리원 잔여 객실 여부를 함께 확인해야 합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    },
+    {
+     "text": "본원 분만 산모 우선 배정.",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    }
+   ]
+  },
+  "short": {
+   "n": 1,
+   "marks": [0],
+   "weeks": {
+    "2026-12-20": 1
+   },
+   "questions": {
+    "care-postpartum-best-general-3": 1
+   },
+   "quotes": [
+    {
+     "text": "후기 글에 따르면 1주 186만원의 비용으로 마더케어와 의료 관리를 받을 수 있다고 합니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    }
+   ]
+  },
+  "extra": {
+   "n": 2,
+   "marks": [0,11],
+   "weeks": {
+    "2026-12-20": 2
+   },
+   "questions": {
+    "care-postpartum-best-general-3": 1,
+    "care-postpartum-best-general-4": 1
+   },
+   "quotes": [
+    {
+     "text": "비용과 포함 프로그램: 산후 마사지, 신생아 케어, 식사 등 포함 항목과 추가 비용을 미리 받아보세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    },
+    {
+     "text": "산모의 회복을 돕기 위해 모션베드 제공 여부, 가슴 마사지 및 전신 마사지 프로그램의 횟수와 추가 비용 등을 미리 확인하는 것이 좋습니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    }
+   ]
+  },
+  "massage": {
+   "n": 2,
+   "marks": [0,11],
+   "weeks": {
+    "2026-12-20": 2
+   },
+   "questions": {
+    "care-postpartum-best-general-3": 1,
+    "care-postpartum-best-general-4": 1
+   },
+   "quotes": [
+    {
+     "text": "비용과 포함 프로그램: 산후 마사지, 신생아 케어, 식사 등 포함 항목과 추가 비용을 미리 받아보세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    },
+    {
+     "text": "산모의 회복을 돕기 위해 모션베드 제공 여부, 가슴 마사지 및 전신 마사지 프로그램의 횟수와 추가 비용 등을 미리 확인하는 것이 좋습니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    }
+   ]
+  },
+  "night": {
+   "n": 3,
+   "marks": [6,8,11],
+   "weeks": {
+    "2026-12-20": 3
+   },
+   "questions": {
+    "care-postpartum-best-general-4": 3
+   },
+   "quotes": [
+    {
+     "text": "병원 측은 신생아실·신생아중환자실 등 임상 경험이 있는 간호사 24시간 상주와 산부인과·소아과 회진을 안내하고 있어요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "낮과 밤의 인력 기준이 같은지 물어보는 것도 중요합니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "신생아실의 경우, 간호사 또는 조무사 1명당 케어하는 신생아 수가 2.5 \\~ 3명 이하인 곳을 추천하며, 야간 및 주말에도 동일한 수준의 인력 배치가 이루어지는지 확인해야 합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    }
+   ]
+  },
+  "visitor": {
+   "n": 4,
+   "marks": [3,5,7,9],
+   "weeks": {
+    "2026-12-20": 4
+   },
+   "questions": {
+    "care-postpartum-best-general-3": 2,
+    "care-postpartum-best-general-4": 2
+   },
+   "quotes": [
+    {
+     "text": "감염 관리 시스템: 신생아실 소독 시간, 공조기(헤파필터 등) 및 격리실 운영 여부, 면회객 제한 규정 등을 꼼꼼히 살펴보세요",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "건물 전체를 단독으로 사용해 외부인 접촉을 원천 차단하며, 원장과 신생아실 선생님들이 아기를 세심하게 돌본다는 후기가 돋보입니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "병원 건물 내에 있는 경우 감염 관리를 위해 일반 단독 조리원보다 외부인 출입이나 면회 규정이 엄격한 편이니 미리 안내받으시는 것이 좋습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    }
+   ]
+  },
+  "observe": {
+   "n": 4,
+   "marks": [6,7,8,9],
+   "weeks": {
+    "2026-12-20": 4
+   },
+   "questions": {
+    "care-postpartum-best-general-4": 4
+   },
+   "quotes": [
+    {
+     "text": "신생아실 감염관리 규정과 아픈 아기 격리 절차도 상담 때 구체적으로 물어보세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "출산 후 조리원에 처음 들어갔을 때 기존 아기들과 바로 합류하지 않고, 별도 관찰실에서 황달이나 호흡 등을 체크하는 시간이 있는지 살펴보세요",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "상담·투어 때는 실제 근무시간 기준 간호사 1명당 아기 수, 수유·수면·배변 기록 방식, 황달이나 발열 시 대응 및 병원 이송 절차, 감염 의심 아기의 분리 기준을 꼭 물어보세요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "대학병원 신생아중환자실(NICU) 출신 원장이 상주하며, 입소 초기 관찰실에서 3시간 동안 아기의 상태를 집중적으로 살피고 초산모를 위한 목욕 교육 등을 세심하게 진행한다는 평가가 많습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "입소 직후 격리·관찰 시스템.",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "감염 관리 시스템: 신생아실 소독 시간, 공조기(헤파필터 등) 및 격리실 운영 여부, 면회객 제한 규정 등을 꼼꼼히 살펴보세요",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    }
+   ]
+  },
+  "ratio": {
+   "n": 5,
+   "marks": [6,7,8,9,11],
+   "weeks": {
+    "2026-12-20": 5
+   },
+   "questions": {
+    "care-postpartum-best-general-4": 5
+   },
+   "quotes": [
+    {
+     "text": "조무사가 아닌 '정규 간호사' 면허 소지자 비율과 1인당 케어하는 신생아 수(보통 1:3 이하 추천)를 확인하세요",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "근무 인력 구성: 보조 인력(조무사 등) 비중이 높은지, 정식 간호사 비중이 높은지 확인하는 것이 좋습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "간호사 1명당 신생아 3명 비율의 케어 시스템을 운영하며, 24시간 신생아실 캠(아이보리 캠)을 통해 가족들이 언제든 아기 상태를 확인할 수 있습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "신생아실 간호사 대 아기 비율: 보통 1:3 또는 1:4 정도가 일반적이며, 비율이 낮을수록 아기 한 명에게 더 손이 많이 갑니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "신생아 관리가 꼼꼼하기로 알려진 산후조리원을 선택할 때는 신생아실 운영 방식, 케어 인력 배치, 그리고 의료 연계 시스템을 중점적으로 확인하는 것이 중요합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "100% 간호사 인력으로만 신생아실을 구성하여 아기 돌봄의 전문성과 안전성을 높였고, 산모와 아기 컨디션을 세심하게 케어하는 것으로 평이 좋습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "지역과 분만 병원이 정해지지 않았다면, 신생아실 인력 비율(간호사 1인당 신생아 수 2.5~3명 이하)과 단독 건물 여부를 최우선 기준으로 삼으시는 것을 추천합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "간호사 1명이 담당하는 신생아 수입니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    }
+   ]
+  },
+  "sick": {
+   "n": 8,
+   "marks": [0,1,3,5,6,7,8,11],
+   "weeks": {
+    "2026-12-20": 8
+   },
+   "questions": {
+    "care-postpartum-best-general-3": 4,
+    "care-postpartum-best-general-4": 4
+   },
+   "quotes": [
+    {
+     "text": "소아과 협진: 신생아 황달이나 수유 문제가 생겼을 때 병원 안에서 바로 진료받을 수 있는지 확인해 보세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    },
+    {
+     "text": "소아청소년과 전문의의 정기 회진, 응급 시 병원과의 신속한 연계 진료가 가능해 안전 면에서 평가가 매우 높습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    },
+    {
+     "text": "일부 조리원은 분만병원과 같은 건물에 위치하거나 도보 거리에 있어 응급 상황 대처에 유리합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    },
+    {
+     "text": "소아과 전문의의 정기적인 회진 연계 여부와, 아기 상태 변화 시 신속하게 진료로 연결되는 의료 연계 체계를 갖추고 있는지 확인하는 것이 안심에 도움이 됩니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "소아과 전문의 회진 빈도와 이상 징후 시 보고 체계도 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "신속한 의료 연계: 조리원 기간 중 산모에게 후출혈 등 산부인과적 처치가 필요하거나, 아기에게 황달·기타 진료가 필요할 때 해당 병원 전문의의 즉각적인 진료와 회진이 가능합니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    },
+    {
+     "text": "특징: 대형 대학병원(여성병원)에서 직접 운영하거나 연계된 곳으로, 응급 상황이나 소아과적 이슈가 발생했을 때 병원과의 실시간 연계 및 신속한 대처가 가능하다는 점이 가장 큰 장세입니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "산부인과와 산후조리원이 한 건물에 있거나(혹은 동일 의료법인 내에 직영으로) 긴밀하게 연계된 곳들은 출산 직후 이동 동선이 매우 짧고, 응급 상황이나 산모·신생아의 건강 이상에 즉각 대처할 수 있다는 강력한 장점이 있습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    }
+   ]
+  },
+  "doctor": {
+   "n": 9,
+   "marks": [0,1,3,5,6,7,8,9,11],
+   "weeks": {
+    "2026-12-20": 9
+   },
+   "questions": {
+    "care-postpartum-best-general-3": 4,
+    "care-postpartum-best-general-4": 5
+   },
+   "quotes": [
+    {
+     "text": "소아과 주치의 회진: 대부분 조리원 내에 소아청소년과 전문의가 주기적으로 방문하여 신생아 상태를 직접 체크해 줍니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    },
+    {
+     "text": "신생아실 케어가 체계적이고, 소아청소년과 전문의의 정기 회진 및 베테랑 간호사들의 능숙한 아기 케어로 만족도가 높습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    },
+    {
+     "text": "산부인과와 소아청소년과 진료가 한 건물에서 이루어져 산모의 회복과 신생아 케어 측면에서 안정감이 높습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-3"
+    },
+    {
+     "text": "소규모 신생아실 운영과 함께 소아과 전문의 회진, 무혈 황달 측정기, 젖병 실명제 등 철저한 위생·건강 체크 시스템을 갖추고 있습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-postpartum-best-general-4"
+    }
+   ]
+  }
+ }
+}

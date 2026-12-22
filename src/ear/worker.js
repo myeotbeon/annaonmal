@@ -43,7 +43,7 @@ async function hear(pcm) {
 const jobs = {
   load,
   start({ sampleRate }) { rate = sampleRate === RATE ? null : new Resampler(sampleRate); cutter.reset(); parts.length = 0; },
-  async pcm({ data }) { await hear(data); },
+  async pcm({ data, back }) { await hear(data); if (back) postMessage({ type: 'heard' }); },
   async stop() { cutter.flush(); await hear(new Float32Array(0)); postMessage({ type: 'stopped' }); }
 };
 onmessage = ({ data }) => {

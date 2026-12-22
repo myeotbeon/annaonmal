@@ -1,5 +1,6 @@
 // 새로 잰 주를 더해 다시 세기: 셈(count.mjs), 서버(api/week.mjs), 화면에 적는 말(fresh.js)
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { recount, rowsOf, sum } from '../scripts/lib/count.mjs';
 import handler from '../api/week.mjs';
@@ -38,6 +39,11 @@ test('새 주의 답이 아직 비었으면 셈에 넣지 않고, 비었다고 �
   assert.deepEqual([r.weeks, r.answers, r.added], [base.weeks, 5, [{ week: '2026-12-27', answers: 0 }]]);
 });
 
+test('재기를 끝낸 질문은 건너뛰고, 아직 재는 질문으로 가장 최근 주를 안다', async () => {
+  const ask = async (slug, week = '2026-12-27') => slug === 'a' ? null : week === '2026-12-27' ? reply(week, '부가세가 들어 있는지 확인하세요.') : reply(week);
+  const r = await recount(field, base, ask); assert.deepEqual(r.weeks, ['2026-12-20', '2026-12-27']); assert.deepEqual(r.added, [{ week: '2026-12-27', answers: 1 }]); assert.deepEqual(r.questions.b, { answers: 2, words: { bond: 1, vat: 1 } });
+});
+
 // ── 서버 ──
 const call = async (query, fetching) => {
   const was = [globalThis.fetch, process.env.GENRANK_API_KEY], head = {}; let body; globalThis.fetch = fetching; process.env.GENRANK_API_KEY = 'test'; if (!fetching) delete process.env.GENRANK_API_KEY;
@@ -55,6 +61,13 @@ test('서버: 못 받은 까닭을 넘겨준다', async () => {
   assert.equal((await call('', async () => new Response('', { status: 503 }))).body.why, 'down');
   assert.equal((await call('', async () => { throw new DOMException('', 'TimeoutError'); })).body.why, 'slow');
   assert.equal((await call('?field=x', async () => Response.json({}))).status, 404);
+});
+test('서버: 여섯 업종을 모두 받고, 재기를 끝낸 질문(404)은 빼고 센다', async () => {
+  for (const id of ['moving', 'gym', 'pilates', 'postpartum', 'funeral']) {
+    const base = JSON.parse(fs.readFileSync(new URL(`../data/${id}.json`, import.meta.url))); let first = true;
+    const r = await call('?field=' + id, async () => { if (first) { first = false; return new Response('', { status: 404 }); } return Response.json(reply(base.weeks.at(-1), '…')); });
+    assert.equal(r.status, 200, id); assert.equal(r.body.answers, base.answers, id); assert.deepEqual(r.body.added, [], id);
+  }
 });
 test('서버: 답 원문을 내보내지 않는다', async () => {
   const next = new Date(Date.parse(last) + 7 * 864e5).toISOString().slice(0, 10), secret = '이 업체는 부가세 별도입니다.';

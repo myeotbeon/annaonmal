@@ -1,5 +1,6 @@
 // 마이크를 열고 듣기 일꾼과 말을 주고받는다. 화면은 모른다.
-export const supported = () => !!(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly);
+export const engine = () => !!(window.Worker && window.DecompressionStream && window.WebAssembly);
+export const supported = () => engine() && !!(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
 
 export class Listener extends EventTarget {
   #worker; #ready; #ctx; #stream; #lock;
@@ -45,13 +46,20 @@ export class Listener extends EventTarget {
     this.#worker.postMessage({ type: 'stop' }); await end;
   }
 
-  /** 소리 파일을 마이크 대신 넣는다(견본을 이 폰으로 직접 알아듣게 할 때) */
-  async feed(url) {
-    const ctx = new OfflineAudioContext(1, 1, 16000), audio = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
-    const pcm = audio.getChannelData(0);
+  /**
+   * 소리 파일을 마이크 대신 넣는다(통화 녹음). 4초씩 넣고 다 들을 때까지 기다린 뒤 다음을 넣어, 그만두면 바로 멈춘다.
+   * go(들은 초, 전체 초)가 false를 돌려주면 거기서 그친다. 들은 초를 돌려준다
+   */
+  async feed(file, go = () => true) {
+    const audio = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await file.arrayBuffer()), sides = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i));   // 통화 녹음은 두 사람을 왼쪽과 오른쪽에 나눠 담기도 한다
+    const tell = message => new Promise(r => { this.addEventListener(message.type === 'stop' ? 'stopped' : 'heard', r, { once: true }); this.#worker.postMessage(message); });
+    try { this.#lock = await navigator.wakeLock?.request('screen'); } catch { /* 배터리 절약 중이면 거절된다 */ }
     this.#worker.postMessage({ type: 'start', sampleRate: 16000 });
-    for (let i = 0; i < pcm.length; i += 16000) { const data = pcm.slice(i, i + 16000); this.#worker.postMessage({ type: 'pcm', data }, [data.buffer]); }
-    const end = new Promise(r => this.addEventListener('stopped', r, { once: true }));
-    this.#worker.postMessage({ type: 'stop' }); await end;
+    let i = 0;
+    for (; i < audio.length && go(i / 16000, audio.duration); i += 64000) {
+      const data = sides[0].slice(i, i + 64000); for (const side of sides.slice(1)) for (let k = 0; k < data.length; k++) data[k] += side[i + k];
+      await tell({ type: 'pcm', data, back: true });
+    }
+    await tell({ type: 'stop' }); this.#lock?.release?.(); return Math.min(i / 16000, audio.duration);
   }
 }

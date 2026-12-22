@@ -5,15 +5,26 @@
 // 답 원문은 내보내지 않는다. 결과는 배포망이 여섯 시간 동안 들고 있어, 방문이 늘어도 GenRank.com에 더 묻지 않는다.
 // 못 받은 까닭도 200으로 준다. 그래야 배포망이 2분 동안 들고 있고, 막힌 API를 방문자 수만큼 다시 두드리지 않는다.
 import interior from '../content/interior.mjs';
+import moving from '../content/moving.mjs';
+import gym from '../content/gym.mjs';
+import pilates from '../content/pilates.mjs';
+import postpartum from '../content/postpartum.mjs';
+import funeral from '../content/funeral.mjs';
 import interiorData from '../data/interior.json' with { type: 'json' };
+import movingData from '../data/moving.json' with { type: 'json' };
+import gymData from '../data/gym.json' with { type: 'json' };
+import pilatesData from '../data/pilates.json' with { type: 'json' };
+import postpartumData from '../data/postpartum.json' with { type: 'json' };
+import funeralData from '../data/funeral.json' with { type: 'json' };
 import { recount } from '../scripts/lib/count.mjs';
 
-const FIELDS = { interior: [interior, interiorData] };
+const FIELDS = { interior: [interior, interiorData], moving: [moving, movingData], gym: [gym, gymData], pilates: [pilates, pilatesData], postpartum: [postpartum, postpartumData], funeral: [funeral, funeralData] };
 const API = 'https://www.genrank.com/api/v2';
 
 async function ask(slug, week) {
   const query = new URLSearchParams({ language: 'ko', ...(week && { week }) });
   const res = await fetch(`${API}/questions/${slug}/results?${query}`, { headers: { Authorization: `Bearer ${process.env.GENRANK_API_KEY}` }, signal: AbortSignal.timeout(9000) });
+  if (res.status === 404) return null;   // GenRank.com이 재기를 끝낸 질문
   if (!res.ok) throw Object.assign(new Error(`GenRank.com ${res.status}`), { status: res.status });
   return res.json();
 }

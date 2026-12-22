@@ -3,22 +3,25 @@
 //   clause 표준계약서 조항(요지)      why    조항이 없는 말은 왜 묻는지 한 줄
 //   write  계약서에 그대로 옮겨 적을 문장(from: 'form'은 표준계약서 문구를 줄인 것, 'ours'는 우리가 쓴 예문)
 //   ai     GenRank 답변 한 문장이 이 말을 했다고 보는 규칙, not은 빼는 규칙
+//   other  상대를 부르는 말              doc    상담 뒤에 받는 글(붙여 넣기 단추에 쓴다)
 //   days   다시 여는 날과 그날 물을 말
 //   letter 붙여 넣기를 처음 해 보는 사람에게 주는 예문(이 사이트가 지은 글)
 //   say    상담에서 이 말이 나왔다고 보는 표현. 'A|B'는 이 가운데 하나, ['A|B', 'C|D']는 둘이 가까이 함께, 정규식은 띄어쓰기를 뺀 글에서 찾는다
 export default {
-  id: 'interior', name: '인테리어', other: '업체', scene: '인테리어 상담',
+  id: 'interior', name: '인테리어', other: '업체', scene: '인테리어 상담', doc: '견적서',
   paper: '#9fd0c0', ink: '#0f1f1a', // 옛 아파트 욕실의 옥색
   found: { title: '표준계약서에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 인테리어 업체를 물으면 업체 이름 뒤에 ‘이런 걸 확인하세요’라는 말이 따라옵니다. {w}주 동안 모인 답 {n}편을 공정거래위원회 표준계약서에 대어 보니, 날짜와 돈이 틀어졌을 때의 약속은 거의 빠져 있었습니다.' },
   slugs: ['home-remodeling-best-apartment-2', 'home-remodeling-best-apartment-3', 'home-remodeling-best-partial', 'home-remodeling-best-partial-2',
     'home-remodeling-best-turnkey', 'home-remodeling-best-commercial-2', 'home-remodeling-transactional-apartment', 'interior-remodeling-companies-offer-value-ko'],
   categories: ['services-home-remodeling'],
+  quit: ['cancel'],
   form: { short: '표준계약서', name: '실내건축·창호 공사 표준계약서', no: '공정거래위원회 표준약관 제10079호', date: '2018년 3월 21일 제정', url: 'https://eiec.kdi.re.kr/policy/materialView.do?num=175950',
     // 표준계약서는 권하는 양식이다. 조항을 보여 주는 곳마다 이 말을 붙인다
     binds: '업체가 이 계약서로 계약했을 때의 약속입니다.' },
   harm: { text: '한국소비자원 피해구제 335건(2014년 1월~2016년 6월)', url: 'https://eiec.kdi.re.kr/policy/materialView.do?num=175950' },
   letter: '안녕하세요, 견적 보내 드립니다.\n24평 욕실·주방 공사, 총 2,350만 원 (부가세 별도)\n철거, 폐기물 처리 포함\n공사 기간 12일\n계약금 30%, 착공 때 40%, 끝나고 30%\n타일은 국산 600각\nAS 1년입니다.',
-  // 다시 여는 날. of는 사람이 고르는 날(sign 계약, start 공사 시작, end 공사 끝), shift는 그날에서 며칠 앞이나 뒤인지
+  // 다시 여는 날. dates는 사람이 고르는 날짜, of는 그 가운데 어느 날짜를 따르는지, shift는 그날에서 며칠 앞이나 뒤인지. of가 없으면 날짜 없이 그때 여는 목록이다
+  dates: { sign: '계약하는 날', start: '공사 시작하는 날', end: '공사 끝나는 날' },
   days: [
     { id: 'sign', name: '계약서 쓰는 날', of: 'sign', why: '날짜와 돈이 틀어졌을 때의 약속은 도장을 찍기 전에 적습니다.', words: ['cancel', 'late', 'swap', 'holdback', 'extra', 'pay', 'period', 'vat', 'stdform', 'license'] },
     { id: 'start', name: '공사 시작 전날', of: 'start', shift: -1, why: '벽과 바닥은 덮이고 나면 볼 수 없습니다.', words: ['hidden', 'neighbor', 'protect', 'manager', 'leak'] },

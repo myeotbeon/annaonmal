@@ -1,9 +1,10 @@
 // 화면. 들어야 할 말을 굵은 글자로 놓고, 나온 말은 홀쭉하게 만든다.
 import { finder } from '/ear/find.js';
-import { Listener, supported } from '/listen.js';
+import { Listener, engine, supported } from '/listen.js';
 import { madi, clock, esc, josa, day, size, ends, span, askUrl } from '/ko.js';
 import { fresh } from '/fresh.js';
 import { plan, ics, google } from '/days.js';
+import { draw, send } from '/card.js';
 import * as keep from '/keep.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -47,15 +48,15 @@ function desk() {
   const page = document.documentElement;
   function fit() {
     items.forEach(li => li.style.width = '');
-    const tall = page.clientHeight; let lo = 2.2, hi = page.clientWidth / 14;   // 하한 2.2: 가장 작은 글자가 11px. 그래도 안 들어가는 작은 폰에서는 아래로 조금 넘기고 단추만 붙들어 둔다
-    for (let i = 0; i < 13; i++) {
-      const u = (lo + hi) / 2; stage.style.setProperty('--u', u + 'px');
-      const wide = [...items.values()].some(li => !li.hidden && li.offsetWidth > li.parentNode.clientWidth);
-      if (stage.offsetHeight > tall + 1 || wide) hi = u; else lo = u;
-    }
-    stage.style.setProperty('--u', lo + 'px');
+    const tall = page.clientHeight, lis = [...items.values()], set = (k, v) => stage.style.setProperty(k, v);
+    const over = u => { set('--u', u + 'px'); return stage.offsetHeight > tall + 1 || lis.some(li => !li.hidden && li.offsetWidth > li.parentNode.clientWidth); };
+    // 하한 2.2: 가장 작은 글자가 11px. 그래도 넘치면 다섯 단의 차이를 줄여 다시 잰다. 그래도 안 들어가는 폰에서는 아래로 조금 넘기고 단추만 붙들어 둔다
+    for (const k of [1, .75, .5, .3]) { set('--k', k); if (!over(2.2)) break; }
+    let lo = 2.2, hi = page.clientWidth / 14;
+    for (let i = 0; i < 12; i++) { const u = (lo + hi) / 2; if (over(u)) hi = u; else lo = u; }
+    set('--u', lo + 'px');
     // 굵기가 바뀌어도 자리가 흔들리지 않게 폭을 붙들어 둔다
-    const thick = [...items.values()].map(li => { const was = ['said', 'maybe'].filter(c => li.classList.contains(c)); li.classList.remove('said', 'maybe'); return [li, was]; });
+    const thick = lis.map(li => { const was = ['said', 'maybe'].filter(c => li.classList.contains(c)); li.classList.remove('said', 'maybe'); return [li, was]; });
     stage.classList.add('still'); thick.forEach(([li]) => li.style.width = Math.floor(li.getBoundingClientRect().width * 100) / 100 + 'px'); thick.forEach(([li, was]) => li.classList.add(...was));
     requestAnimationFrame(() => stage.classList.remove('still'));
   }
@@ -93,7 +94,7 @@ function desk() {
       state.textContent = how; talk.replaceChildren(); if (v) state.append(` 그 밖에 ${madi(v)}는 비슷한 말만 들렸습니다. 반쯤 홀쭉한 글자를 눌러 확인하세요.`); last = how;
       if (n) items.forEach((li, id) => li.hidden = !!heard.get(id)?.sure);
       dock.innerHTML = n ? `<button class="b" data-do="sms">문자로 묻기</button><button class="b on" data-do="askall">하나씩 묻기</button>
-<div class="more"><button class="t" data-do="keep"><b>이 ${field.other} 적어 두기</b></button><button class="t" data-do="days">물을 날 달력에 넣기</button><button class="t" data-do="write">계약서 문장</button><button class="t" data-do="all">나온 말도</button><button class="t" data-do="reset">처음으로</button></div>`
+<div class="more"><button class="t" data-do="keep"><b>이 ${field.other} 적어 두기</b></button><button class="t" data-do="days">물을 날 달력에 넣기</button><button class="t" data-do="write">계약서 문장</button><button class="t" data-do="card">그림으로 보내기</button><button class="t" data-do="all">나온 말도</button><button class="t" data-do="reset">처음으로</button></div>`
         : `<button class="b" data-do="keep">이 ${field.other} 적어 두기</button><button class="b on" data-do="reset">처음으로</button>`;
       fit();
     });
@@ -154,21 +155,25 @@ function desk() {
   let ear, began, look, quiet, late, table;
   /** 풀어서 한 말을 알아채는 점수표. 받지 못하면 낱말 규칙만으로 찾는다 */
   const sense = () => table ??= fetch(`/ear/sense/${field.id}.json`).then(r => r.ok ? r.json() : null).catch(() => { table = null; return null; });
-  async function listen() {
-    if (!supported()) return cannot('이 브라우저는 마이크로 듣지 못합니다', '사파리나 크롬 최신판에서 열어 주세요. 그 전에는 들은 말을 손으로 눌러 지울 수 있습니다.');
+  /** 듣기 파일과 점수표를 받아 둔다. 다 되면 true. 받는 동안 창을 닫으면 그만둔다 */
+  async function ready(again, tip = '') {
     run++; ear ??= wire(new Listener());
     let open = false;
-    const slow = setTimeout(() => { open = true; show('듣기 준비', `<h2>처음 한 번만 말 알아듣는 파일을 받습니다</h2><p>23MB입니다. 받아 두면 다음부터는 인터넷 없이도 바로 듣습니다.</p><div class="gauge"><i></i></div><p class="how">받는 중</p><p class="why">듣기를 시작하면 ${field.other}에 이렇게 말해 두면 됩니다. “적어 두려고 켜 둘게요. 녹음은 안 합니다.”</p>`, [], { onend: () => { open = 'closed'; } }); }, 250);
+    const slow = setTimeout(() => { open = true; show('듣기 준비', `<h2>처음 한 번만 말 알아듣는 파일을 받습니다</h2><p>23MB입니다. 받아 두면 다음부터는 인터넷 없이도 바로 듣습니다.</p><div class="gauge"><i></i></div><p class="how">받는 중</p>${tip}`, [], { onend: () => { open = 'closed'; } }); }, 250);
     try { await Promise.all([ear.prepare(), sense()]); } catch (e) {
-      clearTimeout(slow); return cannot('파일을 다 받지 못했습니다', '인터넷이 끊겼거나 저장 공간이 모자랄 수 있습니다. 다시 눌러 이어 받거나, 들은 말을 손으로 눌러 지우세요.', listen);
+      clearTimeout(slow); cannot('파일을 다 받지 못했습니다', '인터넷이 끊겼거나 저장 공간이 모자랄 수 있습니다. 다시 눌러 이어 받거나, 들은 말을 손으로 눌러 지우세요.', again); return false;
     }
-    clearTimeout(slow); if (open === 'closed') return; if (sheet.open) sheet.close();
+    clearTimeout(slow); if (open === 'closed') return false; if (sheet.open) sheet.close(); return true;
+  }
+  async function listen() {
+    if (!supported()) return cannot('이 브라우저는 마이크로 듣지 못합니다', '사파리나 크롬 최신판에서 열어 주세요. 그 전에는 들은 말을 손으로 눌러 지울 수 있습니다.');
+    if (!await ready(listen, `<p class="why">듣기를 시작하면 ${field.other}에 이렇게 말해 두면 됩니다. “적어 두려고 켜 둘게요. 녹음은 안 합니다.”</p>`)) return;
     try { await ear.start(); } catch (e) {
       return cannot('마이크가 막혀 있습니다', e.name === 'NotAllowedError' ? '주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러 주세요.' : '다른 앱이 마이크를 쓰고 있는지 확인해 주세요.', listen);
     }
     reset('listen'); began = performance.now(); look = finder(field.words, await sense()); quiet = began; late = 0;
     head.innerHTML = '적어 두려고 켜 두었습니다.<br>녹음은 하지 않습니다.';
-    dock.innerHTML = `<button class="b on" data-do="stop" style="grid-column:1/-1">상담 끝</button><div class="more"><span class="src" style="color:inherit">소리는 이 폰을 떠나지 않습니다. 화면을 켜 둔 채 두 사람 사이에 놓으세요.</span></div>`;
+    dock.innerHTML = `<button class="b on" data-do="stop">상담 끝</button><div class="more"><span class="src" style="color:inherit">소리는 이 폰을 떠나지 않습니다. 화면을 켜 둔 채 두 사람 사이에 놓으세요.</span></div>`;
     fit(); const me = run;
     const tick = () => { if (me !== run) return; const t = (performance.now() - began) / 1000, still = (performance.now() - quiet) / 1000;
       state.textContent = `듣는 중 ${clock(t)}` + (still > 40 ? '. 말소리가 안 들립니다. 폰을 조금 가까이 두세요.' : late > 8 ? '. 조금 늦게 따라가고 있습니다.' : ''); setTimeout(tick, 500); }; tick();
@@ -179,7 +184,7 @@ function desk() {
     l.addEventListener('level', ({ detail }) => stage.style.setProperty('--v', detail.toFixed(3)));
     l.addEventListener('lost', () => { if (mode === 'listen') { state.textContent = ''; stop('마이크가 끊겨 여기까지 들었습니다. 전화가 왔을 수 있습니다.'); } });
     l.addEventListener('text', ({ detail: d }) => {
-      if (!d.text || (mode !== 'listen' && mode !== 'feed' && mode !== 'closing')) return;
+      if (!d.text || !['listen', 'closing', 'feed', 'halt'].includes(mode)) return;
       quiet = performance.now(); late = mode === 'listen' ? (performance.now() - began) / 1000 - d.to : 0;
       const hits = look(d.text); line(d.text, hits, d.at); hits.forEach(h => said(h.id, d.at, h.phrase, h.sure));
     });
@@ -189,6 +194,25 @@ function desk() {
     if (mode !== 'listen') return;
     const t = clock((performance.now() - began) / 1000); mode = 'closing'; run++; state.textContent = '마지막 말까지 알아듣는 중입니다.'; stage.style.setProperty('--v', 0);
     await ear.stop(); finish(why || (heard.size ? `상담 ${t} 동안 ${gone() ? madi(gone()) + '가' : '한 마디도 안'} 나왔습니다.` : `${t} 동안 알아들은 말이 없습니다. 폰이 멀었다면 들은 말을 눌러 지워 주세요.`));
+  }
+
+  // ── 통화 녹음 넣기 ───────────────────────────
+  // 이사나 장례식장은 전화로 상담할 때가 많다. 통화 녹음 파일을 마이크 대신 같은 듣기 엔진에 넣는다. 파일도 이 폰을 떠나지 않는다
+  function call() {
+    if (!engine()) return cannot('이 브라우저는 소리 파일을 듣지 못합니다', '사파리나 크롬 최신판에서 열어 주세요.');
+    show('통화 녹음', `<h2>전화로 상담했다면 녹음 파일을 고르세요</h2><p>이 폰 안에서 듣고 글자로 바꿉니다. 파일은 어디로도 보내지 않고 남기지도 않습니다.</p><p class="why">폰의 녹음 폴더나 받은 파일에서 고르면 됩니다. m4a, mp3, wav를 엽니다. 10분 통화를 듣는 데 폰에 따라 1분에서 4분쯤 걸립니다.</p>`, [['파일 고르기', () => {
+      const box = document.createElement('input'); box.type = 'file'; box.accept = 'audio/*,.m4a,.mp3,.wav,.aac,.ogg'; box.onchange = () => { if (box.files[0]) { sheet.close(); tape(box.files[0]); } }; box.click();
+    }]]);
+  }
+  async function tape(file) {
+    if (!await ready(() => tape(file))) return;
+    reset('feed'); const me = run; look = finder(field.words, await sense());
+    head.innerHTML = '통화 녹음을 듣고 있습니다.<br>파일은 이 폰을 떠나지 않습니다.'; state.textContent = '파일을 여는 중입니다.';
+    dock.innerHTML = `<button class="b on" data-do="halt">여기까지만 듣기</button>`; fit();
+    try {
+      const at = await ear.feed(file, (t, all) => { if (me !== run || mode !== 'feed') return false; state.textContent = `통화 ${clock(all)} 가운데 ${clock(t)}까지 들었습니다.`; return true; });
+      if (me === run && (mode === 'feed' || mode === 'halt')) finish(heard.size ? `통화 ${clock(at)} 동안 ${gone() ? madi(gone()) + '가' : '한 마디도 안'} 나왔습니다.` : `통화 ${clock(at)} 동안 알아들은 말이 없습니다.`);
+    } catch { if (me === run) cannot('이 파일은 열지 못했습니다', 'm4a, mp3, wav 파일인지 확인해 주세요. 다른 꼴이면 폰의 녹음 앱에서 m4a로 내보낸 뒤 다시 고르세요.', call); }
   }
   function cannot(title, text, again) {
     reset(); show('듣기', `<h2>${title}</h2><p>${text}</p>`, [['들은 말 손으로 지우기', () => { sheet.close(); hand(); }], ...(again ? [['다시 하기', () => { sheet.close(); again(); }]] : [])]);
@@ -200,12 +224,12 @@ function desk() {
 
   // ── 받은 글 붙여 넣기 ─────────────────────────
   function paste() {
-    show('받은 글', `<h2>견적서나 문자를 그대로 붙여 넣으세요</h2><textarea aria-label="받은 글" placeholder="안녕하세요. 견적 보내 드립니다. 총 2,150만 원이고 철거, 폐기물 포함입니다…"></textarea><p class="why">글은 이 폰 안에서만 견줍니다. 어디로도 보내지 않습니다.${field.letter ? ' <button class="t" data-fill>예문 넣어 보기</button>' : ''}</p>`,
+    show('받은 글', `<h2>${josa(field.doc, '이나', '나')} 문자를 그대로 붙여 넣으세요</h2><textarea aria-label="받은 글" placeholder="${esc((field.letter || '').split('\n').slice(0, 3).join(' '))}…"></textarea><p class="why">글은 이 폰 안에서만 견줍니다. 어디로도 보내지 않습니다.${field.letter ? ' <button class="t" data-fill>예문 넣어 보기</button>' : ''}</p>`,
       [['안 나온 말 찾기', async () => {
         const text = $('textarea', sheet).value.trim(); if (text.length < 10) return $('textarea', sheet).focus();
         const hits = finder(field.words, await sense(), true)(text);
         sheet.close(); reset('paste'); hits.forEach(h => said(h.id, null, h.phrase, h.sure));
-        setTimeout(() => finish(gone() ? `받은 글에 ${madi(gone())}가 있었습니다.` : '받은 글에서 찾은 말이 없습니다. 견적서의 글자가 그림이면 복사되지 않습니다.'), 900);
+        setTimeout(() => finish(gone() ? `받은 글에 ${madi(gone())}가 있었습니다.` : `받은 글에서 찾은 말이 없습니다. ${field.doc}의 글자가 그림이면 복사되지 않습니다.`), 900);
       }]]);
     $('[data-fill]', sheet)?.addEventListener('click', () => { $('textarea', sheet).value = field.letter; });
     $('textarea', sheet).focus();
@@ -217,7 +241,7 @@ function desk() {
     if (today !== d) { reset('day'); today = d; }
     const rest = left(); items.forEach((li, id) => li.hidden = !rest.some(w => w.id === id));
     head.textContent = rest.length ? `${d.name}에 물을 말 ${madi(rest.length)}` : `${d.name}에 물을 말을 다 물었습니다.`; state.textContent = d.why;
-    dock.innerHTML = rest.length ? `<button class="b" data-do="sms">문자로 묻기</button><button class="b on" data-do="askall">하나씩 묻기</button><div class="more"><button class="t" data-do="write">계약서 문장</button><button class="t" data-do="reset">들어야 할 말 모두 보기</button></div>` : `<button class="b on" data-do="reset" style="grid-column:1/-1">처음으로</button>`;
+    dock.innerHTML = rest.length ? `<button class="b" data-do="sms">문자로 묻기</button><button class="b on" data-do="askall">하나씩 묻기</button><div class="more"><button class="t" data-do="write">계약서 문장</button><button class="t" data-do="reset">들어야 할 말 모두 보기</button></div>` : `<button class="b on" data-do="reset">처음으로</button>`;
     fit();
   }
   const box = $('#again'), now = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -227,7 +251,7 @@ function desk() {
     const chosen = picked(), list = plan(field.days, chosen); if (save) keep.setDates(field.id, chosen);
     for (const li of $$('[data-day]', box)) {
       const d = list.find(x => x.id === li.dataset.day), link = $('.google', li);
-      $('output', li).textContent = d ? `${day(d.date, true)}(${week(d.date)}) 아침 9시에 알립니다.` : li.dataset.day === 'year' ? '공사 끝나는 날을 고르면 함께 정해집니다.' : '';
+      const out = $('output', li); if (out) out.textContent = d ? `${day(d.date, true)}(${week(d.date)}) 아침 9시에 알립니다.` : out.dataset.empty;
       link.hidden = !d; if (d) link.href = google(d, field, location.origin);
     }
     $('[data-do=calendar]', box).disabled = !list.length; $('.put .src', box).textContent = list.length ? `달력 앱에서 여는 파일 하나를 내려받습니다. 알림 ${list.length}번이 들어 있습니다.` : '위에서 날짜를 하나 이상 고르세요.'; shelf();
@@ -268,6 +292,13 @@ function desk() {
     const list = left(), text = list.map((w, i) => `${i + 1}. ${w.write.text}`).join('\n');
     show('계약서에 넣을 문장', `<h2>빈칸을 채워 특약으로 적으세요</h2><ul class="lines">${list.map(w => `<li><b>${w.word}</b>${w.write.text}</li>`).join('')}</ul><p class="why">${field.form.name}의 문구를 줄이거나, 거기에 없는 것은 이 사이트가 쓴 예문입니다. 법률 상담을 대신하지 않습니다. <a href="${field.form.url}">${field.form.short} 원문</a></p>`, [['모두 복사', b => copy(text, b)]]);
   }
+  /** 함께 결정할 사람에게 보낼 그림. 창을 먼저 띄워 두고 [보내기]를 누르면 보내기 창이 열린다(사파리는 누른 직후에만 열어 준다) */
+  async function card() {
+    const n = left().length, hue = getComputedStyle(page), order = [...field.words].sort((a, b) => a.now - b.now || a.n - b.n);
+    const blob = await draw({ paper: hue.getPropertyValue('--paper').trim(), ink: hue.getPropertyValue('--ink').trim(), title: [`${field.scene}에서`, `${madi(n)}가 안 나왔습니다.`],
+      words: order.map(w => ({ word: w.word, size: size(w.now / (field.questions[pick.value]?.answers || field.answers)), said: !!heard.get(w.id)?.sure })), foot: ['굵은 글자가 상담에서 안 나온 말입니다. AI 답에 드문 말일수록 큽니다.', `${location.host}   출처 GenRank.com ${field.name}, ${span(field.weeks)}`] });
+    show('그림으로 보내기', `<img class="card" alt="안 나온 말 ${madi(n)}를 굵게 적은 그림" src="${URL.createObjectURL(blob)}"><p class="why">함께 결정할 사람에게 보내 보세요. 들린 말이나 업체 이름은 들어 있지 않습니다.</p>`, [['보내기', () => send(blob, `안나온말-${field.name}.png`)]], { onend: () => URL.revokeObjectURL($('.card', sheet)?.src) });
+  }
   function keepIt() {
     show(`${field.other} 적어 두기`, `<h2>어디였나요?</h2><input aria-label="이름" placeholder="예: 사거리 2층, 목요일에 간 곳" maxlength="40"><p class="why">이 폰에만 적어 둡니다. 두 곳 이상 적으면 어디서도 안 나온 말을 골라 드립니다.</p>`, [['적어 두기', () => {
       const name = $('input', sheet).value.trim() || `${field.other} ${keep.visits(field.id).length + 1}`;
@@ -286,11 +317,11 @@ function desk() {
     $('main').prepend(s);
   }
 
-  const acts = { listen, sample, paste, sms, askall, write, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode === 'hand' ? `손으로 ${madi(heard.size || 0)}를 지웠습니다.` : '견본 상담을 여기까지 들었습니다.'); }, reset: () => { audio?.pause(); reset(); },
+  const acts = { listen, sample, call, halt: () => { mode = 'halt'; state.textContent = '마지막 말까지 알아듣는 중입니다.'; }, paste, sms, askall, write, card, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode === 'hand' ? `손으로 ${madi(heard.size || 0)}를 지웠습니다.` : '견본 상담을 여기까지 들었습니다.'); }, reset: () => { audio?.pause(); reset(); },
     all: () => change(() => { items.forEach(li => li.hidden = false); fit(); }), fresh: ask, calendar,
     days: () => box?.scrollIntoView(), shelf: () => ($('#mine') || box).scrollIntoView() };
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-do]'); if (b && acts[b.dataset.do]) { if (b.dataset.do === 'paste') scrollTo({ top: 0 }); return acts[b.dataset.do](); }
+    const b = e.target.closest('[data-do]'); if (b && acts[b.dataset.do]) { if (b.dataset.do === 'paste' || b.dataset.do === 'call') scrollTo({ top: 0 }); return acts[b.dataset.do](); }
     const li = e.target.closest('.stage .w'); if (!li || e.metaKey || e.ctrlKey) return;
     e.preventDefault(); const w = words.get(li.dataset.id);
     if (mode === 'hand') return heard.has(w.id) ? unsaid(w.id) : said(w.id, null, '');
