@@ -15,6 +15,9 @@ export const source = (f, tail = '') => `출처 <a href="${catUrl(f.categories[0
 const css = fs.readFileSync(new URL('../../src/app.css', import.meta.url), 'utf8');
 const head = css.slice(0, css.indexOf('*/') + 2), style = head + '\n' + css.slice(head.length).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim();
 
+/** app.js와 거기서 부르는 파일 모두. 미리 받게 해 두지 않으면 네 차례에 걸쳐 받느라, 느린 통신에서 글자 크기를 맞추는 일이 글꼴보다 늦다 */
+const parts = new Set(); (function add(at) { parts.add(at); for (const [, to] of fs.readFileSync(new URL('../../src' + at, import.meta.url), 'utf8').matchAll(/^import .* from '(.+)';/gm)) { const p = new URL(to, SITE + at).pathname; if (!parts.has(p)) add(p); } })('/app.js');
+
 /** 이름과 업종 메뉴 */
 export const bar = (fields, on = '') => `<header class="bar"><a class="name" href="/">안 나온 말</a><nav aria-label="상담 종류">${fields.map(f => `<a href="/${f.id}/"${f.id === on ? ' aria-current="page"' : ''}>${f.name}</a>`).join('')}</nav></header>`;
 
@@ -48,7 +51,7 @@ export function shell({ path, title, desc, paper, ink, og, alt, body, data, scri
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${paper || '#9fd0c0'}">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="/fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
+${script ? [...parts].map(p => `<link rel="modulepreload" href="${p}">\n`).join('') : ''}${['hahmlet', 'plex-400', 'plex-600'].map(f => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <style>
 ${style}
 </style>

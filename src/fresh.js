@@ -12,7 +12,7 @@ const SLOW = 3500, GIVE_UP = 15000;
 export async function fresh(field, { say, apply }) {
   const until = `${day(field.weeks.at(-1))} 측정까지로 보여 줍니다.`;
   if (navigator.onLine === false) return say(`인터넷이 끊겨 폰에 남은 ${until}`);
-  say('새로 잰 주가 있는지 GenRank.com에 묻는 중입니다.');
+  say('새로 잰 주가 있는지 묻는 중입니다.');
   const slow = setTimeout(() => say(`GenRank.com의 대답이 늦습니다. 그동안 ${until}`), SLOW);
   let r;
   try { r = await (await fetch(`/api/week/?field=${field.id}`, { signal: AbortSignal.timeout(GIVE_UP) })).json(); } catch { r = { why: 'down' }; }

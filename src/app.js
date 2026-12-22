@@ -64,22 +64,23 @@ function desk() {
 
   // ── 글자 크기 맞추기: 한 화면에 꼭 차는 가장 큰 크기를 찾는다 ──
   // 창 크기는 innerWidth로 재지 않는다. 휴대폰은 글자가 옆으로 넘치면 그 값을 늘려 버려, 재면서 점점 커진다
-  const page = document.documentElement; let tall = 0;
+  const page = document.documentElement; let tall = 0, width = 0, fonts = false;
   /** 첫 화면이 쓸 높이와 100svh. 그 둘이 다른 창이 있다: 앱 안쪽 창, 켤 때에 따라서는 아이폰 사파리도 100svh를 보이는 높이보다 크게 셈한다. 작은 쪽을 쓴다 */
   function room() { const own = stage.style.minHeight; stage.style.minHeight = ''; const svh = parseFloat(getComputedStyle(stage).minHeight) || page.clientHeight; stage.style.minHeight = own; return [Math.min(svh, page.clientHeight), svh]; }
   function fit() {
     // 모두 굵을 때의 폭으로 잰다. 홀쭉해진 말이 섞인 채 재면 글자를 너무 크게 잡아 화면 아래로 넘친다
-    const [h, svh] = room(); tall = h; stage.style.minHeight = h < svh - 1 ? h + 'px' : '';   // 100svh가 크면 무대도 보이는 높이로 줄인다. 그대로 두면 늘 넘친 줄 알고 글자를 가장 작게 줄인다
+    const [h, svh] = room(); tall = h; width = page.clientWidth; stage.style.minHeight = h < svh - 1 ? h + 'px' : '';   // 100svh가 크면 무대도 보이는 높이로 줄인다. 그대로 두면 늘 넘친 줄 알고 글자를 가장 작게 줄인다
     const lis = [...items.values()], set = (k, v) => stage.style.setProperty(k, v), was = lis.map(li => ['said', 'maybe'].filter(c => li.classList.contains(c)));
     stage.classList.add('still'); lis.forEach(li => { li.style.width = ''; li.classList.remove('said', 'maybe'); });
     const over = u => { set('--u', u + 'px'); return stage.offsetHeight > tall + 1 || lis.some(li => !li.hidden && li.offsetWidth > li.parentNode.clientWidth); };
     // 하한 2.2: 가장 작은 글자가 11px. 그래도 넘치면 다섯 단의 차이를 줄여 다시 잰다. 그래도 안 들어가는 폰에서는 아래로 조금 넘기고 단추만 붙들어 둔다
     for (const k of [1, .75, .5, .3]) { set('--k', k); if (!over(2.2)) break; }
-    let lo = 2.2, hi = page.clientWidth / 14;
-    for (let i = 0; i < 12; i++) { const u = (lo + hi) / 2; if (over(u)) hi = u; else lo = u; }
+    // 한 번 잴 때마다 화면을 다시 짜게 되므로 적게 잰다: 조금씩 키우다 넘치면 그 사이만 반씩 좁힌다
+    let lo = 2.2, hi = lo * 1.12; while (hi < page.clientWidth / 14 && !over(hi)) { lo = hi; hi *= 1.12; }
+    for (let i = 0; i < 5; i++) { const u = (lo + hi) / 2; if (over(u)) hi = u; else lo = u; }
     set('--u', lo + 'px');
-    // 굵기가 바뀌어도 자리가 흔들리지 않게 폭을 붙들어 둔다
-    lis.map(li => li.getBoundingClientRect().width).forEach((w, i) => lis[i].style.width = Math.floor(w * 100) / 100 + 'px'); lis.forEach((li, i) => li.classList.add(...was[i]));
+    // 굵기가 바뀌어도 자리가 흔들리지 않게 폭을 붙들어 둔다. 글꼴이 아직이면 그 폭이 달라지므로 두었다가 다시 맞출 때 한다
+    if (fonts) lis.map(li => li.getBoundingClientRect().width).forEach((w, i) => lis[i].style.width = Math.floor(w * 100) / 100 + 'px'); lis.forEach((li, i) => li.classList.add(...was[i]));
     requestAnimationFrame(() => stage.classList.remove('still'));
   }
 
@@ -173,7 +174,7 @@ function desk() {
     if (mode === 'done') finish(last); else fit();
   }
   const ask = () => fresh(field, {
-    say(text, again) { const el = $('.fresh', stage); el.textContent = text; if (again) { const b = document.createElement('button'); b.className = 't'; b.dataset.do = 'fresh'; b.textContent = '다시 묻기'; el.append(' ', b); } if (mode === 'idle') fit(); },
+    say(text, again) { const el = $('.fresh', stage), key = el.closest('.key'), up = mode === 'idle' && stage.classList.contains('up'), before = up && key.offsetHeight; el.textContent = text; if (again) { const b = document.createElement('button'); b.className = 't'; b.dataset.do = 'fresh'; b.textContent = '다시 묻기'; el.append(' ', b); } if (up && key.offsetHeight > before) fit(); },   // 줄이 늘었을 때만. 읽는 사이에 글자 크기가 흔들리지 않게 한다
     apply(r) {   // 새 주를 더해 다시 센 값으로 바꾼다
       Object.assign(field, { answers: r.answers, weeks: r.weeks, questions: r.questions }); for (const w of field.words) w.n = r.words[w.id];
       for (const el of $$('[data-n]')) el.textContent = `${words.get(el.dataset.n).n}편`; for (const el of $$('[data-answers]')) el.textContent = r.answers; for (const el of $$('[data-weeks]')) el.textContent = span(r.weeks);
@@ -451,7 +452,7 @@ function desk() {
   });
 
   // 높이만 바뀌면 줄었을 때와, 맨 위에서 늘었을 때만 다시 맞춘다. 내려가 읽는 중에 위가 늘면 글이 밀린다. 창이 떠 있거나 120px 넘게 줄면 자판이 올라온 것이라 그대로 둔다
-  let width = page.clientWidth; addEventListener('resize', () => { const [h] = room(); if (page.clientWidth !== width || matchMedia('(min-width: 900px)').matches || !sheet.open && (h < tall - 1 && h > tall - 120 || h > tall + 1 && scrollY < 1)) { width = page.clientWidth; fit(); } });
+  addEventListener('resize', () => { const [h] = room(); if (page.clientWidth !== width || matchMedia('(min-width: 900px)').matches || !sheet.open && (h < tall - 1 && h > tall - 120 || h > tall + 1 && scrollY < 1)) fit(); });
   items.forEach((li, id) => li.style.viewTransitionName = 'w-' + id);
   pick.addEventListener('change', () => { if (mode === 'idle') { run++; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = hint; } change(weigh); });
   if (box) { const chosen = keep.dates(field.id); for (const i of $$('input[type=date]', box)) { i.value = chosen[i.name] || ''; i.addEventListener('change', () => dates(true)); } dates(); }
@@ -461,9 +462,9 @@ function desk() {
   // 고른 날짜가 오늘이면 링크로 열지 않아도 그날 물을 말부터 보여 준다
   const query = new URLSearchParams(location.search), due = field.days?.find(d => d.id === query.get('day')) || coming().find(d => d.date === now());
   if (field.questions[query.get('q')]) pick.value = query.get('q');
-  mine();
-  (document.fonts?.ready || Promise.resolve()).then(() => {
-    weigh(); stage.classList.add('up'); ask();
+  mine(); const hurry = setTimeout(() => { weigh(); stage.classList.add('up'); }, 1000);   // 글꼴이 더 늦으면 폰에 있는 글꼴로 맞춰 먼저 보인다
+  Promise.all(['880 1em Hahmlet', '400 1em Plex', '600 1em Plex'].map(x => document.fonts?.load(x))).catch(() => {}).then(() => {
+    clearTimeout(hurry); fonts = true; ask(); weigh(); stage.classList.add('up');   // 크기를 맞추는 일이 켤 때 가장 무겁다. 출처 줄에 글이 다 들어온 뒤 한 번만 한다
     if (mode !== 'idle' || sheet.open || opening) return;   // 글꼴이 오기 전에 이미 눌렀으면 그 일을 끊지 않는다
     if (due) only(due);
     else if (matchMedia('(prefers-reduced-motion: reduce)').matches) { field.sample?.lines.forEach(l => l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure))); if (field.sample) shown(); }
