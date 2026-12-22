@@ -37,7 +37,9 @@ export class Sense {
     const k = this.ids.length, sum = new Float32Array(k); let n = 0;
     for (const g of grams(text)) { const i = this.at.get(g); if (i === undefined) continue; n++; for (let c = 0; c < k; c++) sum[c] += this.w[i * k + c]; }
     const out = sum.map((v, c) => v * this.scale[c] / Math.sqrt(n || 1) + this.bias[c]);
-    for (const h of scan(text, this.rules)) this.rule[this.ids.indexOf(h.id)].forEach((v, c) => out[c] += v);
+    const hits = scan(text, this.rules).map(h => ({ ...h, c: this.ids.indexOf(h.id) }));
+    for (const h of hits) this.rule[h.c].forEach((v, c) => out[c] += v);
+    for (const h of hits) if (h.must) out[h.c] = Math.max(out[h.c], this.cut + .1);   // 그 말밖에 될 수 없는 표현은 점수가 모자라도 나온 말이다
     return out;
   }
   /** 토막을 차례로 넣으면 이번에 문턱을 넘은 말을 [{id, phrase, sure, score}]로 돌려준다. 묻고 답하는 말은 이어지므로 앞뒤 두 토막의 점수를 나눠 받는다 */

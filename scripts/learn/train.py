@@ -68,6 +68,8 @@ print('줄', len(rows), '조각', len(names), '| 대본', len(talks), '편', tot
 (cut, found, bad), (maybe, some, vague) = choose(WRONG), choose(VAGUE)   # maybe 위는 '비슷한 말이 들렸다'
 NONE = np.array([r['src'] == 'none' for r in rows]); chat = lambda c: (T[NONE].max(1) > c).mean()   # 대본이 아닌 잡담 한 마디가 혼자서 문턱을 넘는 비율
 print('잡담', NONE.sum(), '마디 가운데 나옴 {:.1%}, 비슷 {:.1%}'.format(chat(cut), chat(maybe)))
+SAY = np.array([r['src'] == 'said' for r in rows]); hear = {w: T[SAY & Y[:, k], k] for k, w in enumerate(ids)}   # 처음 듣는 말투 한 마디만으로 알아채는 비율
+print('말투 한 마디로', ' '.join('@{} {:.1%}'.format(c, np.mean(np.concatenate(list(hear.values())) > c)) for c in sorted({cut, choose(.5)[0], choose(.7)[0]})), '| 약한 말:', ' '.join('{} {:.0%}'.format(w, (v > cut).mean()) for w, v in sorted(hear.items(), key=lambda x: (x[1] > cut).mean())[:int(num('weak', 6))]))
 if 'show' in sys.argv:   # 어디서 틀리는지 읽어 본다
     for i in np.where(NONE & (T.max(1) > cut))[0]: print(f'  잡담 {ids[T[i].argmax()]} {T[i].max():.1f} {"낱말" if ids[T[i].argmax()] in rows[i]["rule"] else "말투"} {rows[i]["text"]}')
     for n, t in enumerate(talks):

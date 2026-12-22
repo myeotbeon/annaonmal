@@ -415,7 +415,7 @@ function desk() {
     etc, just, fresh: ask, calendar, shelf: () => ($('#mine') || box).scrollIntoView() };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-do]'); if (e.detail > 1 && b?.closest('.dock')) return;   // 둘째 두드림은 그 자리에 새로 생긴 단추를 누르게 된다
-    if (b && acts[b.dataset.do]) { if (b.dataset.do === 'paste' || b.dataset.do === 'call') scrollTo({ top: 0 }); return acts[b.dataset.do](); }
+    if (b && acts[b.dataset.do]) { if (/^(listen|sample|call|paste|hand|halt|stop|finish|reset)$/.test(b.dataset.do)) scrollTo({ top: 0, behavior: 'instant' }); return acts[b.dataset.do](); }   // 화면이 바뀌는 단추는 맨 위에서 시작한다. 내려가 있으면 결과 머리글이 안 보인다
     const li = e.target.closest('.stage .w'); if (!li || e.metaKey || e.ctrlKey) return;
     e.preventDefault(); const w = words.get(li.dataset.id);
     if (mode === 'hand') return heard.has(w.id) ? unsaid(w.id) : said(w.id, null, '');

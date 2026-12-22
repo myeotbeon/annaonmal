@@ -64,5 +64,132 @@
     59
    ]
   }
+ },
+ "voice": {
+  "moving": {
+   "talks": 1,
+   "lines": 32,
+   "minutes": 2.8,
+   "calm": {
+    "said": [
+     6,
+     7
+    ],
+    "not": [
+     0,
+     15
+    ]
+   },
+   "busy": {
+    "said": [
+     6,
+     7
+    ],
+    "not": [
+     0,
+     15
+    ]
+   }
+  },
+  "gym": {
+   "talks": 4,
+   "lines": 131,
+   "minutes": 11,
+   "calm": {
+    "said": [
+     30,
+     32
+    ],
+    "not": [
+     5,
+     56
+    ]
+   },
+   "busy": {
+    "said": [
+     26,
+     32
+    ],
+    "not": [
+     3,
+     56
+    ]
+   }
+  },
+  "pilates": {
+   "talks": 1,
+   "lines": 32,
+   "minutes": 2.8,
+   "calm": {
+    "said": [
+     6,
+     7
+    ],
+    "not": [
+     0,
+     15
+    ]
+   },
+   "busy": {
+    "said": [
+     5,
+     7
+    ],
+    "not": [
+     0,
+     15
+    ]
+   }
+  },
+  "postpartum": {
+   "talks": 1,
+   "lines": 34,
+   "minutes": 2.9,
+   "calm": {
+    "said": [
+     7,
+     8
+    ],
+    "not": [
+     0,
+     14
+    ]
+   },
+   "busy": {
+    "said": [
+     5,
+     8
+    ],
+    "not": [
+     0,
+     14
+    ]
+   }
+  },
+  "funeral": {
+   "talks": 1,
+   "lines": 31,
+   "minutes": 2.6,
+   "calm": {
+    "said": [
+     5,
+     7
+    ],
+    "not": [
+     0,
+     15
+    ]
+   },
+   "busy": {
+    "said": [
+     3,
+     7
+    ],
+    "not": [
+     1,
+     15
+    ]
+   }
+  }
  }
 }

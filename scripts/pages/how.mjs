@@ -1,13 +1,15 @@
 // 세는 법과 알아듣는 정확도: /how/
 import { span, catUrl, shell, bar, foot, REPO } from '../lib/page.mjs';
 
-/** 인테리어 밖의 업종은 가르칠 때 빼 둔 대본의 글자로만 쟀다 */
+/** 인테리어 밖의 업종: 가르칠 때 빼 둔 대본을 글자로 넣고, 몇 편은 목소리로도 들려주었다 */
 function others(fields, proof) {
-  const list = fields.filter(f => proof.text?.[f.id]); if (!list.length) return '';
-  return `<h3 style="margin-top:44px;font-size:clamp(21px,5.4vw,28px)">나머지 다섯 업종</h3><p>가르칠 때 빼 둔 상담 대본을 글자 그대로 넣어 쟀습니다. 목소리로 들려주면 인테리어처럼 이보다 조금 더 놓칩니다.</p>
-<table class="heard-table"><thead><tr><th scope="col">업종</th><th scope="col">나온 말</th><th scope="col">안 나온 말</th></tr></thead><tbody>
-${list.map(f => { const t = proof.text[f.id]; return `<tr><th scope="row">${f.name} ${t.talks}편 ${t.lines}줄</th><td>${t.said[1]}개 가운데 ${t.said[0]}개를 지움</td><td>${t.not[1]}개 가운데 ${t.not[0]}개를 잘못 지움</td></tr>`; }).join('\n')}</tbody></table>
-<p>헬스장, 필라테스, 산후조리원은 “중간에 나가면”이 환불과 사은품에 함께 걸리던 것처럼 시험에서 섞인 말을 그 뒤에 더 가르쳤습니다. 위의 수는 그 전 것입니다.</p>`;
+  const text = fields.map(f => proof.text?.[f.id]).filter(Boolean), voice = Object.values(proof.voice || {}); if (!text.length) return '';
+  const add = (list, k) => list.reduce((s, x) => [s[0] + x[k][0], s[1] + x[k][1]], [0, 0]), sum = (list, k) => list.reduce((s, x) => s + x[k], 0);
+  const row = (name, list) => { const [a, b] = add(list, 'said'), [c, d] = add(list, 'not'); return `<tr><th scope="row">${name}</th><td>${b}개 가운데 ${a}개를 지움</td><td>${d}개 가운데 ${c}개를 잘못 지움</td></tr>`; };
+  return `<h3 style="margin-top:44px;font-size:clamp(21px,5.4vw,28px)">나머지 다섯 업종</h3><p>업종마다 빼 둔 상담 대본 네 편씩, 모두 ${sum(text, 'talks')}편(${sum(text, 'lines')}줄)으로 쟀습니다. 그 가운데 ${sum(voice, 'talks')}편은 목소리로 만들어 ${Math.round(sum(voice, 'minutes'))}분 동안 들려주었습니다.</p>
+<table class="heard-table"><thead><tr><th scope="col">들려준 방법</th><th scope="col">나온 말</th><th scope="col">안 나온 말</th></tr></thead><tbody>
+${[row('대본 글자를 그대로 넣기', text), row('조용한 자리에서 듣기', voice.map(v => v.calm)), row('옆자리에서 다른 상담이 들리는 자리', voice.map(v => v.busy))].join('\n')}</tbody></table>
+<p>여기서 드러난 잘못도 그 뒤에 고쳤고, 위의 수는 고치기 전 것입니다. 업종마다 잰 값은 <a href="${REPO}/blob/main/docs/hearing.md">저장소</a>에 있습니다.</p>`;
 }
 
 export function howPage(fields, proof) {

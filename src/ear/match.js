@@ -1,6 +1,7 @@
 // 받아 적은 글에서 어떤 말이 나왔는지 찾는다. 브라우저, 검사 스크립트, 붙여 넣은 글이 모두 이 파일을 쓴다.
 //
 // 규칙은 세 가지다. 'A|B'는 이 가운데 하나, ['A|B', 'C|D']는 가까이 함께, 정규식은 띄어쓰기를 뺀 글에서 그대로 찾기.
+// 말마다 규칙을 두 칸에 적는다. must는 그 말밖에 될 수 없는 표현(‘위약금’)이라 걸리면 끝이고, say는 점수표(sense.js)와 함께 본다.
 // 띄어쓰기는 무시하고, 네 글자가 넘는 표현은 자모 몇 개가 틀려도 같은 말로 본다(잘못 받아 적는 일이 잦아서).
 const NEAR = 34;  // '가까이'의 폭(띄어쓰기를 뺀 글자 수)
 
@@ -27,10 +28,12 @@ function squeeze(text) {
 export function compile(words, exact = false) {
   return words.map(w => ({
     id: w.id,
-    rules: w.say.map(rule => rule instanceof RegExp || rule.re ? { re: new RegExp(rule.source || rule.re, 'g') }
-      : { groups: [rule].flat().map(group => group.split('|').map(t => term(t, exact))) })
+    rules: [...(w.must || []), ...w.say].map((rule, i) => ({ must: i < (w.must?.length || 0), ...(rule instanceof RegExp || rule.re ? { re: regex(rule.source || rule.re) }
+      : { groups: [rule].flat().map(group => group.split('|').map(t => term(t, exact))) }) }))
   }));
 }
+/** 뒤돌아보기(?<!)를 모르는 옛 브라우저에서는 그 규칙만 건너뛴다 */
+function regex(source) { try { return new RegExp(source, 'g'); } catch { return /(?!)/g; } }
 function term(t, exact) {
   const s = bare(t);
   return { s, j: jamo(s), slack: exact ? 0 : s.length >= 5 ? 2 : s.length === 4 ? 1 : 0 };
@@ -57,7 +60,7 @@ function find(text, letters, term) {
   return out.slice(0, 3);
 }
 
-/** 글에서 나온 말을 모두 찾는다 → [{id, phrase}] */
+/** 글에서 나온 말을 모두 찾는다 → [{id, phrase, must}] */
 export function scan(text, compiled) {
   const { s, at, source } = squeeze(text);
   if (!s) return [];
@@ -65,16 +68,16 @@ export function scan(text, compiled) {
   [...s].forEach((ch, i) => { for (const j of jamo(ch)) { letters.seq += j; letters.owner.push(i); } });
   const found = [];
   for (const { id, rules } of compiled) {
-    let hit = null;
-    for (const { re, groups } of rules) {
+    let hit = null, sure = false;
+    for (const { re, groups, must } of rules) {
       if (re) { re.lastIndex = 0; const m = re.exec(s); if (m) hit = [m.index, m.index + m[0].length]; }
       else {
         const spots = groups.map(g => g.flatMap(t => find(s, letters, t)));
         if (spots.every(x => x.length)) hit = spots.length === 1 ? spots[0].sort((a, b) => a[0] - b[0])[0] : together(spots);
       }
-      if (hit) break;
+      if (hit) { sure = must; break; }
     }
-    if (hit) found.push({ id, phrase: quote(source, at[hit[0]], at[hit[1] - 1] + 1), at: hit[0] });
+    if (hit) found.push({ id, phrase: quote(source, at[hit[0]], at[hit[1] - 1] + 1), at: hit[0], must: sure });
   }
   return found.sort((a, b) => a.at - b.at);
 }
