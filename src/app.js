@@ -10,6 +10,8 @@ import * as keep from '/keep.js';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const field = JSON.parse($('#field')?.textContent || 'null');
+// 카카오톡이나 인스타그램 안쪽 창은 마이크, 내려받기, 보내기를 막기도 한다. 막힌 자리에서 사파리나 크롬으로 나가는 길을 알린다
+const UA = navigator.userAgent, kakao = /KAKAOTALK/i.test(UA), inside = kakao || /NAVER\(inapp|Instagram|FBAN|FBAV|; ?wv\)/i.test(UA), OUT = '앱 안에서 연 창이라 막혔을 수 있습니다. 창 메뉴에서 다른 브라우저로 열어 주세요.';
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-do=copy]'); if (b) copy(b.dataset.text, b); });
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -24,9 +26,11 @@ async function copy(text, button) {
 
 // ── 뜨는 화면 하나를 돌려 쓴다 ─────────────────
 const sheet = document.createElement('dialog'); sheet.className = 'sheet'; document.body.append(sheet);
-let opened = 0;   // 두 번 두드렸을 때 둘째 두드림이 막 열린 창의 단추를 누르지 않게 한다
-sheet.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !(e.detail > 1 && performance.now() - opened < 500)) sheet.acts[b.dataset.act]?.(b); });
-sheet.addEventListener('close', () => sheet.onend?.());
+// 아이폰은 두 번 두드려도 click의 detail이 늘 1이다. 같은 자리를 0.4초 안에 다시 누른 것도 둘째 두드림으로 본다(느린 폰을 생각해 첫 두드림의 처리가 끝난 때부터 잰다)
+let tapped = [-1e3, 0, 0]; addEventListener('click', e => { const [t, x, y] = tapped, now = tapped = [e.timeStamp, e.clientX, e.clientY]; setTimeout(() => now[0] = performance.now()); e.twice = e.detail > 1 || e.detail === 1 && e.timeStamp - t < 400 && Math.hypot(e.clientX - x, e.clientY - y) < 30; }, true);
+let opened = 0, shut = 0;   // 두 번 두드렸을 때 둘째 두드림이 막 열린 창의 단추나, 창이 닫힌 자리의 말을 누르지 않게 한다
+sheet.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !(e.twice && performance.now() - opened < 800)) sheet.acts[b.dataset.act]?.(b); });
+sheet.addEventListener('close', () => { shut = performance.now(); sheet.onend?.(); });
 function show(title, body, buttons = [], { side = '', onend } = {}) {
   const at = sheet.open ? $$('.acts .b', sheet).indexOf(document.activeElement) : -1;
   sheet.setAttribute('aria-label', title); sheet.onend = null; sheet.acts = { close: () => sheet.close() };
@@ -46,6 +50,8 @@ function desk() {
   const busy = () => ['listen', 'closing', 'feed', 'halt'].includes(mode);
   /** 듣는 중에 새로 고치거나 떠나려 하면 브라우저가 한 번 묻는다. 듣지 않을 때는 걸어 두지 않는다 */
   const stay = e => e.preventDefault(), guard = on => on ? addEventListener('beforeunload', stay) : removeEventListener('beforeunload', stay);
+  // 아이폰 사파리에는 beforeunload가 없다. 떠나거나 다른 앱으로 갈 때 여태 들은 것을 적어 두면 [방금 한 상담 다시 보기]로 이어 볼 수 있다
+  for (const on of ['pagehide', 'visibilitychange']) addEventListener(on, () => { if ((busy() || mode === 'hand') && heard.size && (on === 'pagehide' || document.hidden)) keep.setJust(field.id, { how: mode === 'hand' ? '손으로 지우다가 화면을 떠났습니다.' : '듣는 중에 화면을 떠나 여기까지 들었습니다.', kind, heard: [...heard] }); });
   let mode = 'idle', last = '', run = 0, today = null;   // run: 견본을 새로 틀거나 그만둘 때마다 하나씩 올라간다. today: 그날 물을 말만 띄웠을 때 그날
   let kind = 'idle', saved = null, whole = false;   // kind: 끝난 상담이 어디서 왔나(listen, feed, paste, hand, sample, kept). saved: 적어 둔 상담. whole: 나온 말까지 보이는 중
 
@@ -54,7 +60,8 @@ function desk() {
   const page = document.documentElement;
   function fit() {
     // 모두 굵을 때의 폭으로 잰다. 홀쭉해진 말이 섞인 채 재면 글자를 너무 크게 잡아 화면 아래로 넘친다
-    const tall = page.clientHeight, lis = [...items.values()], set = (k, v) => stage.style.setProperty(k, v), was = lis.map(li => ['said', 'maybe'].filter(c => li.classList.contains(c)));
+    // 앱 안쪽 창에는 100svh를 보이는 높이보다 크게 셈하는 것이 있다. 그대로 견주면 늘 넘친 줄 알고 글자를 가장 작게 줄인다
+    const tall = Math.max(page.clientHeight, parseFloat(getComputedStyle(stage).minHeight) || 0), lis = [...items.values()], set = (k, v) => stage.style.setProperty(k, v), was = lis.map(li => ['said', 'maybe'].filter(c => li.classList.contains(c)));
     stage.classList.add('still'); lis.forEach(li => { li.style.width = ''; li.classList.remove('said', 'maybe'); });
     const over = u => { set('--u', u + 'px'); return stage.offsetHeight > tall + 1 || lis.some(li => !li.hidden && li.offsetWidth > li.parentNode.clientWidth); };
     // 하한 2.2: 가장 작은 글자가 11px. 그래도 넘치면 다섯 단의 차이를 줄여 다시 잰다. 그래도 안 들어가는 폰에서는 아래로 조금 넘기고 단추만 붙들어 둔다
@@ -216,13 +223,15 @@ function desk() {
     if (opening) return;   // 허락 창이 떠 있거나 파일을 여는 동안 또 눌러도 한 번만 연다
     opening = true; const asked = ++run; state.textContent = '마이크를 써도 되는지 물으면 [허용]을 누르세요.';
     let mic; const shut = () => { mic?.getTracks().forEach(t => t.stop()); dark(); };
+    const blocked = e => cannot('마이크가 막혀 있습니다', e.name !== 'NotAllowedError' ? '다른 앱이 마이크를 쓰고 있는지 확인해 주세요.' : inside ? OUT : '주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러 주세요.', listen);
+    // 앱 안쪽 창에서는 허락을 처음 받을 때 답이 영영 안 오기도 한다. 다시 누를 수 있게 풀어 둔다
+    const slow = setTimeout(() => { if (asked === run) { opening = false; state.textContent = inside ? OUT : '아직 허락을 기다립니다. 묻는 창이 안 보이면 [상담 듣기]를 다시 누르세요.'; } }, 12000);
     try {
-      mic = await microphone(); if (asked !== run) return shut();   // 묻는 사이에 다른 단추를 눌렀다
+      try { mic = await microphone(); } catch (e) { shut(); return asked === run ? blocked(e) : undefined; } finally { clearTimeout(slow); }
+      if (asked !== run) return shut();   // 묻는 사이에 다른 단추를 눌렀다
       if (!await ready(listen, `<p class="why">다 받으면 저절로 듣기 시작합니다. 폰을 탁자에 두고 ${field.other}에 이렇게 말해 두세요. “적어 두려고 켜 둘게요. 녹음은 안 합니다.”</p>`)) { shut(); if (mode === 'idle') reset(); return; }
       await ear.start(mic);
-    } catch (e) {
-      shut(); return cannot('마이크가 막혀 있습니다', e.name === 'NotAllowedError' ? '주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러 주세요.' : '다른 앱이 마이크를 쓰고 있는지 확인해 주세요.', listen);
-    } finally { opening = false; }
+    } catch (e) { shut(); return blocked(e); } finally { opening = false; }
     reset('listen'); began = performance.now(); look = finder(field.words, await sense()); quiet = began; late = 0; muted = false;
     head.innerHTML = '적어 두려고 켜 두었습니다.<br>녹음은 하지 않습니다.';
     dock.innerHTML = `<button class="b on" data-do="stop">상담 끝</button><div class="more"><span class="src" style="color:inherit">“더 궁금한 거 있으세요?” 하면 굵은 글자를 물으세요. 소리는 이 폰을 떠나지 않습니다.</span></div>`;
@@ -277,7 +286,7 @@ function desk() {
     } catch { dark(); if (me === run) cannot('이 파일은 열지 못했습니다', 'm4a, mp3, wav 파일인지 확인해 주세요. 다른 꼴이면 폰의 녹음 앱에서 m4a로 내보낸 뒤 다시 고르세요.', call); }
   }
   function cannot(title, text, again) {
-    reset(); show('듣기', `<h2>${title}</h2><p>${text}</p>`, [['들은 말 손으로 지우기', () => { sheet.close(); hand(); }], ...(again ? [['다시 하기', () => { sheet.close(); again(); }]] : [])]);
+    reset(); show('듣기', `<h2>${title}</h2><p>${text}</p>`, [['들은 말 손으로 지우기', () => { sheet.close(); hand(); }], ...(kakao ? [['사파리나 크롬으로 열기', () => location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}`]] : again ? [['다시 하기', () => { sheet.close(); again(); }]] : [])]);
   }
   function hand() {
     reset('hand'); head.innerHTML = '들은 말을 누르세요.<br>못 들은 말만 굵게 남습니다.'; state.textContent = '잘못 눌렀으면 한 번 더 누르세요.';
@@ -338,7 +347,7 @@ function desk() {
     show('달력에 넣기', `<h2>날짜를 고르면 그날 아침 9시에 물을 말을 알려 줍니다</h2><ul class="ways dates">${rows.join('')}</ul><p class="why">고른 날짜는 이 폰 안에서만 씁니다. 달력 앱에서 여는 파일 하나를 내려받습니다.</p>`, [['달력에 넣기', () => {
       for (const i of $$('input', sheet)) $(`input[name=${i.name}]`, box).value = i.value; dates(true);
       if ($('[data-do=calendar]', box).disabled) return $('.why', sheet).textContent = '날짜를 하나 이상 고르세요.';
-      calendar(); sheet.close(); state.textContent = '내려받은 파일을 열면 달력 앱에 물을 날이 들어갑니다. 안 열리면 아래 날마다 있는 [구글 달력에 넣기]를 누르세요.';
+      calendar(); sheet.close(); state.textContent = inside ? '앱 안에서 연 창에는 파일이 안 내려올 수 있습니다. 아래 날마다 있는 [구글 달력에 넣기]를 누르거나, 창 메뉴에서 다른 브라우저로 여세요.' : '내려받은 파일을 열면 달력 앱에 물을 날이 들어갑니다. 안 열리면 아래 날마다 있는 [구글 달력에 넣기]를 누르세요.';
     }]]);
   }
   function etc() {
@@ -386,12 +395,12 @@ function desk() {
     const hue = getComputedStyle(page), order = [...field.words].sort(rarest);
     const blob = await draw({ paper: hue.getPropertyValue('--paper').trim(), ink: hue.getPropertyValue('--ink').trim(), title: [`${field.scene}에서`, head.textContent],
       words: order.map(w => ({ word: w.word, size: size(w.now / (field.questions[pick.value]?.answers || field.answers)), said: !!heard.get(w.id)?.sure, maybe: heard.get(w.id)?.sure === false })), foot: ['굵은 글자가 상담에서 안 나온 말입니다. AI 답에 드문 말일수록 큽니다.', `출처 GenRank.com ${field.name}, ${span(field.weeks)}`, location.host] });
-    show('그림으로 보내기', `<img class="card" alt="안 나온 말을 굵게 적은 그림. ${head.textContent}" src="${URL.createObjectURL(blob)}"><p class="why">함께 결정할 사람에게 보내 보세요. 들린 말이나 업체 이름은 들어 있지 않습니다.</p>`, [['보내기', () => send(blob, `안나온말-${field.name}.png`)]], { onend: () => URL.revokeObjectURL($('.card', sheet)?.src) });
+    show('그림으로 보내기', `<img class="card" alt="안 나온 말을 굵게 적은 그림. ${head.textContent}" src="${URL.createObjectURL(blob)}"><p class="why">함께 결정할 사람에게 보내 보세요. 들린 말이나 업체 이름은 들어 있지 않습니다.</p>`, [['보내기', b => inside && !navigator.canShare ? b.textContent = '이 화면을 캡처해 보내세요' : send(blob, `안나온말-${field.name}.png`)]], { onend: () => URL.revokeObjectURL($('.card', sheet)?.src) });
   }
   /** 적어 둘 상담 하나. visit에 id가 있으면 그 상담을 고쳐 적는다 */
   const record = visit => ({ ...visit, field: field.id, said: [...heard].filter(([, h]) => h.sure).map(([id]) => id), near: vague().map(w => w.id), left: left().filter(w => !heard.has(w.id)).map(w => w.id) });
   function keepIt() {
-    show(`${field.other} 적어 두기`, `<h2>어디였나요?</h2><input aria-label="이름" placeholder="예: 사거리 2층, 목요일에 간 곳" maxlength="40"><p class="why">이 폰에만 적어 둡니다. 두 곳 이상 적으면 어디서도 안 나온 말을 골라 드립니다.</p>`, [['적어 두기', () => {
+    show(`${field.other} 적어 두기`, `<h2>어디였나요?</h2><input aria-label="이름" placeholder="예: 사거리 2층, 목요일에 간 곳" maxlength="40"><p class="why">이 폰에만 적어 둡니다. 두 곳 이상 적으면 어디서도 안 나온 말을 골라 드립니다.${/AppleWebKit/.test(UA) && !/Chrome\//.test(UA) ? ' 이 브라우저는 이 사이트를 한 달쯤(iOS 17까지는 일주일쯤) 안 쓰면 적어 둔 것을 지웁니다. 오래 둘 결과는 [그림으로 보내기]로 남기세요.' : ''}</p>`, [['적어 두기', () => {
       const name = $('input', sheet).value.trim() || `${field.other} ${keep.visits(field.id).length + 1}`;
       saved = keep.save(record({ name })); sheet.close(); mine();
       state.textContent = saved ? `‘${name}’ 상담을 적어 두었습니다. 첫 화면 아래에서 다시 볼 수 있습니다.` : '이 브라우저가 저장을 막아 적어 두지 못했습니다.';
@@ -416,7 +425,7 @@ function desk() {
   const acts = { listen, sample, after, call, hand, halt: () => { mode = 'halt'; state.textContent = '마지막 말까지 알아듣는 중입니다.'; }, paste, sms, askall, write, card, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode !== 'hand' ? '견본을 여기까지 들었습니다.' : heard.size ? `손으로 ${madi(heard.size)}를 지웠습니다.` : '지운 말이 없습니다.'); }, reset: () => { audio?.pause(); reset(); },
     etc, just, fresh: ask, calendar, shelf: () => ($('#mine') || box).scrollIntoView() };
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-do]'); if (e.detail > 1 && b?.closest('.dock')) return;   // 둘째 두드림은 그 자리에 새로 생긴 단추를 누르게 된다
+    const b = e.target.closest('[data-do]'); if (e.twice && (b?.closest('.dock') || performance.now() - shut < 800)) return e.preventDefault();   // 둘째 두드림은 그 자리에 새로 생긴 단추를 누르게 된다
     if (b && acts[b.dataset.do]) { if (/^(listen|sample|call|paste|hand|halt|stop|finish|reset)$/.test(b.dataset.do)) scrollTo({ top: 0, behavior: 'instant' }); return acts[b.dataset.do](); }   // 화면이 바뀌는 단추는 맨 위에서 시작한다. 내려가 있으면 결과 머리글이 안 보인다
     const li = e.target.closest('.stage .w'); if (!li || e.metaKey || e.ctrlKey) return;
     e.preventDefault(); const w = words.get(li.dataset.id);

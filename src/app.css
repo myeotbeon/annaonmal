@@ -192,7 +192,7 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .sheet::backdrop { background: var(--ink) }
 .sheet header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px }
 .sheet header b { font: 760 17px/1.2 var(--big) }
-.sheet .body { overflow-y: auto; align-content: center; padding: 18px 0 }
+.sheet .body { overflow-y: auto; align-content: safe center; padding: 18px 0 }   /* safe: 내용이 넘치면 위에서 시작한다. 사파리는 이 말이 없으면 긴 창을 한가운데부터 연다 */
 .sheet .ask { font: 820 clamp(31px, 9vw, 66px)/1.3 var(--big); letter-spacing: -.045em; max-width: 17em; text-wrap: balance }
 .sheet .why { margin-top: 24px; font-size: 15px; max-width: 36em; opacity: .9 }
 .sheet .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 640px }
