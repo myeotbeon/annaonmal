@@ -1,6 +1,6 @@
 # 말을 알아채는 방법과 정확도
 
-1. **소리를 글자로**: Silero VAD가 말소리 구간을 자르고, Moonshine tiny-ko가 글자로 바꿉니다. 둘 다 8비트로 줄인 모델이고 ONNX Runtime Web으로 돌립니다([`src/ear/`](../src/ear)).
+1. **소리를 글자로**: Silero VAD가 말소리 구간을 자르고, Moonshine tiny-ko가 글자로 바꿉니다. 둘 다 8비트로 줄인 모델이고 ONNX Runtime Web으로 돌립니다([`src/ear/`](../src/ear)). 원래 4GB까지 예약하는 메모리는 192MB로 묶었습니다(쓰는 것은 132MB). 아이폰 사파리가 버전에 따라 4GB 예약을 거절해 작은 모델도 못 여는 일이 있어서입니다([microsoft/onnxruntime#22086](https://github.com/microsoft/onnxruntime/issues/22086)).
 2. **낱말 규칙**: 받아 적은 글에서 말마다 정한 표현을 찾습니다. 받아쓰기가 자모 한두 개를 틀려도 같은 말로 봅니다([`match.js`](../src/ear/match.js)).
 3. **풀어서 한 말**: "뜯어낸 거 갖다 버리는 값은 누가 냅니까"처럼 낱말이 안 나온 말은 작은 분류기가 알아챕니다. 글자와 자모 조각에 점수를 매긴 표 하나이고, 상담 말투를 모아 가르쳤습니다([`sense.js`](../src/ear/sense.js), [`scripts/learn/`](../scripts/learn)).
 

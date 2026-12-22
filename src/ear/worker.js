@@ -7,8 +7,11 @@ import { Resampler } from './resample.js';
 const FILES = ['encoder.onnx', 'decoder.onnx', 'vad.onnx', 'vocab.json'];
 let ear, cutter, rate, queue = Promise.resolve(), waiting = 0;
 
-ort.env.wasm.wasmPaths = '/vendor/';
-ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 4) - 2)) : 1;
+// ONNX Runtime은 메모리를 4GB까지 쓰겠다고 예약한다. 아이폰 사파리는 버전에 따라 그 예약을 거절해 작은 모델도 열지 못한다(microsoft/onnxruntime 이슈 22086).
+// 실제로 쓰는 것은 132MB라, ort-192mb.mjs에서 상한만 192MB로 낮췄다. 사파리 계열은 일꾼 여럿이 나눠 쓴 메모리를 늦게 비우기도 해서 하나로 돌린다.
+const webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent);
+ort.env.wasm.wasmPaths = { mjs: '/vendor/ort-192mb.mjs', wasm: '/vendor/ort-wasm-simd-threaded.wasm' };
+ort.env.wasm.numThreads = self.crossOriginIsolated && !webkit ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 4) - 2)) : 1;
 
 /** 압축된 모델 파일을 받으며 진행을 알리고, 풀어서 돌려준다 */
 async function get(name, progress) {

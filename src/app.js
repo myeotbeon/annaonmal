@@ -194,17 +194,19 @@ function desk() {
   }
 
   // ── 진짜 상담 듣기 ───────────────────────────
-  let ear, began, look, quiet, late, table, opening = false;
+  let ear, began, look, quiet, late, table, opening = false, full = false;
   /** 풀어서 한 말을 알아채는 점수표. 받지 못하면 낱말 규칙만으로 찾는다 */
   const sense = () => table ??= fetch(`/ear/sense/${field.id}.json`).then(r => r.ok ? r.json() : null).catch(() => { table = null; return null; });
   /** 듣기 파일과 점수표를 받아 둔다. 다 되면 true. 받는 동안 창을 닫으면 그만둔다 */
   async function ready(again, tip = '') {   // 받는 창을 닫으면 그 자리에서 그만둔다. 받던 파일은 뒤에서 마저 받아 다음에 쓴다
-    const me = ++run; ear ??= wire(new Listener());
+    const me = ++run; ear ??= wire(new Listener()); full = false;
     let shut; const closed = new Promise(r => shut = r);
     const slow = setTimeout(() => show('듣기 준비', `<h2>처음 한 번만 말 알아듣는 파일을 받습니다</h2><p>23MB입니다. 받아 두면 다음부터는 인터넷 없이도 바로 듣습니다.</p><div class="gauge"><i></i></div><p class="how">받는 중</p>${tip}`, [], { onend: () => shut(false) }), 250);
     let got; try { got = await Promise.race([Promise.all([ear.prepare(), sense()]).then(() => true), closed]); } catch {
       clearTimeout(slow); if (me !== run) return false;
-      cannot('파일을 다 받지 못했습니다', '인터넷이 끊겼거나 저장 공간이 모자랄 수 있습니다. 다시 눌러 이어 받거나, 들은 말을 손으로 눌러 지우세요.', again); return false;
+      if (full) cannot('듣기를 열지 못했습니다', '메모리가 모자랄 수 있습니다. 다른 탭을 닫고 다시 누르거나, 들은 말을 손으로 눌러 지우세요.', again);
+      else cannot('파일을 다 받지 못했습니다', '인터넷이 끊겼거나 저장 공간이 모자랄 수 있습니다. 다시 눌러 이어 받거나, 들은 말을 손으로 눌러 지우세요.', again);
+      return false;
     }
     clearTimeout(slow); if (me !== run) return false;
     if (got && sheet.open) sheet.close(); return got;
@@ -230,7 +232,7 @@ function desk() {
   }
   function wire(l) {
     l.addEventListener('progress', ({ detail: d }) => { const bar = $('.gauge i', sheet); if (bar) { bar.style.width = `${Math.min(100, d.done / d.total * 100)}%`; $('.how', sheet).textContent = `${Math.round(Math.min(1, d.done / d.total) * 100)}% 받았습니다`; } });
-    l.addEventListener('opening', () => { const how = $('.how', sheet); if (how) how.textContent = '다 받았습니다. 여는 중'; });
+    l.addEventListener('opening', () => { full = true; const how = $('.how', sheet); if (how) how.textContent = '다 받았습니다. 여는 중'; });
     l.addEventListener('level', ({ detail }) => { if (mode === 'listen') stage.style.setProperty('--v', detail.toFixed(3)); });
     l.addEventListener('lost', () => { if (mode === 'listen') { state.textContent = ''; stop('마이크가 끊겨 여기까지 들었습니다. 전화가 왔을 수 있습니다.'); } });
     l.addEventListener('text', ({ detail: d }) => {

@@ -13,3 +13,7 @@ test('붙여 넣은 견적서에서 낱말을 그대로 찾는다', () => {
   const got = finder(field.words, table, true)('총 공사비 2,350만원 (부가세 별도)\n철거 및 폐기물 처리 포함\n공사기간 12일\n계약금 30% 착공시 40% 완료후 30%\nAS 1년').filter(h => h.sure).map(h => h.id);
   for (const id of ['vat', 'demolish', 'period', 'pay', 'warranty']) assert.ok(got.includes(id), id);
 });
+test('아이폰 사파리에서도 열리게 듣기 메모리를 192MB까지만 잡는다', () => {
+  const mjs = fs.readFileSync(path.join(ROOT, 'vendor/ort-192mb.mjs'), 'utf8'), worker = fs.readFileSync(path.join(ROOT, 'src/ear/worker.js'), 'utf8');
+  assert.match(mjs, /for\(let p of\[3072,2560,2240\]\)try\{return new WebAssembly\.Memory\(\{initial:256,maximum:p,shared:!0\}\)/); assert.doesNotMatch(mjs, /maximum:65536/); assert.match(worker, /mjs: '\/vendor\/ort-192mb\.mjs'/);
+});

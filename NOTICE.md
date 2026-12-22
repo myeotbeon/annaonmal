@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Moonshine tiny-ko (8비트 ONNX) | 말소리를 글자로 | Moonshine AI Community License |
 | Silero VAD v5 (8비트 ONNX) | 말소리 구간 찾기 | MIT |
-| ONNX Runtime Web | 브라우저에서 모델 돌리기 | MIT |
+| ONNX Runtime Web | 브라우저에서 모델 돌리기. `vendor/ort-192mb.mjs`는 메모리 상한만 4GB에서 192MB로 고쳤다 | MIT |
 | Hahmlet | 제목과 큰 말 | SIL Open Font License 1.1 |
 | IBM Plex Sans KR | 본문 | SIL Open Font License 1.1 |
 | GenRank.com API v2 | AI 답의 원문과 측정 주 | 출처 표기: GenRank.com |
