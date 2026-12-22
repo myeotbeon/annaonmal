@@ -49,7 +49,7 @@ node scripts/collect.mjs --offline                     # 받아 둔 답(.cache/)
 node scripts/read.mjs interior late                    # 그 말에 걸린 문장을 모두 읽는다
 ```
 
-받은 답은 `.cache/`에 남아 다시 받지 않습니다. 매주 월요일에는 [`weekly.yml`](.github/workflows/weekly.yml)이 새 주의 답을 받아 `data/`를 고칩니다.
+받은 답은 `.cache/`에 남아 다시 받지 않습니다. 저장소의 Secrets에 키를 넣어 두면 매주 월요일 [`weekly.yml`](.github/workflows/weekly.yml)이 새 주의 답만 더 받아 `data/`를 고칩니다. 여섯 주 가운데 가장 오래된 주는 빠집니다.
 
 ## 말을 알아채는 방법
 

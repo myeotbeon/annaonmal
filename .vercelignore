@@ -1,0 +1,5 @@
+node_modules
+public
+model
+.cache
+.env.local
