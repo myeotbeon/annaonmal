@@ -127,8 +127,14 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 @media (max-width: 899px) { [data-state=sample] .key, [data-state=listen] .key, [data-state=closing] .key { display: none } }   /* 폰에서는 자리가 없고, PC에서는 글자 크기의 뜻과 출처를 듣는 동안에도 둔다 */
 [data-state=sample] .fresh, [data-state=listen] .fresh, [data-state=closing] .fresh { display: none }
 [data-state=feed] .key, [data-state=hand] .key, [data-state=day] .key { display: none }
-@media (max-width: 379px) { [data-state=done] .cut { line-height: 1.35; padding: 4px 0 2px } [data-state=done] .w + .cut { margin-top: 6px } [data-state=done] .key { padding-top: 5px; line-height: 1.5 } }   /* 작은 폰에서도 끝난 화면이 한 화면에 든다 */
+@media (max-width: 379px) { [data-state=done] .cut { line-height: 1.35; padding-block: 4px 2px } [data-state=done] .w + .cut { margin-top: 6px } [data-state=done] .key { padding-top: 5px; line-height: 1.5 } }   /* 작은 폰에서도 끝난 화면이 한 화면에 든다 */
 [data-state=done] .lead h1 { font-size: clamp(27px, 7.4vw, 44px); font-weight: 860 }
+/* 사파리의 띠 둘이 다 보이는 아이폰 SE는 쓸 수 있는 높이가 547px뿐이다. 여백과 줄 사이만 줄여 출처 줄까지 한 화면에 넣는다 */
+@media (max-width: 899px) and (max-height: 600px) {
+  .lead { padding: 6px 0 4px } [data-state=done] .lead h1 { font-size: 25px } .words { line-height: 1.4 } .key { padding-top: 4px }
+  [data-state=done] .cut { padding-block: 3px 0 } [data-state=done] .w + .cut { margin-top: 4px } [data-state=done] .rule + .near { margin-top: 0 }
+  .dock { padding: 10px 0 8px } .dock .b { min-height: 52px; padding: 6px 12px }
+}
 
 /* ── 아래 글 ───────────────────────────────── */
 main { display: flow-root; background: var(--sheet); padding-bottom: 110px }

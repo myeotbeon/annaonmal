@@ -43,7 +43,7 @@ GENRANK_API_KEY=… node scripts/collect.mjs     # 최근 여섯 주의 답을 �
 GET /api/v2/questions/interior-remodeling-companies-offer-value-ko/results?language=ko&week=2026-12-20
   Naver AI Tab의 답: “창호·단열·배관·욕실 방수처럼 마감재로 덮이는 공정은 … 사진을 공유받을 수 있는지 확인해 보세요”
 data/interior.json    "hidden": { "n": 1 }      답 289편 가운데 이 말을 한 답
-첫 화면               ‘덮기 전 사진’                31.6px, 맨 앞. 상담이 끝나면 가장 먼저 물을 말
+첫 화면               ‘덮기 전 사진’                31.8px, 맨 앞. 상담이 끝나면 가장 먼저 물을 말
 ```
 
 [`collect.mjs`](scripts/collect.mjs)가 응답 252개에 든 답 1,556편을 한 문장씩 뒤져(“어느 지역에서 찾으세요?”처럼 되묻고 끝난 205편은 뺐습니다) [`data/`](data)를 만들고, 파일마다 머리에 어느 경로에서 온 값인지 적습니다. 말 목록은 그 답과 공정거래위원회 표준약관을 읽고 골랐고, 세는 규칙과 함께 [`content/`](content)에 있습니다.
@@ -58,13 +58,13 @@ data/interior.json    "hidden": { "n": 1 }      답 289편 가운데 이 말을 
 | --- | --- | --- |
 | 36px | 업종 여섯 | IBM Plex Sans KR 400, 14.8px. 지금 업종만 600에 밑줄 |
 | 91px | 제목 두 줄 | 함렛 760, 20.3px |
-| 210px | 들어야 할 말 24개, AI 답에 드문 말부터 | 함렛 880, 다섯 단 31.6·24.9·18·13.7·11.1px |
-| 442px | 어떤 질문의 답 몇 편에서 센 값인지, 출처와 측정 주 | IBM Plex Sans KR 400, 12.5px |
+| 210px | 들어야 할 말 24개, AI 답에 드문 말부터 | 함렛 880, 다섯 단 31.8·25.1·18.1·13.8·11.2px |
+| 462px | 어떤 질문의 답 몇 편에서 센 값인지, 출처와 측정 주 | IBM Plex Sans KR 400, 12.5px |
 | 554px | [상담 듣기] [견본 상담 틀기 56초] | IBM Plex Sans KR 600, 17px, 높이 58px. 화면 아래에 붙는다 |
 
-업종 여섯을 폰 크기 여섯(320~430px)으로 열어 [`phone.mjs`](scripts/phone.mjs)로 쟀습니다. 옆으로 넘친 화면이 없고, 단추의 누를 자리는 모두 44px 이상이며, 360px부터는 첫 화면과 끝난 화면이 스크롤 없이 다 들어갑니다([두 화면을 모두 잰 값](docs/phone.md)).
+업종 여섯을 폰 크기 여섯(320~430px)으로 열어 [`phone.mjs`](scripts/phone.mjs)로 쟀습니다. 옆으로 넘친 화면이 없고, 단추의 누를 자리는 모두 44px 이상입니다. 사파리의 띠 둘이 다 보이는 아이폰 SE(375×547)에서도 첫 화면과 끝난 화면이 스크롤 없이 다 들어갑니다([두 화면을 모두 잰 값](docs/phone.md)).
 
-배치를 정하는 규칙만 [`src/app.css`](src/app.css)에서 옮기면 이렇습니다. 폰이 기본이고, 900px부터 두 칸이 됩니다.
+배치를 정하는 규칙은 [`src/app.css`](src/app.css)에 있습니다. 폰이 기본이고, 900px부터 두 칸이 됩니다.
 
 ```css
 .stage { min-height: 100svh; padding: 0 var(--side); display: grid; grid-template: auto auto 1fr auto auto / minmax(0, 1fr) }   /* 한 화면에 업종, 제목, 말, 출처, 단추 */

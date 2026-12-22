@@ -5,7 +5,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { createRequire }
 import { FIELDS } from './lib/fields.mjs';
 const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright-core');
 const base = process.argv[2] || 'http://localhost:4173', ROOT = path.resolve(import.meta.dirname, '..');
-const SIZES = [[320, 568, '아이폰 SE 1세대'], [360, 640, '작은 안드로이드'], [375, 667, '아이폰 SE'], [390, 664, '아이폰, 주소창이 있을 때'], [412, 780, '갤럭시 S'], [430, 800, '아이폰 플러스']];
+const SIZES = [[320, 568, '아이폰 SE 1세대'], [360, 640, '작은 안드로이드'], [375, 547, '아이폰 SE, 사파리의 띠가 다 보일 때'], [390, 664, '아이폰, 주소창이 있을 때'], [412, 780, '갤럭시 S'], [430, 739, '아이폰 플러스, 사파리의 띠가 다 보일 때']];
 const browser = await chromium.launch({ executablePath: process.env.CHROME, headless: true });
 
 /** 쪽 안에서 잰다: 보이는 것만 */
@@ -30,6 +30,8 @@ const open = async (w, h, url) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await ctx.newPage();
   // 견본 소리를 40배로 넘기는 가짜 재생기. 끝난 화면까지 기다리는 시간만 줄이고 화면 코드는 그대로다
   await p.addInitScript(() => { window.Audio = function () { let from = 0, on = false; return { play() { from = performance.now(); on = true; return Promise.resolve(); }, pause() { on = false; }, get currentTime() { return on ? (performance.now() - from) / 25 : 0; }, get ended() { return this.currentTime > 70; } }; }; });
+  // 새 주를 물은 답은 배포본에서 새로 잰 주가 없을 때 오는 것으로 채운다. 안내 한 문장까지 붙은 화면을 잰다
+  await ctx.route('**/api/week/**', r => r.fulfill({ json: { added: [], checked: new Date().toISOString() } }));
   await p.goto(base + url); await p.evaluate(() => document.fonts.ready.then(() => 1)); await p.waitForTimeout(500); return p;
 };
 /** 견본 상담을 끝까지 튼 화면 */
