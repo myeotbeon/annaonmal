@@ -1,6 +1,6 @@
 // 화면. 들어야 할 말을 굵은 글자로 놓고, 나온 말은 홀쭉하게 만든다.
 import { finder } from '/ear/find.js';
-import { Listener, engine, microphone, supported } from '/listen.js';
+import { Listener, engine, microphone, supported, light, dark } from '/listen.js';
 import { madi, clock, esc, josa, day, size, ends, span, askUrl } from '/ko.js';
 import { fresh } from '/fresh.js';
 import { plan, ics, google } from '/days.js';
@@ -194,7 +194,7 @@ function desk() {
   }
 
   // ── 진짜 상담 듣기 ───────────────────────────
-  let ear, began, look, quiet, late, table, opening = false, full = false;
+  let ear, began, look, quiet, late, table, opening = false, full = false, muted = false;
   /** 풀어서 한 말을 알아채는 점수표. 받지 못하면 낱말 규칙만으로 찾는다 */
   const sense = () => table ??= fetch(`/ear/sense/${field.id}.json`).then(r => r.ok ? r.json() : null).catch(() => { table = null; return null; });
   /** 듣기 파일과 점수표를 받아 둔다. 다 되면 true. 받는 동안 창을 닫으면 그만둔다 */
@@ -215,7 +215,7 @@ function desk() {
     if (!supported()) return cannot('이 브라우저는 마이크로 듣지 못합니다', '사파리나 크롬 최신판에서 열어 주세요. 그 전에는 들은 말을 손으로 눌러 지울 수 있습니다.');
     if (opening) return;   // 허락 창이 떠 있거나 파일을 여는 동안 또 눌러도 한 번만 연다
     opening = true; const asked = ++run; state.textContent = '마이크를 써도 되는지 물으면 [허용]을 누르세요.';
-    let mic; const shut = () => mic?.getTracks().forEach(t => t.stop());
+    let mic; const shut = () => { mic?.getTracks().forEach(t => t.stop()); dark(); };
     try {
       mic = await microphone(); if (asked !== run) return shut();   // 묻는 사이에 다른 단추를 눌렀다
       if (!await ready(listen, `<p class="why">다 받으면 저절로 듣기 시작합니다. 폰을 탁자에 두고 ${field.other}에 이렇게 말해 두세요. “적어 두려고 켜 둘게요. 녹음은 안 합니다.”</p>`)) { shut(); if (mode === 'idle') reset(); return; }
@@ -223,17 +223,18 @@ function desk() {
     } catch (e) {
       shut(); return cannot('마이크가 막혀 있습니다', e.name === 'NotAllowedError' ? '주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러 주세요.' : '다른 앱이 마이크를 쓰고 있는지 확인해 주세요.', listen);
     } finally { opening = false; }
-    reset('listen'); began = performance.now(); look = finder(field.words, await sense()); quiet = began; late = 0;
+    reset('listen'); began = performance.now(); look = finder(field.words, await sense()); quiet = began; late = 0; muted = false;
     head.innerHTML = '적어 두려고 켜 두었습니다.<br>녹음은 하지 않습니다.';
     dock.innerHTML = `<button class="b on" data-do="stop">상담 끝</button><div class="more"><span class="src" style="color:inherit">“더 궁금한 거 있으세요?” 하면 굵은 글자를 물으세요. 소리는 이 폰을 떠나지 않습니다.</span></div>`;
     fit(); const me = run;
     const tick = () => { if (me !== run) return; const t = (performance.now() - began) / 1000, still = (performance.now() - quiet) / 1000;
-      state.textContent = `듣는 중 ${clock(t)}` + (still > 40 ? '. 말소리가 안 들립니다. 폰을 조금 가까이 두세요.' : late > 8 ? '. 조금 늦게 따라가고 있습니다.' : ''); setTimeout(tick, 500); }; tick();
+      state.textContent = `듣는 중 ${clock(t)}` + (muted ? '. 마이크가 잠시 막혔습니다. 전화가 끝나면 이 화면으로 돌아오세요.' : still > 40 ? '. 말소리가 안 들립니다. 폰을 조금 가까이 두세요.' : late > 8 ? '. 조금 늦게 따라가고 있습니다.' : ''); setTimeout(tick, 500); }; tick();
   }
   function wire(l) {
     l.addEventListener('progress', ({ detail: d }) => { const bar = $('.gauge i', sheet); if (bar) { bar.style.width = `${Math.min(100, d.done / d.total * 100)}%`; $('.how', sheet).textContent = `${Math.round(Math.min(1, d.done / d.total) * 100)}% 받았습니다`; } });
     l.addEventListener('opening', () => { full = true; const how = $('.how', sheet); if (how) how.textContent = '다 받았습니다. 여는 중'; });
     l.addEventListener('level', ({ detail }) => { if (mode === 'listen') stage.style.setProperty('--v', detail.toFixed(3)); });
+    l.addEventListener('mute', ({ detail }) => { muted = detail; quiet = performance.now(); });
     l.addEventListener('lost', () => { if (mode === 'listen') { state.textContent = ''; stop('마이크가 끊겨 여기까지 들었습니다. 전화가 왔을 수 있습니다.'); } });
     l.addEventListener('text', ({ detail: d }) => {
       if (!d.text || !['listen', 'closing', 'feed', 'halt'].includes(mode)) return;
@@ -261,18 +262,19 @@ function desk() {
   function call() {
     if (!engine()) return cannot('이 브라우저는 소리 파일을 듣지 못합니다', '사파리나 크롬 최신판에서 열어 주세요.');
     show('통화 녹음', `<h2>전화로 상담했다면 녹음 파일을 고르세요</h2><p>이 폰 안에서 듣고 글자로 바꿉니다. 파일은 어디로도 보내지 않고 남기지도 않습니다.</p><p class="why">폰의 녹음 폴더나 받은 파일에서 고르면 됩니다. m4a, mp3, wav를 엽니다. 10분 통화를 듣는 데 폰에 따라 1분에서 4분쯤 걸립니다.</p>`, [['파일 고르기', () => {
-      const box = document.createElement('input'); box.type = 'file'; box.accept = 'audio/*,.m4a,.mp3,.wav,.aac,.ogg'; box.onchange = () => { if (box.files[0]) { sheet.close(); tape(box.files[0]); } }; box.click();
+      light(); const box = document.createElement('input'); box.type = 'file'; box.hidden = true; sheet.append(box); box.oncancel = dark;   // 화면에 붙이지 않은 파일 칸은 고르는 사이 사파리가 치워 버린다(WebKit 201289)
+      box.accept = 'audio/*,.m4a,.mp3,.wav,.aac,.ogg'; box.onchange = () => { if (box.files[0]) { sheet.close(); tape(box.files[0]); } }; box.click();
     }]]);
   }
   async function tape(file) {
-    if (!await ready(() => tape(file))) { if (mode === 'idle') reset(); return; }
+    if (!await ready(() => tape(file))) { dark(); if (mode === 'idle') reset(); return; }
     reset('feed'); const me = run; look = finder(field.words, await sense());
     head.innerHTML = '통화 녹음을 듣고 있습니다.<br>파일은 이 폰을 떠나지 않습니다.'; state.textContent = '파일을 여는 중입니다.';
     dock.innerHTML = `<button class="b on" data-do="halt">여기까지만 듣기</button>`; fit();
     try {
       const at = await ear.feed(file, (t, all) => { if (me !== run || mode !== 'feed') return false; state.textContent = `통화 ${clock(all)} 가운데 ${clock(t)}까지 들었습니다.`; return true; });
       if (me === run && (mode === 'feed' || mode === 'halt')) finish(heard.size ? `통화 ${clock(at)} 동안 ${gone() ? madi(gone()) + '가' : '한 마디도 안'} 나왔습니다.` : `통화를 ${clock(at)} 동안 들었습니다.`);
-    } catch { if (me === run) cannot('이 파일은 열지 못했습니다', 'm4a, mp3, wav 파일인지 확인해 주세요. 다른 꼴이면 폰의 녹음 앱에서 m4a로 내보낸 뒤 다시 고르세요.', call); }
+    } catch { dark(); if (me === run) cannot('이 파일은 열지 못했습니다', 'm4a, mp3, wav 파일인지 확인해 주세요. 다른 꼴이면 폰의 녹음 앱에서 m4a로 내보낸 뒤 다시 고르세요.', call); }
   }
   function cannot(title, text, again) {
     reset(); show('듣기', `<h2>${title}</h2><p>${text}</p>`, [['들은 말 손으로 지우기', () => { sheet.close(); hand(); }], ...(again ? [['다시 하기', () => { sheet.close(); again(); }]] : [])]);

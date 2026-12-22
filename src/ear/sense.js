@@ -18,7 +18,7 @@ export function grams(text) {
 /** 긴 글은 마흔 글자 안팎으로 나눠 본다 */
 export function pieces(text) {
   const out = [];
-  for (const part of text.split(/(?<=[.?!…\n])\s*/)) {
+  for (const part of text.replace(/([.?!…\n])\s*/g, '$1\0').split('\0')) {   // 뒤돌아보기 정규식은 iOS 16.3까지 파일을 통째로 못 읽게 한다
     let now = '';
     for (const w of part.split(/\s+/).filter(Boolean)) { if (now.length + w.length > 42) { out.push(now); now = ''; } now += (now && ' ') + w; }
     if (now) out.push(now);

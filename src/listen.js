@@ -1,12 +1,18 @@
 // 마이크를 열고 듣기 일꾼과 말을 주고받는다. 화면은 모른다.
-export const engine = () => !!(window.Worker && window.DecompressionStream && window.WebAssembly);
+// iOS 16.4는 SIMD 곱셈 하나를 잘못 계산해 받아쓰기가 안 된다(WebKit 253307, 16.5에서 고침). 그 판은 손으로 지우는 길로 보낸다
+export const engine = () => !!(window.Worker && window.DecompressionStream && window.WebAssembly) && !/OS 16_4|Version\/16\.4/.test(navigator.userAgent);
 export const supported = () => engine() && !!(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
 
 /** 마이크 허락을 받는다. 듣기 파일을 받는 동안에도 열어 두어, 허락 창이 [상담 듣기]를 누른 바로 그때 뜨게 한다 */
-export const microphone = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+export const microphone = () => { light(); return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } }); };
+
+/** 화면이 꺼지지 않게 잡아 둔다. 사파리는 방금 두드린 때에만 들어주므로(두드린 지 5초), 허락 창과 파일 받기보다 먼저 단추를 누른 그 자리에서 부른다 */
+let lock = null;
+export const light = () => { if (lock) return; const l = lock = navigator.wakeLock?.request('screen').then(s => { s.addEventListener('release', off); return s; }, off); function off() { if (lock === l) lock = null; } };   // 배터리 절약 중이면 거절된다
+export const dark = async () => { const l = lock; lock = null; (await l)?.release(); };
 
 export class Listener extends EventTarget {
-  #worker; #ready; #ctx; #stream; #lock;
+  #worker; #ready; #ctx; #stream;
   say(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
 
   /** 듣는 데 필요한 파일을 받는다. 한 번 받으면 서비스 워커가 폰에 남겨 둔다 */
@@ -25,7 +31,7 @@ export class Listener extends EventTarget {
 
   async start(stream) {
     this.#stream = stream;
-    this.#ctx = new AudioContext(); await this.#ctx.resume();
+    this.#ctx = new AudioContext(); await Promise.race([this.#ctx.resume(), new Promise(r => setTimeout(r, 3000))]);   // 소리 장치가 답하지 않아도 여기서 멈춰 있지 않는다
     await this.#ctx.audioWorklet.addModule('/ear/mic.js');
     const mic = new AudioWorkletNode(this.#ctx, 'mic', { numberOfOutputs: 0 });
     this.#worker.postMessage({ type: 'start', sampleRate: this.#ctx.sampleRate });
@@ -35,15 +41,15 @@ export class Listener extends EventTarget {
       this.#worker.postMessage({ type: 'pcm', data }, [data.buffer]);
     };
     this.#ctx.createMediaStreamSource(this.#stream).connect(mic);
-    this.#stream.getAudioTracks()[0].onended = () => this.say('lost');
-    this.#awake(); document.addEventListener('visibilitychange', this.#awake);
+    const track = this.#stream.getAudioTracks()[0]; track.onended = () => this.say('lost'); track.onmute = () => this.say('mute', true); track.onunmute = () => this.say('mute', false);   // 전화가 오면 아이폰은 마이크를 끊지 않고 소리만 막는다
+    this.#awake(); for (const on of ['visibilitychange', 'click']) document.addEventListener(on, this.#awake);
   }
   /** 듣는 동안 화면이 꺼지지 않게 한다. 화면이 꺼지면 폰이 마이크를 닫는다. 다른 앱에 다녀온 사이 멈춘 소리 장치도 다시 켠다 */
-  #awake = async () => { if (this.#ctx && document.visibilityState === 'visible') { if (this.#ctx.state !== 'running') this.#ctx.resume().catch(() => {}); try { this.#lock = await navigator.wakeLock?.request('screen'); } catch { /* 배터리 절약 중이면 거절된다 */ } } };
+  #awake = () => { if (this.#ctx && document.visibilityState === 'visible') { if (this.#ctx.state !== 'running') this.#ctx.resume().catch(() => {}); light(); } };
 
   async stop() {
-    document.removeEventListener('visibilitychange', this.#awake);
-    this.#stream?.getTracks().forEach(t => { t.onended = null; t.stop(); }); await this.#ctx?.close(); this.#lock?.release?.();
+    for (const on of ['visibilitychange', 'click']) document.removeEventListener(on, this.#awake);
+    this.#stream?.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); }); await this.#ctx?.close(); dark();
     this.#ctx = this.#stream = null;
     const end = new Promise(r => this.addEventListener('stopped', r, { once: true }));
     this.#worker.postMessage({ type: 'stop' }); await end;
@@ -56,13 +62,13 @@ export class Listener extends EventTarget {
   async feed(file, go = () => true) {
     const audio = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await file.arrayBuffer()), sides = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i));   // 통화 녹음은 두 사람을 왼쪽과 오른쪽에 나눠 담기도 한다
     const tell = message => new Promise(r => { this.addEventListener(message.type === 'stop' ? 'stopped' : 'heard', r, { once: true }); this.#worker.postMessage(message); });
-    try { this.#lock = await navigator.wakeLock?.request('screen'); } catch { /* 배터리 절약 중이면 거절된다 */ }
+    light();
     this.#worker.postMessage({ type: 'start', sampleRate: 16000 });
     let i = 0;
     for (; i < audio.length && go(i / 16000, audio.duration); i += 64000) {
       const data = sides[0].slice(i, i + 64000); for (const side of sides.slice(1)) for (let k = 0; k < data.length; k++) data[k] += side[i + k];
       await tell({ type: 'pcm', data, back: true });
     }
-    await tell({ type: 'stop' }); this.#lock?.release?.(); return Math.min(i / 16000, audio.duration);
+    await tell({ type: 'stop' }); dark(); return Math.min(i / 16000, audio.duration);
   }
 }
