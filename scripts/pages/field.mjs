@@ -49,9 +49,9 @@ export function fieldBody(f, fields, proof) {
 <main>
 <section id="found"><h2>${f.found.title}</h2>
 <p>${f.found.text.replace('{n}', d.answers).replace('{w}', d.weeks.length)}</p>
-<ol class="found">${found.map(w => `<li><div class="left"><p class="src">${f.form.short} ${w.clause.art}</p><h3><a href="/${f.id}/${w.id}/">${w.word}</a></h3><p class="plain">${w.clause.text}</p>${w.harm ? `<p class="src">${f.harm.text} 가운데 ${w.harm}</p>` : ''}</div>
+<ol class="found">${found.map(w => `<li><div class="left"><p class="src">${f.form.short} ${w.clause.art}</p><h3><a href="/${f.id}/${w.id}/">${w.word}</a></h3><p class="plain">${w.clause.text}</p>${w.harm ? `<p class="src"><a href="${f.harm.url}">${f.harm.text}</a> 가운데 ${w.harm}</p>` : ''}</div>
 <div><p class="n">AI 답 ${d.answers}편 가운데 ${w.n}편이 이 말을 했습니다</p>${tally(d, w.id)}${quotes(d.words[w.id].quotes.slice(0, 2), d)}<p class="src">${w.n > 2 ? `<a href="/${f.id}/${w.id}/">나머지 답도 읽기</a>. ` : ''}${source(f)}</p></div></li>`).join('\n')}</ol>
-<p class="src">조항: <a href="${f.form.url}">${f.form.no} ${f.form.name}</a>, ${f.form.date}. 금 하나가 답 한 편이고, 긴 금이 그 말을 한 답입니다.</p></section>
+<p class="src">조항: <a href="${f.form.url}">${f.form.no} ${f.form.name}</a>, ${f.form.date}. ${f.form.binds} 금 하나가 답 한 편이고, 긴 금이 그 말을 한 답입니다.</p></section>
 
 ${again(f)}
 

@@ -244,7 +244,7 @@ function desk() {
   }
 
   // ── 안 나온 말로 하는 일 ────────────────────────
-  const basis = w => `${w.clause ? `${field.form.short} ${w.clause.art}. ${w.clause.text} ` : w.why ? w.why + ' ' : ''}AI 답 ${field.answers}편 가운데 ${w.n}편에 나온 말입니다(출처 GenRank.com). <a href="/${field.id}/${w.id}/">근거 읽기</a>`;
+  const basis = w => `${w.clause ? `${field.form.short} ${w.clause.art}. ${w.clause.text} ${w.clause.art === '전문' ? '' : field.form.binds + ' '}` : w.why ? w.why + ' ' : ''}AI 답 ${field.answers}편 가운데 ${w.n}편에 나온 말입니다(출처 GenRank.com). <a href="/${field.id}/${w.id}/">근거 읽기</a>`;
   const doubt = h => `<p class="heard">“<mark>${esc(h.phrase)}</mark>”${h.at != null ? ` <time>${clock(h.at)}</time>` : ''}<br>이렇게 들렸습니다. 이 말이었나요?</p>`;
   function one(w) {
     const h = heard.get(w.id);

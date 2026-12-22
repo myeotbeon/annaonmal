@@ -13,14 +13,16 @@ export default {
   slugs: ['home-remodeling-best-apartment-2', 'home-remodeling-best-apartment-3', 'home-remodeling-best-partial', 'home-remodeling-best-partial-2',
     'home-remodeling-best-turnkey', 'home-remodeling-best-commercial-2', 'home-remodeling-transactional-apartment', 'interior-remodeling-companies-offer-value-ko'],
   categories: ['services-home-remodeling'],
-  form: { short: '표준계약서', name: '실내건축·창호 공사 표준계약서', no: '공정거래위원회 표준약관 제10079호', date: '2018년 3월 21일 제정', url: 'https://eiec.kdi.re.kr/policy/materialView.do?num=175950' },
+  form: { short: '표준계약서', name: '실내건축·창호 공사 표준계약서', no: '공정거래위원회 표준약관 제10079호', date: '2018년 3월 21일 제정', url: 'https://eiec.kdi.re.kr/policy/materialView.do?num=175950',
+    // 표준계약서는 권하는 양식이다. 조항을 보여 주는 곳마다 이 말을 붙인다
+    binds: '업체가 이 계약서로 계약했을 때의 약속입니다.' },
   harm: { text: '한국소비자원 피해구제 335건(2014년 1월~2016년 6월)', url: 'https://eiec.kdi.re.kr/policy/materialView.do?num=175950' },
   letter: '안녕하세요, 견적 보내 드립니다.\n24평 욕실·주방 공사, 총 2,350만 원 (부가세 별도)\n철거, 폐기물 처리 포함\n공사 기간 12일\n계약금 30%, 착공 때 40%, 끝나고 30%\n타일은 국산 600각\nAS 1년입니다.',
   // 다시 여는 날. of는 사람이 고르는 날(sign 계약, start 공사 시작, end 공사 끝), shift는 그날에서 며칠 앞이나 뒤인지
   days: [
     { id: 'sign', name: '계약서 쓰는 날', of: 'sign', why: '날짜와 돈이 틀어졌을 때의 약속은 도장을 찍기 전에 적습니다.', words: ['cancel', 'late', 'swap', 'holdback', 'extra', 'pay', 'period', 'vat', 'stdform', 'license'] },
     { id: 'start', name: '공사 시작 전날', of: 'start', shift: -1, why: '벽과 바닥은 덮이고 나면 볼 수 없습니다.', words: ['hidden', 'neighbor', 'protect', 'manager', 'leak'] },
-    { id: 'end', name: '잔금 치르기 전날', of: 'end', shift: -1, why: '하자를 고쳐 달라고 했으면 고칠 때까지 그만큼은 주지 않아도 됩니다(표준계약서 제5조 ②).', words: ['holdback', 'bond', 'warranty'] },
+    { id: 'end', name: '잔금 치르기 전날', of: 'end', shift: -1, why: '표준계약서로 계약했다면, 하자를 고쳐 달라고 한 만큼은 고칠 때까지 주지 않아도 됩니다(제5조 ②).', words: ['holdback', 'bond', 'warranty'] },
     { id: 'year', name: '무상 수리가 끝나기 한 달 전', of: 'end', shift: 335, why: '실내건축 공사의 무상 수리 기간은 1년입니다(표준계약서 제10조 ①).', words: ['warranty', 'leak'] }
   ],
   words: [
@@ -83,7 +85,7 @@ export default {
       ai: [/보증\s?보험|하자\s?(이행\s?)?보증|이행\s?보증|보증\s?증권|보증서/],
       say: ['보증보험|보증 보험|이행보증|하자보증|보증증권|서울보증|증권 끊', /(?<!(친구|동생|처남|형님|빚)[가-힣]{0,3})보증서(?!줬)/] },
     { id: 'stdform', word: '표준계약서', ask: '계약서는 공정위 표준계약서로 쓰시나요?',
-      clause: { art: '전문', text: '공정거래위원회가 2018년에 만든 12개 조항짜리 계약서입니다. 누구나 받아 쓸 수 있습니다.' },
+      clause: { art: '전문', text: '공정거래위원회가 2018년에 만들어 쓰기를 권하는 12개 조항짜리 계약서입니다. 업체가 이 계약서로 계약해야 여기 적힌 약속이 그대로 적용됩니다.' },
       write: { from: 'ours', text: '이 계약은 공정거래위원회 실내건축·창호 공사 표준계약서(제10079호)를 쓴다.' },
       ai: [/표준\s?계약서/, /공정거래위원회|공정위/],
       say: ['표준계약서|표준 계약서', ['공정위|공정거래위원회', '계약|양식|표준']] },
