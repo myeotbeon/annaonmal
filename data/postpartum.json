@@ -1,4 +1,7 @@
 {
+ "source": "GenRank.com API v2, GET /questions/{slug}/results?language=ko&week={측정 주}",
+ "responses": 2,
+ "made": "scripts/collect.mjs가 위 응답의 답 원문을 세어 만든 파일. 손으로 고치지 않는다",
  "field": "postpartum",
  "weeks": [
   "2026-12-20"

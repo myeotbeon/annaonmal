@@ -20,7 +20,7 @@ export async function fresh(field, { say, apply }) {
 
   if (r.why === 'key') return say('');   // 키를 넣지 않고 돌리는 곳(내 컴퓨터 등)에서는 묻지 않는다
   if (r.why === 'limit') return say(`오늘 GenRank.com에 물을 수 있는 횟수를 다 썼습니다. ${until}`);
-  if (r.why) return say(`GenRank.com이 답하지 않습니다. ${until}`, true);
+  if (r.why) return say(`GenRank.com이 답하지 않아 ${until}`, true);
 
   const got = r.added.filter(x => x.answers), empty = r.added.filter(x => !x.answers), at = new Date(r.checked);
   const when = `${at.getMonth() + 1}월 ${at.getDate()}일 ${at.getHours()}시`;

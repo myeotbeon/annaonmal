@@ -34,9 +34,9 @@ const proof = fs.existsSync(path.join(ROOT, 'data/hearing.json')) ? json('data/h
 fs.rmSync(OUT, { recursive: true, force: true });
 const urls = [];
 const put = (p, html) => { save(path.join(p, 'index.html'), html); urls.push(p); };
-const ld = f => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: '안 나온 말', url: SITE + '/', applicationCategory: 'UtilitiesApplication', operatingSystem: '웹 브라우저', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: '상담받는 동안 폰을 탁자에 두면, 끝났을 때 안 나온 말만 남습니다.' })}</script>\n`;
+const ld = f => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: '안 나온 말', url: SITE + '/', applicationCategory: 'UtilitiesApplication', operatingSystem: '웹 브라우저', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: '견적서를 앞에 두고 업체와 마주 앉았을 때 폰을 탁자에 켜 두면, 끝까지 안 나온 말만 남습니다.' })}</script>\n`;
 const main = fields[0];
-put('/', shell({ path: '/', og: 'home', paper: main.paper, ink: main.ink, extra: ld(main), title: '안 나온 말: 상담에서 안 나온 말을 찾아 줍니다', desc: `상담받는 동안 폰을 탁자에 두면, 끝났을 때 안 나온 말만 남습니다. ${fields.map(f => f.name).join(', ')} 상담에서 들어야 할 말을 AI 답 원문과 공정위 표준계약서에서 모았습니다.`, data: client(main), body: fieldBody(main, fields, proof, true) }));
+put('/', shell({ path: '/', og: 'home', paper: main.paper, ink: main.ink, extra: ld(main), title: '안 나온 말: 상담에서 안 나온 말을 찾아 줍니다', desc: `견적서를 앞에 두고 업체와 마주 앉았을 때 폰을 탁자에 켜 두면, 끝까지 안 나온 말만 남습니다. ${fields.map(f => f.name).join(', ')} 상담에서 들어야 할 말을 AI 답 원문과 공정위 표준약관에서 골랐습니다.`, data: client(main), body: fieldBody(main, fields, proof, true) }));
 for (const f of fields) {
   put(`/${f.id}/`, shell({ path: `/${f.id}/`, og: f.id, paper: f.paper, ink: f.ink, title: `${f.scene}에서 안 나온 말 찾기 | 안 나온 말`, desc: `${f.scene} 자리에 폰을 두면 ${f.words.slice(0, 5).map(w => w.word).join(', ')}처럼 끝까지 안 나온 말만 남습니다. AI 답 ${f.data.answers}편과 ${josa(f.form.short, '을', '를')} 견주었습니다.`, data: client(f), body: fieldBody(f, fields, proof) }));
   for (const w of f.words) put(`/${f.id}/${w.id}/`, wordPage(f, w, fields));

@@ -83,7 +83,7 @@ const ok = body => async () => Response.json({ checked: '2026-12-28T00:00:00Z', 
 test('화면: 묻는 중, 새 주, 빈 주, 한도, 오류, 끊김을 모두 다르게 적는다', async () => {
   const seen = [await told(ok({})), await told(ok({ added: [{ week: '2026-12-27', answers: 48 }] })), await told(ok({ added: [{ week: '2026-12-27', answers: 0 }] })), await told(ok({ why: 'limit' })), await told(async () => { throw new TypeError('끊김'); }), await told(ok({}), false)];
   assert.match(seen[0].said[0][0], /묻는 중/); assert.match(seen[1].last[0], /12월 27일 측정 48편을 더해/); assert.equal(seen[1].put.length, 1); assert.match(seen[2].last[0], /비어 있습니다/);
-  assert.match(seen[3].last[0], /횟수를 다 썼습니다/); assert.deepEqual([/답하지 않습니다/.test(seen[4].last[0]), seen[4].last[1]], [true, true]); assert.match(seen[5].last[0], /인터넷이 끊겨/);
+  assert.match(seen[3].last[0], /횟수를 다 썼습니다/); assert.deepEqual([/답하지 않아/.test(seen[4].last[0]), seen[4].last[1]], [true, true]); assert.match(seen[5].last[0], /인터넷이 끊겨/);
   assert.equal(new Set(seen.map(s => s.last[0])).size, seen.length);
 });
 test('화면: 대답이 늦으면 기다리는 동안 늦는다고 적는다', async t => {

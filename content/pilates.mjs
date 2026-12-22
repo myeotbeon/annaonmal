@@ -5,6 +5,7 @@
 //   id가 gym.mjs와 같으면 word도 같다
 export default {
   id: 'pilates', name: '필라테스', other: '센터', scene: '필라테스 상담', doc: '안내 글',
+  when: '체험 수업을 마치고 상담 자리에 앉을 때', back: '센터마다 켜 두면 어디서도 안 나온 말을 골라 줍니다.',   // 켜는 때와 다시 켜는 까닭. 첫 화면 제목 아래에 적는다
   paper: '#F0A889', ink: '#2a120a', // 운동 매트의 살구색
   found: { title: '표준약관에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 필라테스 센터를 물으면 기구와 강사 자격, 한 반 인원이 먼저 나옵니다. {w}주 동안 모인 답 {n}편을 2026년 7월에 나온 공정거래위원회 표준약관에 대어 보니, 수업이 없어지거나 선생님이 바뀔 때의 약속은 거의 빠져 있었습니다.' },
   slugs: ['fitness-yoga-best-apparatus-pilates', 'fitness-yoga-best-personal-training', 'fitness-yoga-best-rehab-posture', 'yoga-pilates-studios-affordable-ko', 'yoga-pilates-studios-overall-ko'],

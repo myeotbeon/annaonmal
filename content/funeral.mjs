@@ -9,6 +9,7 @@
 //   harm  없다. 국민권익위원회의 장례식장 민원 551건(2020년 1월~2025년 3월) 분석에는 유형별 수가 없다
 export default {
   id: 'funeral', name: '장례식장', other: '장례식장', scene: '장례식장 상담', thing: '장례', doc: '견적서',
+  when: '장례식장 사무실에서 빈소와 음식을 정할 때', back: '발인 날을 골라 두면 셈을 치르기 전날 물을 말을 알려 줍니다.',   // 켜는 때와 다시 켜는 까닭. 첫 화면 제목 아래에 적는다
   paper: '#D8CDB4', ink: '#211a0c', // 삼베의 누런빛
   found: { title: '표준약관에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 장례식장을 물으면 이름과 비용 이야기가 먼저 나옵니다. {w}주 동안 모인 답 {n}편을 공정거래위원회 표준약관에 대어 보니, 들어온 화환과 남은 음식, 맡긴 조의금을 어떻게 하는지는 거의 빠져 있었습니다.' },
   slugs: ['care-funeral-best-general', 'care-funeral-transactional-general', 'care-funeral-best-simple-funeral', 'care-funeral-transactional-simple-funeral', 'funeral-services-reasonably-priced-ko'],

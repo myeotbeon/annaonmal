@@ -11,21 +11,21 @@ export const client = f => ({
   sample: f.sample && { src: `/sample/${f.id}.mp3`, seconds: f.sample.seconds, lines: f.sample.lines }
 });
 
-/** 폰 한 화면. 글자 크기는 고른 질문의 GenRank.com 답에서 센 값, 굵기는 상담에서 나왔는지가 정한다 */
+/** 폰 한 화면. 글자 크기와 차례는 고른 질문의 GenRank.com 답에서 센 값, 굵기는 상담에서 나왔는지가 정한다.
+ *  글로 읽을 때 제목 다음이 곧 [상담 듣기]가 되게 단추를 말 목록 앞에 적는다. 휴대폰에서는 엄지가 닿는 맨 아래에 그린다(app.css의 grid) */
 function stage(f, fields) {
   const d = f.data;
   return `<section class="stage" id="stage" data-state="idle" aria-label="${f.scene}">
 <i class="level" aria-hidden="true"></i>
 ${bar(fields, f.id)}
-<div class="lead"><h1>상담에서 안 나온 말을 찾아 줍니다.<br>폰을 탁자에 두기만 하세요.</h1><p class="state" role="status">나온 말은 홀쭉해지고, 누르면 물을 말이 뜹니다.</p></div>
+<div class="lead"><h1>상담에서 안 나온 말을 찾아 줍니다.<br>폰을 탁자에 두기만 하세요.</h1><p class="state" role="status">${f.when} 켜세요. ${f.back}</p></div>
+<div class="dock"><button class="b on" data-do="listen">상담 듣기</button>${f.sample ? `<button class="b" data-do="sample">견본 상담 틀기 <small>${Math.round(f.sample.seconds)}초</small></button>` : ''}
+<div class="more"><button class="t" data-do="after">상담이 벌써 끝났나요?</button><button class="t" data-do="shelf" hidden></button></div></div>
 <ol class="words">
 ${f.words.map(w => `<li class="w s${size(w.share)}" data-id="${w.id}"><a href="/${f.id}/${w.id}/">${w.word}</a></li>`).join('\n')}
 </ol>
 <ol class="talk" aria-label="상담에서 들린 말"></ol>
-<div class="key"><label class="pick"><span>AI에게 물은 말</span><select aria-describedby="ends"><option value="">${josa(f.other, '을', '를')} 물은 질문 ${d.questions.length}개를 모두</option>${d.questions.map(q => `<option value="${q.slug}">“${esc(q.text)}”</option>`).join('')}</select></label>
-<p>답 <span id="of">${d.answers}</span>편에 드물게 나온 말일수록 큽니다. <span id="ends">${ends(f.words)}</span>. 출처 <a class="from" href="${catUrl(f.categories[0])}" data-all="${catUrl(f.categories[0])}" data-name="GenRank.com ${f.name}">GenRank.com ${f.name}</a>, <span class="weeks">${span(d.weeks)}</span>. <span class="fresh" role="status"></span></p></div>
-<div class="dock"><button class="b on" data-do="listen">상담 듣기</button>${f.sample ? `<button class="b" data-do="sample">견본 상담 틀기 <small>${Math.round(f.sample.seconds)}초</small></button>` : ''}
-<div class="more"><button class="t" data-do="paste">${f.doc} 넣기</button><button class="t" data-do="call">통화 녹음 넣기</button>${f.days ? '<button class="t" data-do="days">달력에 넣기</button>' : ''}<button class="t" data-do="shelf" hidden></button></div></div>
+<div class="key"><p>AI에게 <span class="pick"><span>${josa(f.other, '을', '를')} 물은 질문 ${d.questions.length}개</span><select aria-label="AI에게 물은 말 바꾸기" aria-describedby="ends"><option value="">${josa(f.other, '을', '를')} 물은 질문 ${d.questions.length}개</option>${d.questions.map(q => `<option value="${q.slug}">“${esc(q.text)}”</option>`).join('')}</select></span><span id="how">의</span> 답 <span id="of">${d.answers}</span>편에 드물게 나온 말일수록 큽니다. <span id="ends">${ends(f.words)}</span>. 출처 <a class="from" href="${catUrl(f.categories[0])}" data-all="${catUrl(f.categories[0])}" data-name="GenRank.com ${f.name}">GenRank.com ${f.name}</a>, <span class="weeks">${span(d.weeks)}</span>. <span class="fresh" role="status"></span></p></div>
 </section>`;
 }
 

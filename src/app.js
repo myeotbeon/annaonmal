@@ -47,8 +47,9 @@ function desk() {
   // 창 크기는 innerWidth로 재지 않는다. 휴대폰은 글자가 옆으로 넘치면 그 값을 늘려 버려, 재면서 점점 커진다
   const page = document.documentElement;
   function fit() {
-    items.forEach(li => li.style.width = '');
-    const tall = page.clientHeight, lis = [...items.values()], set = (k, v) => stage.style.setProperty(k, v);
+    // 모두 굵을 때의 폭으로 잰다. 홀쭉해진 말이 섞인 채 재면 글자를 너무 크게 잡아 화면 아래로 넘친다
+    const tall = page.clientHeight, lis = [...items.values()], set = (k, v) => stage.style.setProperty(k, v), was = lis.map(li => ['said', 'maybe'].filter(c => li.classList.contains(c)));
+    stage.classList.add('still'); lis.forEach(li => { li.style.width = ''; li.classList.remove('said', 'maybe'); });
     const over = u => { set('--u', u + 'px'); return stage.offsetHeight > tall + 1 || lis.some(li => !li.hidden && li.offsetWidth > li.parentNode.clientWidth); };
     // 하한 2.2: 가장 작은 글자가 11px. 그래도 넘치면 다섯 단의 차이를 줄여 다시 잰다. 그래도 안 들어가는 폰에서는 아래로 조금 넘기고 단추만 붙들어 둔다
     for (const k of [1, .75, .5, .3]) { set('--k', k); if (!over(2.2)) break; }
@@ -56,8 +57,7 @@ function desk() {
     for (let i = 0; i < 12; i++) { const u = (lo + hi) / 2; if (over(u)) hi = u; else lo = u; }
     set('--u', lo + 'px');
     // 굵기가 바뀌어도 자리가 흔들리지 않게 폭을 붙들어 둔다
-    const thick = lis.map(li => { const was = ['said', 'maybe'].filter(c => li.classList.contains(c)); li.classList.remove('said', 'maybe'); return [li, was]; });
-    stage.classList.add('still'); thick.forEach(([li]) => li.style.width = Math.floor(li.getBoundingClientRect().width * 100) / 100 + 'px'); thick.forEach(([li, was]) => li.classList.add(...was));
+    lis.map(li => li.getBoundingClientRect().width).forEach((w, i) => lis[i].style.width = Math.floor(w * 100) / 100 + 'px'); lis.forEach((li, i) => li.classList.add(...was[i]));
     requestAnimationFrame(() => stage.classList.remove('still'));
   }
 
@@ -86,12 +86,17 @@ function desk() {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return f();
     const move = document.startViewTransition(f); for (const p of [move.ready, move.finished]) p.catch(() => {});   // 움직이는 사이 화면 크기가 바뀌면 움직임만 건너뛴다
   };
+  /** 안 나온 말 가운데 무엇부터 물을지는 GenRank.com의 답이 정한다. AI에게 물어도 가장 듣기 어려운 말이 먼저다 */
+  function first() {
+    const q = field.questions[pick.value], [w] = left().filter(w => !heard.has(w.id)).sort((a, b) => a.now - b.now || a.n - b.n); if (!w) return '';
+    return ` ‘${w.word}’부터 물으세요. AI 답 ${q ? q.answers : field.answers}편 가운데 ${w.now ? `${w.now}편에만 나온` : '한 편도 하지 않은'} 말입니다.`;
+  }
   function finish(how) {
     const n = left().length, v = vague().length; mode = 'done'; run++;
     change(() => {
       stage.dataset.state = 'done';
       head.textContent = n > v ? `${madi(n - v)}가 안 나왔습니다.` : v ? `${madi(v)}만 확인하면 됩니다.` : '들어야 할 말이 다 나왔습니다.';
-      state.textContent = how; talk.replaceChildren(); if (v) state.append(` 그 밖에 ${madi(v)}는 비슷한 말만 들렸습니다. 반쯤 홀쭉한 글자를 눌러 확인하세요.`); last = how;
+      state.textContent = how + first(); talk.replaceChildren(); if (v) state.append(` 그 밖에 ${madi(v)}는 비슷한 말만 들렸습니다. 반쯤 홀쭉한 글자를 눌러 확인하세요.`); last = how;
       if (n) items.forEach((li, id) => li.hidden = !!heard.get(id)?.sure);
       dock.innerHTML = n ? `<button class="b" data-do="sms">문자로 묻기</button><button class="b on" data-do="askall">하나씩 묻기</button>
 <div class="more"><button class="t" data-do="keep"><b>이 ${field.other} 적어 두기</b></button><button class="t" data-do="days">물을 날 달력에 넣기</button><button class="t" data-do="write">계약서 문장</button><button class="t" data-do="card">그림으로 보내기</button><button class="t" data-do="all">나온 말도</button><button class="t" data-do="reset">처음으로</button></div>`
@@ -112,6 +117,7 @@ function desk() {
     const order = [...field.words].sort((a, b) => a.now - b.now || a.n - b.n), none = order.filter(w => !w.now);
     if (mode === 'idle') $('.words', stage).append(...order.map(w => items.get(w.id)));
     $('#of').textContent = answers; $('#ends').textContent = none.length > 1 ? `한 번도 안 나온 말이 ${madi(none.length)}입니다` : ends(order.map(w => ({ word: w.word, n: w.now })));
+    $('.pick span', stage).textContent = pick.selectedOptions[0].textContent; $('#how').textContent = q ? '라고 물은' : '의';
     from.href = q ? askUrl(pick.value) : from.dataset.all; from.textContent = q ? 'GenRank.com의 이 질문' : from.dataset.name; $('.weeks', stage).textContent = span(field.weeks);
     fit();
   }
@@ -173,7 +179,7 @@ function desk() {
     }
     reset('listen'); began = performance.now(); look = finder(field.words, await sense()); quiet = began; late = 0;
     head.innerHTML = '적어 두려고 켜 두었습니다.<br>녹음은 하지 않습니다.';
-    dock.innerHTML = `<button class="b on" data-do="stop">상담 끝</button><div class="more"><span class="src" style="color:inherit">소리는 이 폰을 떠나지 않습니다. 화면을 켜 둔 채 두 사람 사이에 놓으세요.</span></div>`;
+    dock.innerHTML = `<button class="b on" data-do="stop">상담 끝</button><div class="more"><span class="src" style="color:inherit">“더 궁금한 거 있으세요?” 하면 굵은 글자를 물으세요. 소리는 이 폰을 떠나지 않습니다.</span></div>`;
     fit(); const me = run;
     const tick = () => { if (me !== run) return; const t = (performance.now() - began) / 1000, still = (performance.now() - quiet) / 1000;
       state.textContent = `듣는 중 ${clock(t)}` + (still > 40 ? '. 말소리가 안 들립니다. 폰을 조금 가까이 두세요.' : late > 8 ? '. 조금 늦게 따라가고 있습니다.' : ''); setTimeout(tick, 500); }; tick();
@@ -194,6 +200,14 @@ function desk() {
     if (mode !== 'listen') return;
     const t = clock((performance.now() - began) / 1000); mode = 'closing'; run++; state.textContent = '마지막 말까지 알아듣는 중입니다.'; stage.style.setProperty('--v', 0);
     await ear.stop(); finish(why || (heard.size ? `상담 ${t} 동안 ${gone() ? madi(gone()) + '가' : '한 마디도 안'} 나왔습니다.` : `${t} 동안 알아들은 말이 없습니다. 폰이 멀었다면 들은 말을 눌러 지워 주세요.`));
+  }
+
+  // ── 상담이 끝난 뒤에 열었다면 ─────────────────────
+  // 첫 화면에서는 [상담 듣기]만 눈에 띄게 두고, 다른 길은 여기 모은다
+  function after() {
+    show('상담이 끝난 뒤', `<h2>남은 것으로 찾아 드립니다</h2><ul class="ways"><li><button class="b on" data-act="paste">받은 ${field.doc} 붙여 넣기</button><p>${josa(field.doc, '이나', '나')} 문자에 있는 말을 지우고, 없는 말만 남깁니다.</p></li>
+<li><button class="b" data-act="call">통화 녹음 넣기</button><p>전화로 상담했다면 녹음 파일을 이 폰 안에서 듣습니다.</p></li><li><button class="b" data-act="hand">들은 말 손으로 지우기</button><p>기억나는 말을 눌러 지우면 못 들은 말이 남습니다.</p></li></ul>`);
+    Object.assign(sheet.acts, { paste, call, hand: () => { sheet.close(); hand(); } });
   }
 
   // ── 통화 녹음 넣기 ───────────────────────────
@@ -268,7 +282,7 @@ function desk() {
   }
 
   // ── 안 나온 말로 하는 일 ────────────────────────
-  const basis = w => `${w.clause ? `${field.form.short} ${w.clause.art}. ${w.clause.text} ${w.clause.art === '전문' ? '' : field.form.binds + ' '}` : w.why ? w.why + ' ' : ''}AI 답 ${field.answers}편 가운데 ${w.n}편에 나온 말입니다(출처 GenRank.com). <a href="/${field.id}/${w.id}/">근거 읽기</a>`;
+  const basis = w => `${w.clause ? `${field.form.short} ${w.clause.art}. ${w.clause.text} ${w.clause.art === '전문' ? '' : field.form.binds + ' '}` : w.why ? w.why + ' ' : ''}AI 답 ${field.answers}편 가운데 ${w.n ? `${w.n}편에${w.n / field.answers > .12 ? '' : '만'} 나온` : '한 편에도 안 나온'} 말입니다(출처 GenRank.com). <a href="/${field.id}/${w.id}/">근거 읽기</a>`;
   const doubt = h => `<p class="heard">“<mark>${esc(h.phrase)}</mark>”${h.at != null ? ` <time>${clock(h.at)}</time>` : ''}<br>이렇게 들렸습니다. 이 말이었나요?</p>`;
   function one(w) {
     const h = heard.get(w.id);
@@ -317,7 +331,7 @@ function desk() {
     $('main').prepend(s);
   }
 
-  const acts = { listen, sample, call, halt: () => { mode = 'halt'; state.textContent = '마지막 말까지 알아듣는 중입니다.'; }, paste, sms, askall, write, card, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode === 'hand' ? `손으로 ${madi(heard.size || 0)}를 지웠습니다.` : '견본 상담을 여기까지 들었습니다.'); }, reset: () => { audio?.pause(); reset(); },
+  const acts = { listen, sample, after, call, halt: () => { mode = 'halt'; state.textContent = '마지막 말까지 알아듣는 중입니다.'; }, paste, sms, askall, write, card, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode === 'hand' ? `손으로 ${madi(heard.size || 0)}를 지웠습니다.` : '견본 상담을 여기까지 들었습니다.'); }, reset: () => { audio?.pause(); reset(); },
     all: () => change(() => { items.forEach(li => li.hidden = false); fit(); }), fresh: ask, calendar,
     days: () => box?.scrollIntoView(), shelf: () => ($('#mine') || box).scrollIntoView() };
   document.addEventListener('click', e => {

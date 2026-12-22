@@ -68,7 +68,8 @@ for (const f of fields) {
   });
   const cells = Object.fromEntries(weeks.map(week => [week, questions.map(q => all.filter(a => a.week === week && a.slug === q.slug).length)]));   // 답 번호가 어느 주 어느 질문인지 되찾는 표
   const named = all.filter(a => /표준\s?(약관|계약서)/.test(a.text)).length;   // 공정위 표준약관이나 표준계약서를 입에 올린 답
-  const out = { field: f.id, weeks, answers: all.length, named, byWeek: tally(all, 'week'), cells, byAI: tally(all, 'ai'), questions, words };
+  const from = { source: 'GenRank.com API v2, GET /questions/{slug}/results?language=ko&week={측정 주}', responses: weeks.reduce((n, w) => n + f.slugs.filter(s => cache.has(w, s)).length, 0), made: 'scripts/collect.mjs가 위 응답의 답 원문을 세어 만든 파일. 손으로 고치지 않는다' };
+  const out = { ...from, field: f.id, weeks, answers: all.length, named, byWeek: tally(all, 'week'), cells, byAI: tally(all, 'ai'), questions, words };
   fs.writeFileSync(path.join(ROOT, 'data', f.id + '.json'), JSON.stringify(out, null, 1).replace(/\[[\d,\s]+\]/g, m => m.replace(/\s+/g, '')) + '\n');
   console.log(`${f.name}: 답 ${all.length}편, 질문 ${questions.length}개, ${weeks[0]}~${weeks.at(-1)}, 표준약관 이름 ${named}편, 그만두는 말 ${new Set(f.quit.flatMap(id => words[id].marks)).size}편`);
 }

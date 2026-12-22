@@ -5,6 +5,7 @@
 //   id가 pilates.mjs와 같으면 word도 같다
 export default {
   id: 'gym', name: '헬스장', other: '헬스장', scene: '헬스장 상담', doc: '안내 글',
+  when: '상담 직원이 회원권 값을 적어 보일 때', back: '헬스장마다 켜 두면 어디서도 안 나온 말을 골라 줍니다.',   // 켜는 때와 다시 켜는 까닭. 첫 화면 제목 아래에 적는다
   paper: '#C8E24B', ink: '#1b2408', // 헬스장 바닥에 붙인 형광 테이프의 연두
   found: { title: '표준약관에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 헬스장을 물으면 지점과 기구, 한 달 값이 먼저 나옵니다. {w}주 동안 모인 답 {n}편을 공정거래위원회 표준약관에 대어 보니, 그만둘 때 무엇을 빼고 돌려주는지, 다치면 누가 물어 주는지는 거의 빠져 있었습니다.' },
   slugs: ['gym-chains-overall-ko', 'gyms-offer-value-memberships-ko', 'fitness-gyms-best-facilities-2', 'fitness-gyms-best-female-only', 'fitness-gyms-best-personal-training',
