@@ -12,7 +12,7 @@ export const light = () => { if (lock) return; const l = lock = navigator.wakeLo
 export const dark = async () => { const l = lock; lock = null; (await l)?.release(); };
 
 export class Listener extends EventTarget {
-  #worker; #ready; #ctx; #stream;
+  #worker; #ready; #ctx; #stream; #kept;
   words = [];   // 이 업종 화면의 말. 닮게 들리면 일꾼이 한 번 더 확인한다
   say(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
 
@@ -30,28 +30,41 @@ export class Listener extends EventTarget {
     });
   }
 
-  async start(stream) {
-    this.#stream = stream;
-    this.#ctx = new AudioContext(); await Promise.race([this.#ctx.resume(), new Promise(r => setTimeout(r, 3000))]);   // 소리 장치가 답하지 않아도 여기서 멈춰 있지 않는다
-    await this.#ctx.audioWorklet.addModule('/ear/mic.js');
-    const mic = new AudioWorkletNode(this.#ctx, 'mic', { numberOfOutputs: 0 });
-    this.#worker.postMessage({ type: 'start', sampleRate: this.#ctx.sampleRate, words: this.words });
+  /** 마이크를 연다. 듣기 파일을 여는 몇 초 사이에 한 말도 놓치지 않게, 듣기 시작할 때까지 마지막 10초를 들고 있는다 */
+  async open(stream) {
+    this.#stream = stream; this.#kept = [];
+    const ctx = this.#ctx = new AudioContext(); await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 3000))]);   // 소리 장치가 답하지 않아도 여기서 멈춰 있지 않는다
+    await ctx.audioWorklet.addModule('/ear/mic.js');
+    if (this.#ctx !== ctx) return;   // 여는 사이에 그만두었다
+    const mic = new AudioWorkletNode(ctx, 'mic', { numberOfOutputs: 0 });
     mic.port.onmessage = ({ data }) => {
+      if (this.#kept) return void (this.#kept.push(data) > 100 && this.#kept.shift());   // 0.1초씩 들어온다
       let sum = 0; for (const v of data) sum += v * v;
       this.say('level', Math.min(1, Math.sqrt(sum / data.length) * 9));
       this.#worker.postMessage({ type: 'pcm', data }, [data.buffer]);
     };
-    this.#ctx.createMediaStreamSource(this.#stream).connect(mic);
-    const track = this.#stream.getAudioTracks()[0]; track.onended = () => this.say('lost'); track.onmute = () => this.say('mute', true); track.onunmute = () => this.say('mute', false);   // 전화가 오면 아이폰은 마이크를 끊지 않고 소리만 막는다
+    ctx.createMediaStreamSource(stream).connect(mic);
+    const track = stream.getAudioTracks()[0]; track.onended = () => this.say('lost'); track.onmute = () => this.say('mute', true); track.onunmute = () => this.say('mute', false);   // 전화가 오면 아이폰은 마이크를 끊지 않고 소리만 막는다
     this.#awake(); for (const on of ['visibilitychange', 'click']) document.addEventListener(on, this.#awake);
+  }
+  /** 들고 있던 소리부터 일꾼에게 넘기고 이어서 듣는다. 들고 있던 길이(초)를 돌려준다 */
+  start() {
+    const kept = this.#kept; this.#kept = null;
+    this.#worker.postMessage({ type: 'start', sampleRate: this.#ctx.sampleRate, words: this.words });
+    for (const data of kept) this.#worker.postMessage({ type: 'pcm', data }, [data.buffer]);
+    return kept.length / 10;
   }
   /** 듣는 동안 화면이 꺼지지 않게 한다. 화면이 꺼지면 폰이 마이크를 닫는다. 다른 앱에 다녀온 사이 멈춘 소리 장치도 다시 켠다 */
   #awake = () => { if (this.#ctx && document.visibilityState === 'visible') { if (this.#ctx.state !== 'running') this.#ctx.resume().catch(() => {}); light(); } };
 
-  async stop() {
+  /** 마이크를 닫고 들고 있던 소리를 버린다 */
+  async close() {
     for (const on of ['visibilitychange', 'click']) document.removeEventListener(on, this.#awake);
-    this.#stream?.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); }); await this.#ctx?.close(); dark();
-    this.#ctx = this.#stream = null;
+    this.#stream?.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); });
+    const ctx = this.#ctx; this.#ctx = this.#stream = this.#kept = null; dark(); await ctx?.close();
+  }
+  async stop() {
+    await this.close();
     const end = new Promise(r => this.addEventListener('stopped', r, { once: true }));
     this.#worker.postMessage({ type: 'stop' }); await end;
   }

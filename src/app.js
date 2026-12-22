@@ -204,9 +204,10 @@ function desk() {
   let ear, began, look, quiet, late, table, opening = false, full = false, muted = false;
   /** 풀어서 한 말을 알아채는 점수표. 받지 못하면 낱말 규칙만으로 찾는다 */
   const sense = () => table ??= fetch(`/ear/sense/${field.id}.json`).then(r => r.ok ? r.json() : null).catch(() => { table = null; return null; });
+  const hearer = () => { ear ??= wire(new Listener()); ear.words = field.words.map(({ word, aloud }) => ({ word, aloud })); return ear; };
   /** 듣기 파일과 점수표를 받아 둔다. 다 되면 true. 받는 동안 창을 닫으면 그만둔다 */
   async function ready(again, tip = '') {   // 받는 창을 닫으면 그 자리에서 그만둔다. 받던 파일은 뒤에서 마저 받아 다음에 쓴다
-    const me = ++run; ear ??= wire(new Listener()); ear.words = field.words.map(({ word, aloud }) => ({ word, aloud })); full = false;
+    const me = ++run; hearer(); full = false;
     let shut; const closed = new Promise(r => shut = r);
     const slow = setTimeout(() => show('듣기 준비', `<h2>처음 한 번만 말 알아듣는 파일을 받습니다</h2><p>23MB입니다. 받아 두면 다음부터는 인터넷 없이도 바로 듣습니다.</p><div class="gauge"><i></i></div><p class="how">받는 중</p>${tip}`, [], { onend: () => shut(false) }), 250);
     let got; try { got = await Promise.race([Promise.all([ear.prepare(), sense()]).then(() => true), closed]); } catch {
@@ -222,17 +223,18 @@ function desk() {
     if (!supported()) return cannot('이 브라우저는 마이크로 듣지 못합니다', '사파리나 크롬 최신판에서 열어 주세요. 그 전에는 들은 말을 손으로 눌러 지울 수 있습니다.');
     if (opening) return;   // 허락 창이 떠 있거나 파일을 여는 동안 또 눌러도 한 번만 연다
     opening = true; const asked = ++run; state.textContent = '마이크를 써도 되는지 물으면 [허용]을 누르세요.';
-    let mic; const shut = () => { mic?.getTracks().forEach(t => t.stop()); dark(); };
+    let mic, open, before = 0; const shut = () => { mic?.getTracks().forEach(t => t.stop()); if (open) ear.close(); else if (mode !== 'listen') dark(); };   // 늦게 온 허락이 이미 듣고 있는 것을 끄지 않게 한다
     const blocked = e => cannot('마이크가 막혀 있습니다', e.name !== 'NotAllowedError' ? '다른 앱이 마이크를 쓰고 있는지 확인해 주세요.' : inside ? OUT : '주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러 주세요.', listen);
     // 앱 안쪽 창에서는 허락을 처음 받을 때 답이 영영 안 오기도 한다. 다시 누를 수 있게 풀어 둔다
     const slow = setTimeout(() => { if (asked === run) { opening = false; state.textContent = inside ? OUT : '아직 허락을 기다립니다. 묻는 창이 안 보이면 [상담 듣기]를 다시 누르세요.'; } }, 12000);
     try {
       try { mic = await microphone(); } catch (e) { shut(); return asked === run ? blocked(e) : undefined; } finally { clearTimeout(slow); }
       if (asked !== run) return shut();   // 묻는 사이에 다른 단추를 눌렀다
+      open = hearer().open(mic); open.catch(() => {});   // 듣기 파일을 여는 동안 한 말도 들고 있다가 함께 듣는다
       if (!await ready(listen, `<p class="why">다 받으면 저절로 듣기 시작합니다. 폰을 탁자에 두고 ${field.other}에 이렇게 말해 두세요. “적어 두려고 켜 둘게요. 녹음은 안 합니다.”</p>`)) { shut(); if (mode === 'idle') reset(); return; }
-      await ear.start(mic);
+      await open; before = ear.start();
     } catch (e) { shut(); return blocked(e); } finally { opening = false; }
-    reset('listen'); began = performance.now(); look = finder(field.words, await sense()); quiet = began; late = 0; muted = false;
+    reset('listen'); began = performance.now() - before * 1000; look = finder(field.words, await sense()); quiet = performance.now(); late = 0; muted = false;
     head.innerHTML = '적어 두려고 켜 두었습니다.<br>녹음은 하지 않습니다.';
     dock.innerHTML = `<button class="b on" data-do="stop">상담 끝</button><div class="more"><span class="src" style="color:inherit">“더 궁금한 거 있으세요?” 하면 굵은 글자를 물으세요. 소리는 이 폰을 떠나지 않습니다.</span></div>`;
     fit(); const me = run;

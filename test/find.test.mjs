@@ -28,6 +28,10 @@ test('아이폰 사파리에서도 열리게 듣기 메모리를 192MB까지만 
 test('아이폰 옛 판에서도 화면 코드가 열린다', () => { for (const f of ['app.js', 'listen.js', 'ko.js', 'fresh.js', 'days.js', 'card.js', 'keep.js', 'ear/find.js', 'ear/match.js', 'ear/gist.js', 'ear/sense.js', 'ear/worker.js', 'ear/mic.js']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), /\(\?<[=!]/, f); });
 test('글을 토막 내는 법', async () => { const { pieces } = await import('../src/ear/sense.js'); assert.deepEqual(pieces('철거비는 들어 있어요. 폐기물은요? 그건 따로 내셔야 됩니다'), ['철거비는 들어 있어요.', '폐기물은요?', '그건 따로 내셔야 됩니다']); });
 test('아이폰에서 긴 창이 한가운데부터 열리지 않는다', () => assert.match(fs.readFileSync(path.join(ROOT, 'src/app.css'), 'utf8'), /\.sheet \.body \{[^}]*align-content: safe center/));
+test('듣기 파일을 여는 사이에 한 말도 놓치지 않게 마이크를 먼저 열고, 들고 있던 소리부터 넘긴다', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'src/app.js'), 'utf8'), ear = fs.readFileSync(path.join(ROOT, 'src/listen.js'), 'utf8'), open = app.indexOf('.open(mic)'), ready = app.indexOf('await ready(listen');
+  assert.ok(open > 0 && open < ready && ready < app.indexOf('ear.start()')); assert.match(ear, /for \(const data of kept\) this\.#worker\.postMessage\(\{ type: 'pcm', data \}/);
+});
 test('인터넷이 끊겨도 돌도록 화면 코드가 부르는 파일을 모두 받아 둔다', () => {
   const first = fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').match(/const FIRST = (.*);/)[1], list = new Function(`return ${first}`)(), seen = new Set(), look = f => { if (seen.has(f)) return; seen.add(f); for (const [, to] of fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').matchAll(/^import .*? from '([./][^']+)'/gm)) if (!to.startsWith('/vendor')) look(path.posix.normalize(to.startsWith('/') ? to.slice(1) : path.posix.join(path.posix.dirname(f), to))); };
   look('app.js'); look('ear/worker.js'); for (const f of seen) assert.ok(list.includes('/' + f), f);
