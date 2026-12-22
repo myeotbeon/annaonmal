@@ -13,9 +13,18 @@ test('읽은 말은 그 말뿐인 짧은 토막에서만 찾는다', async () =>
   const read = reader((await import('../content/gym.mjs')).default.words), ids = t => read(t).map(h => (h.sure ? '' : '?') + h.id);
   assert.deepEqual(ids('유효 기간은요?'), ['expire']); assert.deepEqual(ids('사은품 값 유효 기간 표준약관'), ['gift', 'expire', 'stdform']); assert.deepEqual(ids('여권 유효기간이 다 돼서 구청에 들렀다 왔어요.'), []); assert.deepEqual(ids('네, 알겠습니다.'), []);
 });
+test('한 번에 두 마디를 물으면 하나가 뭉개져도 둘 다 찾는다', async () => {
+  const read = reader((await import('../content/pilates.mjs')).default.words), ids = t => read(t).map(h => h.id).sort();
+  assert.deepEqual(ids('보강 수업이랑 따로 내는 돈은요?'), ['extra', 'makeup']); assert.deepEqual(ids('보강 수업은 이 없다로 내는 돈은요.'), ['extra', 'makeup']); assert.deepEqual(ids('보강 수업을 언제 하는지 물어봤더니 다음 주에 한다고 하더라고요'), []);
+});
 test('글자가 달라도 뜻이 같으면 같은 묶음이다', () => assert.deepEqual(gist('물건 상하면 갚아 줍니까'), gist('파손되면 배상하시나요')));
 test('풀어서 한 말도 알아챈다', () => { const look = finder(field.words, table); assert.ok(look('뜯어낸 거 갖다 버리는 값은 누가 냅니까?').some(h => h.id === 'demolish')); });
 test('낱말만 스친 잡담은 지우지 않는다', () => { for (const t of ['삼계탕으로 보양 좀 하셔야겠어요.', '집 살 때 잔금 치르느라 은행을 세 번 갔어요.', '사진 찍어 가도 돼요?', '남편이 그렇게 하자고 했어요.']) assert.deepEqual(finder(field.words, table)(t).filter(h => h.sure), [], t); });
+// 그 말밖에 될 수 없는 표현도 소리만 같으면 다른 말이다. ‘비가 새’, ‘마대’, ‘어디까지예’, ‘재 보고’, ‘계약금 떼’, ‘직영으로’
+test('소리만 같은 흔한 말은 지우지 않는다', () => {
+  for (const t of ['요즘 인건비가 세서 그래요.', '엄마 데리고 한 번 더 올게요.', '제가 어디까지 얘기했죠?', '어제 보고 왔어요.', '계약금 때문에 왔어요.', '물이 세게 나와요?', '이 지경으로 해 놨어요.']) assert.deepEqual(finder(field.words, table)(t).filter(h => h.sure), [], t);
+  assert.deepEqual(finder(field.words, table, true)('안녕하세요. 문의하신 욕실 공사비 세부 내역입니다.\n타일 180만 원\n설비 90만 원\n세면대 교체 30만 원\n합계 300만 원').filter(h => h.id === 'leak'), []);
+});
 test('붙여 넣은 견적서에서 낱말을 그대로 찾는다', () => {
   const got = finder(field.words, table, true)('총 공사비 2,350만원 (부가세 별도)\n철거 및 폐기물 처리 포함\n공사기간 12일\n계약금 30% 착공시 40% 완료후 30%\nAS 1년').filter(h => h.sure).map(h => h.id);
   for (const id of ['vat', 'demolish', 'period', 'pay', 'warranty']) assert.ok(got.includes(id), id);
@@ -25,7 +34,8 @@ test('아이폰 사파리에서도 열리게 듣기 메모리를 192MB까지만 
   assert.match(mjs, /for\(let p of\[3072,2560,2240\]\)try\{return new WebAssembly\.Memory\(\{initial:256,maximum:p,shared:!0\}\)/); assert.doesNotMatch(mjs, /maximum:65536/); assert.match(worker, /mjs: '\/vendor\/ort-192mb\.mjs'/);
 });
 // 뒤돌아보기 정규식을 파일에 바로 적으면 iOS 16.3까지는 파일을 읽지도 못해 단추가 모두 죽는다. 말 목록의 규칙은 match.js가 하나씩 열어 보며 건너뛴다
-test('아이폰 옛 판에서도 화면 코드가 열린다', () => { for (const f of ['app.js', 'listen.js', 'ko.js', 'fresh.js', 'days.js', 'card.js', 'keep.js', 'ear/find.js', 'ear/match.js', 'ear/gist.js', 'ear/sense.js', 'ear/worker.js', 'ear/mic.js']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), /\(\?<[=!]/, f); });
+test('아이폰 옛 판에서도 화면 코드가 열린다', () => { for (const f of ['app.js', 'listen.js', 'ko.js', 'fresh.js', 'days.js', 'card.js', 'keep.js', 'ear/find.js', 'ear/match.js', 'ear/gist.js', 'ear/sense.js', 'ear/again.js', 'ear/moonshine.js', 'ear/worker.js', 'ear/mic.js']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), /\(\?<[=!]/, f); });
+test('길이 한도나 되풀이에 걸려 끊긴 글은 되묻지 않는다', () => assert.match(fs.readFileSync(path.join(ROOT, 'src/ear/moonshine.js'), 'utf8'), /if \(best !== END\) return text;/));
 test('글을 토막 내는 법', async () => { const { pieces } = await import('../src/ear/sense.js'); assert.deepEqual(pieces('철거비는 들어 있어요. 폐기물은요? 그건 따로 내셔야 됩니다'), ['철거비는 들어 있어요.', '폐기물은요?', '그건 따로 내셔야 됩니다']); });
 test('아이폰에서 긴 창이 한가운데부터 열리지 않는다', () => assert.match(fs.readFileSync(path.join(ROOT, 'src/app.css'), 'utf8'), /\.sheet \.body \{[^}]*align-content: safe center/));
 test('듣기 파일을 여는 사이에 한 말도 놓치지 않게 마이크를 먼저 열고, 들고 있던 소리부터 넘긴다', () => {

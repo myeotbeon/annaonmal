@@ -57,7 +57,7 @@
     {
      "id": "meals",
      "sure": true,
-     "phrase": "몇 인분부터"
+     "phrase": "음식은 몇 인분부터"
     }
    ]
   },
@@ -76,7 +76,7 @@
    "hits": [
     {
      "id": "helper",
-     "sure": false,
+     "sure": true,
      "phrase": "음식 나르는 분도"
     }
    ]
@@ -86,13 +86,7 @@
    "to": 35.94,
    "who": "S",
    "text": "음식 나르는 도우미 두 분이 오시고 한 분의 하루 12만 원입니다",
-   "hits": [
-    {
-     "id": "helper",
-     "sure": true,
-     "phrase": "도우미 두 분이"
-    }
-   ]
+   "hits": []
   },
   {
    "at": 36.32,

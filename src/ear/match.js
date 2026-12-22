@@ -41,7 +41,7 @@ function squeeze(text) {
 export function compile(words, miss) {
   return words.map(w => ({
     id: w.id,
-    rules: [...(w.must || []), ...w.say].map((rule, i) => ({ must: i < (w.must?.length || 0), ...(rule instanceof RegExp || rule.re ? { re: regex(rule.source || rule.re), ear: rule.ear && regex(rule.ear) }
+    rules: [...(w.must || []), ...w.say].map((rule, i) => ({ must: i < (w.must?.length || 0), ...(rule instanceof RegExp || rule.re ? { re: regex(rule.source || rule.re) }
       : { groups: [rule].flat().map(group => group.split('|').map(t => term(t, miss))) }) }))
   }));
 }
@@ -84,8 +84,8 @@ export function scan(text, compiled) {
   const found = [];
   for (const { id, rules } of compiled) {
     let hit = null, sure = false;
-    for (const { re, ear, groups, must } of rules) {
-      if (re) { re.lastIndex = 0; const m = re.exec(s); if (m) hit = [m.index, m.index + m[0].length]; else if (ear) { ear.lastIndex = 0; for (let m; !hit && (m = ear.exec(letters.heard.seq)); ear.lastIndex = m.index + 1) hit = whole(letters.heard, m.index, m.index + m[0].length); } }
+    for (const { re, groups, must } of rules) {
+      if (re) { re.lastIndex = 0; const m = re.exec(s); if (m) hit = [m.index, m.index + m[0].length]; }
       else {
         const spots = groups.map(g => g.flatMap(t => find(s, letters, t)));
         if (spots.every(x => x.length)) hit = spots.length === 1 ? spots[0].sort((a, b) => a[0] - b[0])[0] : together(spots);

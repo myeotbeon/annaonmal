@@ -3,13 +3,13 @@
   "interior": {
    "talks": 8,
    "lines": 511,
-   "said": [72, 76],
-   "not": [5, 116]
+   "said": [73, 76],
+   "not": [4, 116]
   },
   "moving": {
    "talks": 4,
    "lines": 131,
-   "said": [27, 29],
+   "said": [26, 29],
    "not": [3, 59]
   },
   "gym": {
@@ -22,7 +22,7 @@
    "talks": 4,
    "lines": 134,
    "said": [31, 31],
-   "not": [4, 57]
+   "not": [3, 57]
   },
   "postpartum": {
    "talks": 4,
@@ -33,8 +33,8 @@
   "funeral": {
    "talks": 4,
    "lines": 131,
-   "said": [27, 29],
-   "not": [1, 59]
+   "said": [28, 29],
+   "not": [2, 59]
   }
  },
  "voice": {
@@ -43,7 +43,7 @@
    "lines": 383,
    "minutes": 29.4,
    "calm": {
-    "said": [49, 59],
+    "said": [50, 59],
     "not": [1, 85]
    },
    "busy": {
@@ -100,7 +100,7 @@
    },
    "busy": {
     "said": [5, 8],
-    "not": [0, 14]
+    "not": [1, 14]
    }
   },
   "funeral": {
@@ -112,7 +112,7 @@
     "not": [0, 15]
    },
    "busy": {
-    "said": [4, 7],
+    "said": [5, 7],
     "not": [0, 15]
    }
   }
@@ -120,12 +120,31 @@
  "read": {
   "words": 134,
   "person": {
-   "ask": [130, 4],
+   "ask": [131, 3],
    "bare": [133, 1]
   },
   "robot": {
-   "ask": [122, 2],
+   "ask": [123, 3],
    "bare": [119, 7]
+  }
+ },
+ "line": {
+  "lines": 270,
+  "said": 228,
+  "text": {
+   "said": 202,
+   "near": 10,
+   "wrong": 4
+  },
+  "person": {
+   "said": 189,
+   "near": 10,
+   "wrong": 0
+  },
+  "robot": {
+   "said": 157,
+   "near": 14,
+   "wrong": 3
   }
  }
 }

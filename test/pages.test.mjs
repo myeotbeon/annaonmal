@@ -54,6 +54,14 @@ test('견본 상담에서 걸린 말이 모두 말 목록에 있고, 줄이 시�
   for (const d of data) { const s = JSON.parse(fs.readFileSync(path.join(ROOT, `src/sample/${d.field}.json`), 'utf8')); let at = -1;
     for (const l of s.lines) { assert.ok(l.at > at && l.to <= s.seconds + 1, d.field); at = l.at; for (const h of l.hits) assert.ok(d.words[h.id], h.id); } assert.ok(s.lines.some(l => l.hits.length), d.field); }
 });
+test('화면에 넘긴 자료만으로도 화면의 말을 그대로 읽으면 지워진다', { skip }, async () => {
+  const { finder } = await import('../src/ear/find.js'), { asks } = await import('../src/ear/again.js');
+  for (const d of data) {
+    const f = JSON.parse(/id="field">([^<]+)</.exec(pages.find(p => p.at === `/${d.field}/`).html)[1]), own = (await import(`../content/${d.field}.mjs`)).default, look = finder(f.words, JSON.parse(fs.readFileSync(path.join(ROOT, `src/ear/sense/${d.field}.json`), 'utf8')));
+    const sort = list => list.map(w => typeof w === 'string' ? w : `${w.word}=${w.aloud || ''}`).sort(); assert.deepEqual(sort(asks(f)), sort(asks(own)), d.field); assert.ok(f.often.split('|').length > 50, d.field);
+    for (const w of own.words) for (const say of [w.word, ...(w.aloud || '').split('|')].filter(Boolean)) assert.ok(look(`${say}.`).some(h => h.id === w.id), `${d.field} ${say}`);
+  }
+});
 test('저장소에 키가 없다', () => {
   for (const f of walk(ROOT).filter(f => !/node_modules|[\\/]\.cache|[\\/]model[\\/]|[\\/]vendor[\\/]|[\\/]public[\\/]|\.(png|woff2|mp3)$/.test(f))) assert.ok(!/(gr|genrank|sk)[-_](live|test|key|api)?[-_]?[A-Za-z0-9]{24,}/i.test(fs.readFileSync(f, 'utf8')), f);
 });

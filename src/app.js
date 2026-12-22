@@ -1,5 +1,6 @@
 // 화면. 들어야 할 말을 굵은 글자로 놓고, 나온 말은 홀쭉하게 만든다.
 import { finder } from '/ear/find.js';
+import { asks } from '/ear/again.js';
 import { Listener, engine, microphone, supported, light, dark } from '/listen.js';
 import { madi, clock, esc, josa, day, size, ends, span, askUrl } from '/ko.js';
 import { fresh } from '/fresh.js';
@@ -201,10 +202,10 @@ function desk() {
   }
 
   // ── 진짜 상담 듣기 ───────────────────────────
-  let ear, began, look, quiet, late, table, opening = false, full = false, muted = false;
+  let ear, began, look, quiet, late, table, opening = 0, full = false, muted = false;   // opening: 지금 마이크를 여는 시도의 번호
   /** 풀어서 한 말을 알아채는 점수표. 받지 못하면 낱말 규칙만으로 찾는다 */
   const sense = () => table ??= fetch(`/ear/sense/${field.id}.json`).then(r => r.ok ? r.json() : null).catch(() => { table = null; return null; });
-  const hearer = () => { ear ??= wire(new Listener()); ear.words = field.words.map(({ word, aloud }) => ({ word, aloud })); return ear; };
+  const hearer = () => { ear ??= wire(new Listener()); ear.words = asks(field); return ear; };
   /** 듣기 파일과 점수표를 받아 둔다. 다 되면 true. 받는 동안 창을 닫으면 그만둔다 */
   async function ready(again, tip = '') {   // 받는 창을 닫으면 그 자리에서 그만둔다. 받던 파일은 뒤에서 마저 받아 다음에 쓴다
     const me = ++run; hearer(); full = false;
@@ -222,19 +223,21 @@ function desk() {
   async function listen() {
     if (!supported()) return cannot('이 브라우저는 마이크로 듣지 못합니다', '사파리나 크롬 최신판에서 열어 주세요. 그 전에는 들은 말을 손으로 눌러 지울 수 있습니다.');
     if (opening) return;   // 허락 창이 떠 있거나 파일을 여는 동안 또 눌러도 한 번만 연다
-    opening = true; const asked = ++run; state.textContent = '마이크를 써도 되는지 물으면 [허용]을 누르세요.';
+    const asked = opening = ++run; state.textContent = '마이크를 써도 되는지 물으면 [허용]을 누르세요.';
     let mic, open, before = 0; const shut = () => { mic?.getTracks().forEach(t => t.stop()); if (open) ear.close(); else if (mode !== 'listen') dark(); };   // 늦게 온 허락이 이미 듣고 있는 것을 끄지 않게 한다
     const blocked = e => cannot('마이크가 막혀 있습니다', e.name !== 'NotAllowedError' ? '다른 앱이 마이크를 쓰고 있는지 확인해 주세요.' : inside ? OUT : '주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러 주세요.', listen);
     // 앱 안쪽 창에서는 허락을 처음 받을 때 답이 영영 안 오기도 한다. 다시 누를 수 있게 풀어 둔다
-    const slow = setTimeout(() => { if (asked === run) { opening = false; state.textContent = inside ? OUT : '아직 허락을 기다립니다. 묻는 창이 안 보이면 [상담 듣기]를 다시 누르세요.'; } }, 12000);
+    const slow = setTimeout(() => { if (opening === asked) opening = 0; if (asked === run) state.textContent = inside ? OUT : '아직 허락을 기다립니다. 묻는 창이 안 보이면 [상담 듣기]를 다시 누르세요.'; }, 12000);
     try {
       try { mic = await microphone(); } catch (e) { shut(); return asked === run ? blocked(e) : undefined; } finally { clearTimeout(slow); }
       if (asked !== run) return shut();   // 묻는 사이에 다른 단추를 눌렀다
+      opening = asked;   // 허락이 늦게 왔어도 여는 동안에는 다시 잠근다
       open = hearer().open(mic); open.catch(() => {});   // 듣기 파일을 여는 동안 한 말도 들고 있다가 함께 듣는다
       if (!await ready(listen, `<p class="why">다 받으면 저절로 듣기 시작합니다. 폰을 탁자에 두고 ${field.other}에 이렇게 말해 두세요. “적어 두려고 켜 둘게요. 녹음은 안 합니다.”</p>`)) { shut(); if (mode === 'idle') reset(); return; }
-      await open; before = ear.start();
-    } catch (e) { shut(); return blocked(e); } finally { opening = false; }
-    reset('listen'); began = performance.now() - before * 1000; look = finder(field.words, await sense()); quiet = performance.now(); late = 0; muted = false;
+      const at = run; await open; if (at !== run) return shut();   // 소리 장치가 켜지는 사이에 다른 일을 시작했다
+      before = ear.start();
+    } catch (e) { shut(); return blocked(e); } finally { if (opening === asked) opening = 0; }
+    reset('listen'); began = performance.now() - before * 1000; look = finder(field.words, await sense()); quiet = performance.now(); late = 0; muted = mic.getAudioTracks()[0].muted;
     head.innerHTML = '적어 두려고 켜 두었습니다.<br>녹음은 하지 않습니다.';
     dock.innerHTML = `<button class="b on" data-do="stop">상담 끝</button><div class="more"><span class="src" style="color:inherit">“더 궁금한 거 있으세요?” 하면 굵은 글자를 물으세요. 소리는 이 폰을 떠나지 않습니다.</span></div>`;
     fit(); const me = run;
@@ -249,7 +252,7 @@ function desk() {
     l.addEventListener('lost', () => { if (mode === 'listen') { state.textContent = ''; stop('마이크가 끊겨 여기까지 들었습니다. 전화가 왔을 수 있습니다.'); } });
     l.addEventListener('text', ({ detail: d }) => {
       if (!d.text || !['listen', 'closing', 'feed', 'halt'].includes(mode)) return;
-      quiet = performance.now(); late = mode === 'listen' ? (performance.now() - began) / 1000 - d.to : 0;
+      quiet = performance.now(); late = mode === 'listen' ? l.sent / 10 - d.to : 0;   // 넘긴 소리와 알아들은 소리의 차이. 시계로 재면 소리 장치가 멈춘 시간까지 밀린 것으로 친다
       const hits = look(d.text); line(d.text, hits, d.at); hits.forEach(h => said(h.id, d.at, h.phrase, h.sure));
     });
     return l;
@@ -301,7 +304,8 @@ function desk() {
       [['안 나온 말 찾기', async () => {
         const text = $('textarea', sheet).value.trim(); if (text.length < 10) { $('.why', sheet).firstChild.data = '글을 먼저 붙여 넣으세요. 열 글자부터 찾습니다. '; return $('textarea', sheet).focus(); }
         const hits = finder(field.words, await sense(), true)(text);
-        sheet.close(); reset('paste'); hits.forEach(h => said(h.id, null, h.phrase, h.sure));
+        sheet.close(); reset('paste'); for (const b of $$('button', dock)) b.disabled = true;   // 결과가 뜰 때까지 첫 화면 단추를 재운다
+        hits.forEach(h => said(h.id, null, h.phrase, h.sure));
         setTimeout(() => finish(gone() ? `받은 글에 ${madi(gone())}가 있었습니다.` : `받은 글에서 찾은 말이 없습니다. ${field.doc}의 글자가 그림이면 복사되지 않습니다.`), 900);
       }]]);
     $('[data-fill]', sheet)?.addEventListener('click', () => { $('textarea', sheet).value = field.letter; });
@@ -448,7 +452,7 @@ function desk() {
   mine();
   (document.fonts?.ready || Promise.resolve()).then(() => {
     weigh(); stage.classList.add('up'); ask();
-    if (mode !== 'idle' || sheet.open) return;   // 글꼴이 오기 전에 이미 눌렀으면 그 일을 끊지 않는다
+    if (mode !== 'idle' || sheet.open || opening) return;   // 글꼴이 오기 전에 이미 눌렀으면 그 일을 끊지 않는다
     if (due) only(due);
     else if (matchMedia('(prefers-reduced-motion: reduce)').matches) { field.sample?.lines.forEach(l => l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure))); if (field.sample) shown(); }
     else preview();

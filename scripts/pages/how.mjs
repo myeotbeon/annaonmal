@@ -2,13 +2,14 @@
 import { span, catUrl, shell, bar, foot, REPO } from '../lib/page.mjs';
 
 /** 가르칠 때 빼 둔 상담 대본으로 잰 값(data/hearing.json). 업종을 모두 더해 보여 준다 */
-function heard({ text, voice, read }) {
+function heard({ text, voice, read, line }) {
   const all = o => Object.values(o), add = (list, k) => list.reduce((s, x) => [s[0] + x[k][0], s[1] + x[k][1]], [0, 0]), sum = (list, k) => list.reduce((s, x) => s + x[k], 0);
   const row = (name, list) => { const [a, b] = add(list, 'said'), [c, d] = add(list, 'not'); return `<tr><th scope="row">${name}</th><td>${b}개 가운데 ${a}개를 지움</td><td>${d}개 가운데 ${c}개를 잘못 지움</td></tr>`; };
   return `<p>여섯 업종의 상담 대본 ${sum(all(text), 'talks')}편(${sum(all(text), 'lines').toLocaleString('ko-KR')}줄)을 가르칠 때 빼 두었다가 들려주었습니다. 그 가운데 ${sum(all(voice), 'talks')}편은 목소리로 만들어 ${Math.round(+sum(all(voice), 'minutes').toFixed(1))}분 동안 틀었습니다.</p>
 <table class="heard-table"><thead><tr><th scope="col">들려준 방법</th><th scope="col">나온 말</th><th scope="col">안 나온 말</th></tr></thead><tbody>
 ${[row('대본 글자를 그대로 넣기', all(text)), row('조용한 자리에서 듣기', all(voice).map(v => v.calm)), row('옆자리에서 다른 상담이 들리는 자리', all(voice).map(v => v.busy))].join('\n')}</tbody></table>
 <p>화면의 굵은 말을 그대로 읽어도 알아듣습니다. “유효 기간은요?”처럼 ${read.words}마디를 사람에 가까운 합성 목소리로 하나씩 읽혔더니 ${read.person.ask[0]}마디를 지웠습니다. 기계음이 섞인 옛 목소리로는 ${read.robot.ask[0]}마디를 지웠습니다.</p>
+<p>상담 흐름 없이 한 줄만 툭 던진 말은 더 어렵습니다. 규칙을 모르는 작성자가 새로 쓴 줄에서 화면의 말 ${line.said}개 가운데 ${line.person.said}개를 지웠습니다. 놓친 말은 한 번 더 말하거나 글자를 눌러 지우면 됩니다.</p>
 <p>실제 손님을 녹음한 것이 아니라 대본을 합성한 목소리로 읽힌 것입니다. “운전은 네가 해, 나 장롱면허잖아”처럼 낱말만 스치는 잡담을 일부러 섞었습니다. 규칙을 다듬는 동안 이 대본에서 틀린 줄을 읽어 보았으니, 처음 듣는 상담에서는 이보다 더 틀릴 수 있습니다. 폰이 멀거나 여럿이 한꺼번에 말할 때도 그렇습니다. 끝나고 남은 글자를 한 번 훑어보세요. 업종마다 잰 값은 <a href="${REPO}/blob/main/docs/hearing.md">저장소</a>에 있습니다.</p>`;
 }
 
@@ -21,7 +22,7 @@ export function howPage(fields, proof) {
 <ul class="index row">${fields.map(x => `<li><a href="/${x.id}/">${x.name}</a><span>질문 ${x.data.questions.length}개, 답 ${x.data.answers}편</span></li>`).join('')}</ul>
 <p class="src">출처 GenRank.com: ${fields.map(x => `<a href="${catUrl(x.categories[0])}">${x.name}</a> ${span(x.data.weeks)}`).join(', ')}</p></section>
 <section><h2>숫자가 새로 바뀌는 법</h2><p>GenRank.com은 일요일마다 다시 잽니다. ${process.env.GENRANK_API_KEY ? '첫 화면을 열면 새로 잰 주가 있는지 GenRank.com에 묻고, 있으면' : '새로 잰 주가 나오면'} 그 주의 답을 더하고 가장 오래된 주를 빼서 글자 크기를 다시 정합니다. GenRank.com의 대답이 늦거나 막히면 저장해 둔 여섯 주로 보여 주고, 그 사정을 첫 화면에 적습니다.</p></section>
-<section><h2>말소리를 알아듣는 법</h2><p>한국어 말소리를 글자로 바꾸는 작은 모델(Moonshine tiny-ko, 8비트)을 폰에 내려받아 폰 안에서 돌립니다.</p><p>작은 모델은 첫소리를 자주 틀립니다. ‘부가세’를 ‘국가세’로 적기도 합니다. 그래서 적은 글에 화면의 말과 닮은 토막이 있으면, 방금 그 소리를 화면의 말로 적어도 그럴듯한지 모델에 한 번 더 묻습니다. 정말 다른 말이었다면 그대로 둡니다.</p><p>다 적은 글은 두 가지로 봅니다. 먼저 말마다 정한 낱말이 있는지 찾습니다. 받아쓰기가 자모 한두 개를 틀려도 같은 낱말로 봅니다. 그다음, 낱말 없이 풀어서 한 말을 점수표로 찾습니다. “뜯어낸 거 갖다 버리는 값은 누가 냅니까”에는 ‘철거’가 없지만 철거 이야기입니다. 점수표는 상담 말투를 모아 가르쳤습니다.</p></section>
+<section><h2>말소리를 알아듣는 법</h2><p>한국어 말소리를 글자로 바꾸는 작은 모델(Moonshine tiny-ko, 8비트)을 폰에 내려받아 폰 안에서 돌립니다.</p><p>작은 모델은 첫소리를 자주 틀립니다. ‘부가세’를 ‘국가세’로 적기도 합니다. 그래서 적은 글에 화면의 말이나 그 업종에서 자주 쓰는 낱말과 닮은 토막이 있으면, 방금 그 소리를 그 낱말로 적어도 그럴듯한지 모델에 한 번 더 묻습니다. 정말 다른 말이었다면 그대로 둡니다.</p><p>다 적은 글은 두 가지로 봅니다. 먼저 말마다 정한 낱말이 있는지 찾습니다. 받아쓰기가 자모 한두 개를 틀려도 같은 낱말로 봅니다. 그다음, 낱말 없이 풀어서 한 말을 점수표로 찾습니다. “뜯어낸 거 갖다 버리는 값은 누가 냅니까”에는 ‘철거’가 없지만 철거 이야기입니다. 점수표는 상담 말투를 모아 가르쳤습니다.</p></section>
 <section><h2>글자 굵기는 세 가지입니다</h2><ol class="three"><li><span class="w s1 said">잔금 미루기</span><p>분명히 나온 말. 상담이 끝나면 화면에서 빠집니다.</p></li><li><span class="w s1 maybe">잔금 미루기</span><p>비슷한 말만 들린 말. 누르면 무엇이 들렸는지 보여 주고, 그 말이었는지 직접 고릅니다.</p></li><li><span class="w s1">잔금 미루기</span><p>안 나온 말. 끝까지 남습니다.</p></li></ol>
 <p>나왔는데 굵게 남은 말은 한 번 더 물으면 그만입니다. 안 나왔는데 지운 말은 끝내 묻지 못합니다. 그래서 애매하면 지우지 않습니다.</p></section>${proof ? `\n<section><h2>얼마나 잘 알아듣나</h2>${heard(proof)}</section>` : ''}
 <section><h2>못 하는 것</h2><p>말이 나왔다는 것과 제대로 답했다는 것은 다릅니다. 이 도구는 말이 나왔는지만 듣습니다. 안 나온 말이 있다고 해서 그 업체가 나쁘다는 뜻도 아닙니다. 물어보면 됩니다.</p></section>

@@ -32,14 +32,14 @@ for i, r in enumerate(rows):
     for g in r['gist']:
         if g in spot: G[i, spot[g]] = GIST
 X = sp.hstack([sp.csr_matrix((v, ix, ip), shape=(len(rows), len(names))), G.tocsr(), sp.csr_matrix(rule)]).tocsr()
-Y = np.array([[w in r['labels'] for w in ids] for r in rows]); DEV = np.array([r['src'] in TALK for r in rows])
+Y = np.array([[w in r['labels'] for w in ids] for r in rows]); ALMOST = np.array([[w in r.get('near', ()) for w in ids] for r in rows]); DEV = np.array([r['src'] in TALK for r in rows])
 talk = np.array([r['group'].split(':')[0] if r['src'] in TALK else '' for r in rows]); talks = sorted(set(talk) - {''}); part = {t: i % FOLDS for i, t in enumerate(talks)}
 rng = np.random.default_rng(7); fold = np.array([part[t] if t else rng.integers(FOLDS) for t in talk])
 lines = {t: len({r['group'] for r, g in zip(rows, talk) if g == t}) for t in talks}
 want = {t: set().union(*(set(r['labels']) for r, g in zip(rows, talk) if g == t)) for t in talks}
 
 def one(k, pick):
-    use = pick & ~(DEV & Y[:, k])   # 대본 줄은 여러 토막으로 잘려 어느 토막이 그 말인지 모른다. 그 말의 줄은 빼고, 아닌 줄만 가르친다
+    use = pick & ~(DEV & Y[:, k]) & ~ALMOST[:, k]   # 대본 줄은 여러 토막으로 잘려 어느 토막이 그 말인지 모른다. 그 말의 줄은 빼고, 아닌 줄만 가르친다
     m = LogisticRegression(C=C, class_weight={0: 1, 1: POS}, max_iter=200, solver='liblinear').fit(X[use], Y[use, k]); return m.coef_[0], m.intercept_[0]
 def even(S, pick):   # 말마다 눈금 맞추기
     m = [LogisticRegression().fit(S[pick, k:k + 1], Y[pick, k]) for k in range(K)]; return np.array([x.coef_[0, 0] for x in m]), np.array([x.intercept_[0] for x in m])
@@ -75,6 +75,11 @@ NONE = np.array([r['src'] == 'none' for r in rows]); chat = lambda c: (T[NONE].m
 print('잡담', NONE.sum(), '마디 가운데 나옴 {:.1%}, 비슷 {:.1%}'.format(chat(cut), chat(maybe)))
 SAY = np.array([r['src'] == 'said' for r in rows]); hear = {w: T[SAY & Y[:, k], k] for k, w in enumerate(ids)}   # 처음 듣는 말투 한 마디만으로 알아채는 비율
 print('말투 한 마디로', ' '.join('@{} {:.1%}'.format(c, np.mean(np.concatenate(list(hear.values())) > c)) for c in sorted({cut, choose(.5)[0], choose(.7)[0]})), '| 약한 말:', ' '.join('{} {:.0%}'.format(w, (v > cut).mean()) for w, v in sorted(hear.items(), key=lambda x: (x[1] > cut).mean())[:int(num('weak', 6))]))
+SHORT = np.array([r['group'] == 'short' for r in rows])   # 짧게 묻고 답한 말 한 줄을 혼자 들었을 때
+if SHORT.any():
+    M = np.where(np.array([[w in r['must'] for w in ids] for r in rows]), np.maximum(T, cut + .1), T)[SHORT]; y, almost = Y[SHORT], ALMOST[SHORT]
+    print('짧은 말', SHORT.sum(), '줄 혼자:', ' | '.join('문턱 {:+.1f} 찾음 {:.0%} 잘못 {} 가까운 말 {}'.format(o, (M[y] > cut + o).mean(), (M[~y & ~almost] > cut + o).sum(), (M[almost] > cut + o).sum()) for o in (0, -.5, -1, -1.5, -2, -2.5)))
+if opt.get('dump'): np.savez_compressed(opt['dump'], T=T, S=S, Y=Y, almost=ALMOST, src=np.array([r['src'] for r in rows]), group=np.array([r['group'] for r in rows]), text=np.array([r['text'] for r in rows]), ids=np.array(ids), cut=cut, maybe=maybe, must=np.array([[w in r['must'] for w in ids] for r in rows]), rule=rule)
 if 'show' in sys.argv:   # 어디서 틀리는지 읽어 본다
     for i in np.where(NONE & (T.max(1) > cut))[0]: print(f'  잡담 {ids[T[i].argmax()]} {T[i].max():.1f} {"낱말" if ids[T[i].argmax()] in rows[i]["rule"] else "말투"} {rows[i]["text"]}')
     for n, t in enumerate(talks):

@@ -2,7 +2,7 @@
 //   node scripts/eval/run.mjs interior test                       대본 글자를 그대로 넣는다
 //   node scripts/eval/run.mjs interior test <소리 폴더> calm      <편 번호>.calm.wav(16kHz)를 받아쓰기부터 한다
 // 덧붙이는 말: 표=<파일>(다른 점수표로), 자세히(틀린 줄을 모두 적는다), 규칙만(분류기 없이), 받아쓰기만(채점하지 않고 받아 적어 두기만), 편 번호들
-import fs from 'node:fs'; import path from 'node:path'; import { finder } from '../../src/ear/find.js';
+import fs from 'node:fs'; import path from 'node:path'; import { finder } from '../../src/ear/find.js'; import { asks } from '../../src/ear/again.js';
 const ROOT = path.resolve(import.meta.dirname, '../..'), args = process.argv.slice(2), flag = w => args.includes(w) && !!args.splice(args.indexOf(w), 1);
 const loud = flag('자세히'), plain = flag('규칙만'), onlyHear = flag('받아쓰기만'), other = args.findIndex(a => a.startsWith('표=')), use = other < 0 ? '' : args.splice(other, 1)[0].slice(2), [id, part, dir, state, ...only] = args;
 const field = (await import(`../../content/${id}.mjs`)).default, table = use || path.join(ROOT, `src/ear/sense/${id}.json`);
@@ -12,7 +12,7 @@ for (const g of JSON.parse(fs.readFileSync(path.join(ROOT, `test/dialogues/${id}
   let texts = g.lines.map(l => l.text);
   if (dir) {
     const file = path.join(dir, `${g.id}.${state}.wav`), memo = file.replace('.wav', '.json'); if (!fs.existsSync(file) || (only.length && !only.includes(g.id))) continue;
-    if (!fs.existsSync(memo)) { const { hear, wav } = await import('./hear.mjs'); fs.writeFileSync(memo, JSON.stringify(await hear(wav(file), field.words))); }
+    if (!fs.existsSync(memo)) { const { hear, wav } = await import('./hear.mjs'); fs.writeFileSync(memo, JSON.stringify(await hear(wav(file), asks(field)))); }
     const heard = JSON.parse(fs.readFileSync(memo)); texts = heard.map(p => p.text); sum.sec += heard.at(-1).to; if (onlyHear) { console.log(g.id, state, texts.length, '토막'); continue; }
   }
   const look = finder(field.words, sense), got = new Map(), want = new Map();

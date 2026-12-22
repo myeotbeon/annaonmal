@@ -23,7 +23,7 @@ export function wav(file) {
 }
 const file = f => fs.readFileSync(path.join(ROOT, 'model', f));
 let ready;
-/** words: 업종 화면의 말(content/<업종>.mjs의 words). 주면 사이트처럼 닮은 토막을 되묻는다 */
+/** words: 되물을 말(again.js의 asks). 주면 사이트처럼 닮은 토막을 되묻는다 */
 export async function hear(pcm, words = []) {
   ready ??= (async () => ({
     ear: await Moonshine.load(ort, { encoder: file('encoder.onnx'), decoder: file('decoder.onnx'), vocab: JSON.parse(file('vocab.json')) }),

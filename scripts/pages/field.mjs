@@ -5,8 +5,8 @@ import { six } from './six.mjs';
 const plain = r => r instanceof RegExp ? { re: r.source } : r;
 /** 브라우저로 보내는 값. 답 원문은 들어 있지 않다 */
 export const client = f => ({
-  id: f.id, name: f.name, other: f.other, scene: f.scene, doc: f.doc, answers: f.data.answers, weeks: f.data.weeks, form: f.form, letter: f.letter, days: f.days,
-  words: f.words.map(w => ({ id: w.id, word: w.word, ask: w.ask, n: w.n, size: size(w.share), clause: w.clause, why: w.why, write: w.write, named: w.named, must: w.must?.map(plain), say: w.say.map(plain) })),
+  id: f.id, name: f.name, other: f.other, scene: f.scene, doc: f.doc, answers: f.data.answers, weeks: f.data.weeks, form: f.form, letter: f.letter, days: f.days, often: f.often,
+  words: f.words.map(w => ({ id: w.id, word: w.word, aloud: w.aloud, ask: w.ask, n: w.n, size: size(w.share), clause: w.clause, why: w.why, write: w.write, named: w.named, must: w.must?.map(plain), say: w.say.map(plain) })),
   // 질문마다 몇 편이 그 말을 했는지. 첫 화면에서 질문을 고르면 이 값으로 글자 크기를 다시 정한다
   questions: Object.fromEntries(f.data.questions.map(q => [q.slug, { answers: q.answers, words: Object.fromEntries(f.words.map(w => [w.id, f.data.words[w.id].questions[q.slug] || 0])) }])),
   sample: f.sample && { src: `/sample/${f.id}.mp3`, seconds: f.sample.seconds, lines: f.sample.lines }

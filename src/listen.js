@@ -14,6 +14,7 @@ export const dark = async () => { const l = lock; lock = null; (await l)?.releas
 export class Listener extends EventTarget {
   #worker; #ready; #ctx; #stream; #kept;
   words = [];   // 이 업종 화면의 말. 닮게 들리면 일꾼이 한 번 더 확인한다
+  sent = 0;     // 일꾼에게 넘긴 소리 조각(0.1초)의 수
   say(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
 
   /** 듣는 데 필요한 파일을 받는다. 한 번 받으면 서비스 워커가 폰에 남겨 둔다 */
@@ -41,7 +42,7 @@ export class Listener extends EventTarget {
       if (this.#kept) return void (this.#kept.push(data) > 100 && this.#kept.shift());   // 0.1초씩 들어온다
       let sum = 0; for (const v of data) sum += v * v;
       this.say('level', Math.min(1, Math.sqrt(sum / data.length) * 9));
-      this.#worker.postMessage({ type: 'pcm', data }, [data.buffer]);
+      this.#worker.postMessage({ type: 'pcm', data }, [data.buffer]); this.sent++;
     };
     ctx.createMediaStreamSource(stream).connect(mic);
     const track = stream.getAudioTracks()[0]; track.onended = () => this.say('lost'); track.onmute = () => this.say('mute', true); track.onunmute = () => this.say('mute', false);   // 전화가 오면 아이폰은 마이크를 끊지 않고 소리만 막는다
@@ -49,7 +50,8 @@ export class Listener extends EventTarget {
   }
   /** 들고 있던 소리부터 일꾼에게 넘기고 이어서 듣는다. 들고 있던 길이(초)를 돌려준다 */
   start() {
-    const kept = this.#kept; this.#kept = null;
+    if (this.#stream.getAudioTracks()[0].readyState === 'ended') throw new DOMException('lost', 'NotReadableError');   // 여는 사이에 전화가 왔거나 이어폰이 빠졌다
+    const kept = this.#kept; this.#kept = null; this.sent = kept.length;
     this.#worker.postMessage({ type: 'start', sampleRate: this.#ctx.sampleRate, words: this.words });
     for (const data of kept) this.#worker.postMessage({ type: 'pcm', data }, [data.buffer]);
     return kept.length / 10;

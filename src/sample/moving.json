@@ -90,7 +90,7 @@
     {
      "id": "broken",
      "sure": true,
-     "phrase": "깨지면 어떻게"
+     "phrase": "깨지면"
     }
    ]
   },
@@ -129,7 +129,7 @@
     {
      "id": "deposit",
      "sure": true,
-     "phrase": "계약금 10만 원"
+     "phrase": "계약금 10만"
     }
    ]
   },
