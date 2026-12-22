@@ -25,8 +25,13 @@ test('빈말과 순위 표현을 쓰지 않는다', { skip }, () => {
   for (const { at, html } of pages) { const text = bare(html).replace(/“[^”]*”/g, ''); const bad = /AI 기반|한눈에|인사이트|스마트한|혁신|undefined|NaN|\[object/.exec(text); assert.ok(!bad, `${at} ${bad?.[0]}`); }
 });
 test('브라우저 코드가 바깥 주소를 부르지 않는다', () => {
-  for (const f of walk(path.join(ROOT, 'src')).filter(f => f.endsWith('.js'))) assert.ok(!/https?:\/\/(?!localhost)/.test(fs.readFileSync(f, 'utf8')), f);
+  const link = ['https://www.genrank.com/ko-kr/q/', 'https://calendar.google.com/calendar/render'];   // 사람이 눌러서 여는 링크 둘. 코드가 부르는 주소가 아니다
+  for (const f of walk(path.join(ROOT, 'src')).filter(f => f.endsWith('.js'))) { const text = link.reduce((t, l) => t.replaceAll(l, ''), fs.readFileSync(f, 'utf8')); assert.ok(!/https?:\/\/(?!localhost)/.test(text), f); }
   const csp = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value; assert.match(csp, /connect-src 'self';/);
+});
+test('질문마다 여는 쪽과 첫 화면의 질문 고르기가 짝이 맞는다', { skip }, () => {
+  const home = pages.find(p => p.at === '/interior/').html, ids = [...home.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]); assert.equal(ids.length, 8);
+  for (const id of ids) { const p = pages.find(p => p.at === `/q/${id}/`); assert.ok(p, id); assert.ok(p.html.includes(`/interior/?q=${id}`)); assert.ok(p.html.includes(`https://www.genrank.com/ko-kr/q/${id}`)); }
 });
 test('저장소에 키가 없다', () => {
   for (const f of walk(ROOT).filter(f => !/node_modules|[\\/]\.cache|[\\/]model[\\/]|[\\/]vendor[\\/]|[\\/]public[\\/]|\.(png|woff2|mp3)$/.test(f))) assert.ok(!/(gr|genrank|sk)[-_](live|test|key|api)?[-_]?[A-Za-z0-9]{24,}/i.test(fs.readFileSync(f, 'utf8')), f);

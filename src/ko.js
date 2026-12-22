@@ -7,3 +7,13 @@ export const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).pa
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /** 받침이 있으면 앞, 없으면 뒤: josa('설계비','은','는') */
 export const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xAC00; return word + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+/** '2026-12-20' → '12월 20일' */
+export const day = (date, year = false) => { const [y, m, d] = date.split('-').map(Number); return `${year ? y + '년 ' : ''}${m}월 ${d}일`; };
+/** 측정 주들을 한 줄로: '2026년 11월 15일~12월 20일 측정' */
+export const span = weeks => weeks.length > 1 ? `${day(weeks[0], true)}~${day(weeks.at(-1), weeks[0].slice(0, 4) !== weeks.at(-1).slice(0, 4))} 측정` : `${day(weeks[0], true)} 측정`;
+/** GenRank.com에서 그 질문의 답을 볼 수 있는 쪽 */
+export const askUrl = slug => `https://www.genrank.com/ko-kr/q/${slug}`;
+/** 글자 크기 다섯 가지: AI 답에 드물게 나온 말일수록 크다 */
+export const size = share => share <= .01 ? 1 : share <= .04 ? 2 : share <= .12 ? 3 : share <= .3 ? 4 : 5;
+/** 가장 드문 말과 가장 흔한 말을 한 줄로. words는 드문 차례 */
+export const ends = words => [words[0], words.at(-1)].map(w => `‘${w.word}’ ${w.n}편`).join(', ');

@@ -23,6 +23,8 @@ for (const id of ['interior', 'moving', 'gym', 'pilates', 'postpartum', 'funeral
     pages.push([`q-${q.slug}`, frame(f, f.name, `<p style="font:700 42px/1.35 H;letter-spacing:-.035em;margin-top:40px">“${esc(q.text)}”</p><div style="margin-top:22px">${none.slice(0, 7).map(w => `<span class="w" style="font-size:76px">${w.word}</span>`).join(' ')}</div>`, `AI 답 ${q.answers}편에 한 번도 안 나온 말 ${madi(none.length)}. 출처 GenRank.com`)]); }
 }
 const first = (await import('../content/interior.mjs')).default;
+const firstData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/interior.json')));
+pages.push(['q', frame(first, '', `<div style="margin-top:44px">${firstData.questions.slice(0, 5).map(q => `<p style="font:700 40px/1.3 H;letter-spacing:-.035em;padding:13px 0;border-top:2px solid ${first.ink};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">“${esc(q.text)}”</p>`).join('')}</div>`, 'AI에게 이렇게 물었을 때, 답에 한 번도 안 나온 말')]);
 pages.push(['how', frame(first, '', '<div style="margin:auto 0"><span class="w" style="font-size:120px">세는 법과<br>알아듣는 정확도</span></div>', 'AI 답에서 말을 세는 규칙과, 폰 안에서 말소리를 알아듣는 정확도')]);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME, headless: true, args: ['--disable-gpu'] });

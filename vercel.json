@@ -4,6 +4,7 @@
   "buildCommand": "node scripts/model.mjs && node scripts/build.mjs",
   "outputDirectory": "public",
   "trailingSlash": true,
+  "functions": { "api/week.mjs": { "maxDuration": 30 } },
   "headers": [
     {
       "source": "/(.*)",

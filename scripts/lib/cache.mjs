@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { answersOf } from './count.mjs';
 
 export const CACHE = process.env.GENRANK_CACHE || path.resolve(import.meta.dirname, '../../.cache/results');
 const file = (week, slug) => path.join(CACHE, week, slug + '.json.gz');
@@ -14,15 +15,7 @@ export function write(week, slug, body) {
   fs.writeFileSync(file(week, slug), zlib.gzipSync(JSON.stringify(body)));
 }
 
-/** 업종의 답변을 한 줄씩: {week, slug, question, ai, model, text} */
+/** 받아 둔 답을 측정 주, 질문 차례로 한 편씩 */
 export function* answers(slugs, only = weeks()) {
-  for (const week of only) for (const slug of slugs) {
-    if (!has(week, slug)) continue;
-    const d = read(week, slug);
-    const name = Object.fromEntries((d.models || []).map(m => [m.model_id, m.name]));
-    for (const r of d.responses || []) {
-      const text = (r.response_text || '').trim();
-      if (text) yield { week, slug, question: d.question.text, model: r.model_id, ai: name[r.model_id] || r.model_id.split('/').pop(), text, names: (r.entities || []).map(e => e.name) };
-    }
-  }
+  for (const week of only) for (const slug of slugs) if (has(week, slug)) yield* answersOf(read(week, slug), week, slug);
 }

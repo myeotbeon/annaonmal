@@ -1,6 +1,15 @@
 /* 안 나온 말
-   종이색 하나와 먹 하나로 짠다. 업종마다 종이색만 바뀐다.
-   아직 안 나온 말은 굵고(880), 나온 말은 홀쭉해진다(150). 색이 아니라 굵기로 알아보게 했다. */
+
+   색    종이색 하나와 먹 하나. 업종마다 종이색만 바뀐다(인테리어는 옛 아파트 욕실의 옥색 #9fd0c0, 먹 #0f1f1a, 대비 10:1).
+         그림자, 그러데이션 배경, 둥근 카드, 아이콘을 쓰지 않는다. 칸은 1px 금으로만 나눈다.
+   글자  함렛 한 벌의 굵기로 상태를 말한다. 안 나온 말 880, 비슷한 말만 들린 말 430, 나온 말 150.
+         색을 못 가려도, 탁자 위에 놓고 곁눈으로 봐도 알아보게 하려고 굵기를 골랐다. 읽는 글은 IBM Plex Sans KR.
+   크기  다섯 단. 고른 질문의 AI 답에 드물게 나온 말일수록 크다(--u의 14.2, 11.2, 8.1, 6.15, 5배).
+         --u는 app.js의 fit()이 화면마다 잰다. 폭 320px부터 1440px까지 첫 화면이 스크롤 없이 한 화면에 꼭 찬다.
+   배치  휴대폰에서는 위가 읽는 곳, 아래가 누르는 곳이다. 단추는 엄지가 닿는 아래에 붙고 높이 58px, 고르는 칸은 46px.
+         900px부터는 왼쪽에 말, 오른쪽에 들린 말과 단추를 둔다.
+   여백  양옆은 clamp(20px, 5vw, 72px) 하나로 통일하고, 절 사이는 56px에서 112px까지 화면 폭을 따라간다.
+   움직임 굵기가 바뀌는 0.9초와 화면이 올라오는 0.28초 둘뿐. 움직임을 줄여 달라고 해 둔 폰에서는 모두 끈다. */
 
 @font-face { font-family: Hahmlet; src: url(/fonts/hahmlet.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
 @font-face { font-family: Plex; src: url(/fonts/plex-400.woff2) format('woff2'); font-weight: 400; font-display: swap }
@@ -21,7 +30,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--paper) }
 body { font: 400 16px/1.7 var(--read); color: var(--ink); background: var(--sheet); word-break: keep-all; overflow-wrap: anywhere }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px }
-button, input, textarea { font: inherit; color: inherit }
+button, input, select, textarea { font: inherit; color: inherit }
 button { cursor: pointer }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
 h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em; line-height: 1.3 }
@@ -29,14 +38,14 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 @view-transition { navigation: auto }
 
 /* ── 첫 화면 ─────────────────────────────── */
-.stage { overflow-x: clip; min-height: 100svh; padding: 0 var(--side); background: var(--paper); display: grid; grid-template-rows: auto auto 1fr auto auto; position: relative }
-.bar { display: flex; align-items: baseline; gap: 22px; padding: 14px 0 0; font-size: 15px }
+.stage { overflow-x: clip; min-height: 100svh; padding: 0 var(--side); background: var(--paper); display: grid; grid-template: auto auto 1fr auto auto / minmax(0, 1fr); position: relative }
+.bar { display: flex; align-items: baseline; gap: 22px; padding: 10px 0 0; font-size: 15px }
 .bar .name { font: 860 18px/1 var(--big); letter-spacing: -.04em; text-decoration: none; white-space: nowrap }
 .bar nav { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; margin-right: calc(var(--side) * -1); padding: 6px var(--side) 6px 0 }
 .bar nav a { text-decoration: none; opacity: .72 }
 .bar nav a[aria-current] { opacity: 1; font-weight: 600; box-shadow: inset 0 -2px var(--ink) }
 
-.lead { padding: 14px 0 12px }
+.lead { padding: 10px 0 10px }
 .lead h1 { font-size: clamp(20px, 5.2vw, 23px); line-height: 1.42 }
 .lead .state { font-size: 14px; margin-top: 4px; min-height: 1.7em; font-variant-numeric: tabular-nums }
 
@@ -49,13 +58,23 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 .w.maybe { font-weight: 430; letter-spacing: -.035em }
 .w.now { font-weight: 880; color: var(--ink) }
 .still .w { transition: none }
-.key { font-size: 12.5px; line-height: 1.55; padding: 10px 0 0; max-width: 60ch }
+.key { font-size: 12.5px; line-height: 1.55; padding: 10px 0 0 }
+[data-state=done] .fresh { display: none }
+.key p { max-width: 78ch; padding-top: 7px } .key .t { font-size: 12.5px; padding: 0 }
+/* AI에게 물은 말: 고르면 글자 크기가 그 질문의 답으로 다시 정해진다 */
+.pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; border: solid var(--ink); border-width: 2px 0 1px; max-width: 46em }
+.pick span { font: 760 15px/1.3 var(--big); letter-spacing: -.03em; white-space: nowrap }
+.pick select { width: 100%; height: 46px; border: 0; border-radius: 0; appearance: none; font: 400 16px/1.3 var(--read); text-overflow: ellipsis; cursor: pointer; padding: 0 26px 0 0;
+  background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - 9px) 50% / 7px 7px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) calc(100% - 3px) 50% / 7px 7px no-repeat }
+.pick option { background: var(--sheet); color: var(--ink) }
 
 .talk { height: 5.4em; padding: 10px 0 0; font: 400 15px/1.55 var(--live); align-self: end; list-style: none; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden }
 .talk li b { font-weight: 700; margin-right: .5em }
 .talk time { font-size: 12px; margin-right: .7em; font-variant-numeric: tabular-nums; opacity: .7 }
 .talk li mark, .heard mark { background: none; color: inherit; box-shadow: inset 0 -.5em color-mix(in oklab, var(--ink) 20%, transparent) }
 .talk li:not(:last-child) { display: none }
+@media (max-width: 899px) { [data-state=idle] .talk, [data-state=day] .talk, [data-state=done] .talk { display: none } [data-state=idle] .state { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } }
+.state time { display: none } .state b { margin-right: .5em } .state mark { background: none; color: inherit; font-weight: 700 }
 
 .dock { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--paper) 14px); z-index: 2 }
 .b { min-height: 58px; padding: 8px 14px; border: 2px solid var(--ink); background: none; font: 600 17px/1.25 var(--read); text-align: center; text-decoration: none; display: grid; place-content: center; border-radius: 3px }
@@ -82,7 +101,7 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 }
 
 /* ── 듣는 동안과 끝난 뒤 ─────────────────────── */
-[data-state=sample] .key, [data-state=listen] .key, [data-state=closing] .key, [data-state=hand] .key { display: none }
+[data-state=sample] .key, [data-state=listen] .key, [data-state=closing] .key, [data-state=hand] .key, [data-state=day] .key { display: none }
 [data-state=done] .lead h1 { font-size: clamp(27px, 7.4vw, 44px); font-weight: 860 }
 
 /* ── 아래 글 ───────────────────────────────── */
@@ -98,6 +117,17 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .found h3 a { text-decoration: none }
 .found .n { font: 760 clamp(17px, 4.4vw, 21px)/1.5 var(--big); letter-spacing: -.02em }
 @media (min-width: 900px) { .found > li { grid-template-columns: 5fr 6fr } .found .left { grid-row: span 4 } }
+
+/* 물을 말은 날마다 다르다 */
+.days { list-style: none; padding: 0; margin-top: 26px } .days > li { border-top: 2px solid var(--ink); padding: 16px 0 30px; display: grid; gap: 8px 40px }
+.days h3 { font-size: clamp(22px, 5.8vw, 30px); font-weight: 820 }
+.days .list { font: 880 clamp(25px, 6.7vw, 38px)/1.22 var(--big); margin-left: -.02em } .days .list + p { margin-top: 10px }
+.days .list .w { text-decoration: none; margin-right: .3em; white-space: nowrap }
+.days .when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px } .days .when label { display: flex; align-items: center; gap: 12px; font-weight: 600 }
+.days input { height: 46px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 3px; background: none; font: 400 16px/1 var(--read) }
+.days output { font-size: 15px } .days .src { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 20px }
+.put { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px } .put .b { min-width: 200px } .put .b:disabled { opacity: .35; cursor: default }
+@media (min-width: 900px) { .days > li { grid-template-columns: 3fr 8fr } }
 
 /* 답 한 편이 금 하나. 그 말을 한 답만 길게 긋는다 */
 .tally { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; align-items: end; margin-top: 12px; font-size: 11.5px; line-height: 14px; color: var(--note); font-variant-numeric: tabular-nums }

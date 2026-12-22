@@ -2,16 +2,16 @@
 export const SITE = process.env.SITE_URL || 'https://annaonmal.vercel.app';
 export const GENRANK = 'https://www.genrank.com/ko-kr';
 export const REPO = 'https://github.com/myeotbeon/annaonmal';
-import { esc, madi } from '../../src/ko.js';
-export { esc, madi };
+import { esc, madi, josa, day, size, ends, span, askUrl } from '../../src/ko.js';
+export { esc, madi, josa, day, size, ends, span, askUrl };
 
-export const day = (w, year = false) => { const [y, m, d] = w.split('-').map(Number); return `${year ? y + '년 ' : ''}${m}월 ${d}일`; };
-export const span = weeks => weeks.length > 1 ? `${day(weeks[0], true)}~${day(weeks.at(-1), weeks[0].slice(0, 4) !== weeks.at(-1).slice(0, 4))} 측정` : `${day(weeks[0], true)} 측정`;
-export const askUrl = slug => `${GENRANK}/q/${slug}`;
 export const catUrl = key => `${GENRANK}/c/${key}`;
 
-/** 글자 크기: AI 답에 드물게 나온 말일수록 크다 */
-export const size = share => share <= .01 ? 1 : share <= .04 ? 2 : share <= .12 ? 3 : share <= .3 ? 4 : 5;
+/** 데이터 옆마다 붙이는 출처: GenRank.com의 그 카테고리나 질문으로 가는 링크와 측정 주 */
+export const source = (f, tail = '') => `출처 <a href="${catUrl(f.categories[0])}">GenRank.com ${f.name}</a>, ${span(f.data.weeks)}.${tail}`;
+
+/** 이름과 업종 메뉴 */
+export const bar = (fields, on = '') => `<header class="bar"><a class="name" href="/">안 나온 말</a><nav aria-label="상담 종류">${fields.map(f => `<a href="/${f.id}/"${f.id === on ? ' aria-current="page"' : ''}>${f.name}</a>`).join('')}</nav></header>`;
 
 /** 답 한 편이 금 하나. 그 말을 한 답은 길고 진하게. 줄은 측정 주 */
 export function tally(data, word) {
@@ -57,6 +57,6 @@ export function foot(fields) {
 <p><b>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></b> — AI에게 업체를 물은 답의 원문과 측정 주를 GenRank.com API v2로 받아 세었습니다. 편수는 AI가 그 말을 했는지를 센 것이고, 업체의 품질이나 순위와는 관계가 없습니다.</p>
 <p>조항은 공정거래위원회가 공개한 표준계약서와 표준약관에서 옮겼습니다. 이 사이트는 법률 상담을 대신하지 않습니다.</p>
 <p>말소리 알아듣기: Powered by Moonshine AI. 말소리 구간 찾기: Silero VAD. 글꼴: 함렛, IBM Plex Sans KR.</p>
-<p>${fields.map(f => `<a href="/${f.id}/">${f.name}</a>`).join(' &nbsp; ')} &nbsp; <a href="/how/">세는 법과 알아듣는 정확도</a> &nbsp; <a href="${REPO}">코드</a></p>
+<p>${fields.map(f => `<a href="/${f.id}/">${f.name}</a>`).join(' &nbsp; ')} &nbsp; <a href="/q/">AI에게 물은 질문</a> &nbsp; <a href="/how/">세는 법과 알아듣는 정확도</a> &nbsp; <a href="${REPO}">코드</a></p>
 </footer>`;
 }

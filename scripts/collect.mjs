@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as cache from './lib/cache.mjs';
-import { sentences, hits } from './lib/text.mjs';
+import { find, step } from './lib/count.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const API = 'https://www.genrank.com/api/v2';
@@ -34,7 +34,6 @@ async function call(route, params = {}) {
   }
   throw new Error(`네 번 시도했지만 받지 못했습니다: ${route}`);
 }
-const back = (week, n) => { const d = new Date(week + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7 * n); return d.toISOString().slice(0, 10); };
 
 if (!OFFLINE) {
   if (!process.env.GENRANK_API_KEY) { console.error('GENRANK_API_KEY가 없습니다. 받아 둔 답변만 세려면 --offline을 붙이세요.'); process.exit(1); }
@@ -43,7 +42,7 @@ if (!OFFLINE) {
   let got = 0;
   try {
     for (let k = 0; k < WEEKS; k++) for (const f of fields) for (const slug of f.slugs) {
-      const week = back(now, k);
+      const week = step(now, -7 * k);
       if (cache.has(week, slug)) continue;
       try { cache.write(week, slug, await call(`/questions/${slug}/results`, { week })); got++; }
       catch (e) { if (e.quota) throw e; console.warn('건너뜀', week, slug, e.message); }
@@ -56,19 +55,19 @@ if (!OFFLINE) {
 fs.mkdirSync(path.join(ROOT, 'data'), { recursive: true });
 for (const f of fields) {
   const weeks = cache.weeks().filter(w => f.slugs.some(s => cache.has(w, s))).slice(-WEEKS);
-  const all = [...cache.answers(f.slugs, weeks)].map((a, i) => ({ ...a, i, list: sentences(a.text) }));
+  const all = [...cache.answers(f.slugs, weeks)];
   if (!all.length) { console.warn(f.name, '받아 둔 답변이 없습니다'); continue; }
   const tally = (list, key) => list.reduce((o, a) => (o[a[key]] = (o[a[key]] || 0) + 1, o), {});
   const words = {}, used = new Set();
-  const hitsOf = f.words.map(w => ({ w, found: all.map(a => ({ a, list: hits(w, a.list) })).filter(x => x.list.length) }));
-  for (const { w, found } of hitsOf.sort((x, y) => x.found.length - y.found.length)) {   // 드문 말부터 인용할 문장을 고른다
+  for (const { w, found } of find(f.words, all).sort((x, y) => x.found.length - y.found.length)) {   // 드문 말부터 인용할 문장을 고른다
     words[w.id] = { n: found.length, marks: found.map(x => x.a.i), weeks: tally(found.map(x => x.a), 'week'), questions: tally(found.map(x => x.a), 'slug'), quotes: quotes(w, found, used) };
   }
   const questions = f.slugs.filter(s => all.some(a => a.slug === s)).map(slug => {
     const mine = all.filter(a => a.slug === slug);
     return { slug, text: mine[0].question, answers: mine.length };
   });
-  const out = { field: f.id, weeks, answers: all.length, byWeek: tally(all, 'week'), byAI: tally(all, 'ai'), questions, words };
+  const cells = Object.fromEntries(weeks.map(week => [week, questions.map(q => all.filter(a => a.week === week && a.slug === q.slug).length)]));   // 답 번호가 어느 주 어느 질문인지 되찾는 표
+  const out = { field: f.id, weeks, answers: all.length, byWeek: tally(all, 'week'), cells, byAI: tally(all, 'ai'), questions, words };
   fs.writeFileSync(path.join(ROOT, 'data', f.id + '.json'), JSON.stringify(out, null, 1).replace(/\[[\d,\s]+\]/g, m => m.replace(/\s+/g, '')) + '\n');
   console.log(`${f.name}: 답 ${all.length}편, 질문 ${questions.length}개, ${weeks[0]}~${weeks.at(-1)}`);
 }
