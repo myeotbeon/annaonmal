@@ -37,7 +37,7 @@ GENRANK_API_KEY=… node scripts/collect.mjs     # 최근 여섯 주의 답을 �
 | `GET /api/v2/questions/{slug}/results?language=ko&week={측정 주}` | 그 주에 AI마다 한 답의 원문, 업체 이름, 모델 이름 | 글자 크기와 놓이는 차례, 편수, 인용, 상담 끝에 먼저 물을 말, 약관에는 있는데 답에는 없던 말 |
 | `GET /api/v2/questions/{slug}/results?language=ko` | 가장 최근 측정 주의 답 원문 | 새로 잰 주가 있는지 확인하고 그 자리에서 다시 세기([`api/week.mjs`](api/week.mjs)) |
 
-화면의 편수와 글자 크기는 모두 이 응답을 센 값입니다. 첫 화면에서 가장 큰 글자는 이렇게 나옵니다.
+화면의 편수와 글자 크기는 모두 이 응답을 센 값입니다. 가장 큰 글자는 이렇게 나옵니다.
 
 ```
 GET /api/v2/questions/interior-remodeling-companies-offer-value-ko/results?language=ko&week=2026-12-20
@@ -62,7 +62,7 @@ data/interior.json    "hidden": { "n": 1 }      답 289편 가운데 이 말을 
 | 442px | 어떤 질문의 답 몇 편에서 센 값인지, 출처와 측정 주 | IBM Plex Sans KR 400, 12.5px |
 | 554px | [상담 듣기] [견본 상담 틀기 56초] | IBM Plex Sans KR 600, 17px, 높이 58px. 화면 아래에 붙는다 |
 
-업종 여섯을 폰 크기 여섯(320~430px)으로 열어 [`phone.mjs`](scripts/phone.mjs)로 쟀습니다. 옆으로 넘친 화면이 없고, 단추의 누를 자리는 모두 44px 이상이며, 360px부터는 첫 화면과 끝난 화면이 스크롤 없이 다 들어갑니다. 끝난 화면은 가는 금으로 칸을 나눠 꼭 물을 말, 마저 물을 말을 차례로 놓습니다([두 화면을 모두 잰 값](docs/phone.md)).
+업종 여섯을 폰 크기 여섯(320~430px)으로 열어 [`phone.mjs`](scripts/phone.mjs)로 쟀습니다. 옆으로 넘친 화면이 없고, 단추의 누를 자리는 모두 44px 이상이며, 360px부터는 첫 화면과 끝난 화면이 스크롤 없이 다 들어갑니다([두 화면을 모두 잰 값](docs/phone.md)).
 
 배치를 정하는 규칙만 [`src/app.css`](src/app.css)에서 옮기면 이렇습니다. 폰이 기본이고, 900px부터 두 칸이 됩니다.
 
@@ -73,7 +73,6 @@ data/interior.json    "hidden": { "n": 1 }      답 289편 가운데 이 말을 
 .s1 { font-size: calc((5 + 9.2 * var(--k)) * var(--u)) }   /* AI 답에 가장 드문 말. --u는 화면이 꽉 차게 폰마다 잰다 */
 .s5 { font-size: calc(5 * var(--u)) }   /* 가장 흔한 말 */
 .dock { position: sticky; bottom: 0; grid-template-columns: 1fr 1fr; gap: 10px }   /* 엄지가 닿는 아래에 붙는 단추 둘 */
-.b { min-height: 58px; font: 600 17px/1.25 var(--read) }
 @media (min-width: 900px) {
   .stage { grid-template: auto auto 1fr auto auto / minmax(0, 1fr) clamp(280px, 25vw, 400px) }   /* 오른쪽에 단추와 들린 말 */
   .dock { grid-column: 2; position: static }
@@ -99,9 +98,9 @@ data/interior.json    "hidden": { "n": 1 }      답 289편 가운데 이 말을 
 
 ## 쪽마다 다른 제목, 설명, 공유 그림
 
-쪽 185개를 [`build.mjs`](scripts/build.mjs)가 HTML로 미리 만듭니다. 스크립트 없이도 글이 모두 보이고, 제목과 설명과 `og:image`, 그 그림에 적힌 것을 옮긴 `og:image:alt`가 쪽마다 다릅니다([sitemap.xml](https://annaonmal.vercel.app/sitemap.xml), [만드는 코드](docs/pages.md)).
+쪽 185개를 [`build.mjs`](scripts/build.mjs)가 HTML로 미리 만듭니다. 스크립트 없이도 글이 모두 보이고, 제목, 설명, `og:image`와 그 그림을 글로 옮긴 `og:image:alt`가 쪽마다 다릅니다([sitemap.xml](https://annaonmal.vercel.app/sitemap.xml), [만드는 코드](docs/pages.md)).
 
-| 주소 | 제목 | 공유 그림에 적힌 것 |
+| 주소 | 제목 | 공유 그림 |
 | --- | --- | --- |
 | [`/moving/`](https://annaonmal.vercel.app/moving/) | 이사 상담에서 안 나온 말 찾기 | [이사 상담에서 가장 크게 남는 말](https://annaonmal.vercel.app/og/moving.png) |
 | [`/gym/refund/`](https://annaonmal.vercel.app/gym/refund/) | 중간에 그만두면: 헬스장 상담에서 물어볼 말 | [말 하나와 물을 말, 편수](https://annaonmal.vercel.app/og/gym-refund.png) |
