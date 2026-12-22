@@ -57,8 +57,8 @@ function tried(f, { text, voice }) {
 }
 
 export function fieldBody(f, fields, proof, home) {
-  // 조항이 있는데 답에 드문 말. 피해 통계에 나온 말을 앞세우고 여덟 마디까지만 펼친다
-  const d = f.data, few = w => w.share <= .04, rare = f.words.filter(w => w.clause && w.write.from === 'form' && few(w)).sort((a, b) => !!b.harm - !!a.harm), found = rare.slice(0, 8), more = rare.slice(8);
+  // 조항이 있는데 답에 드문 말(스무 편에 한 편이 안 되는 말). 피해 통계에 나온 말을 앞세우고 여덟 마디까지만 펼친다
+  const d = f.data, few = w => w.share < .05, rare = f.words.filter(w => w.clause && w.write.from === 'form' && few(w)).sort((a, b) => !!b.harm - !!a.harm), found = rare.slice(0, 8), more = rare.slice(8);
   // 문장에 적은 말이 다시 세어 흔해졌으면 그 자리를 바꾼다. 매주 갱신한 수와 글이 어긋나지 않게 한다
   const told = f.found.of.every(id => few(f.words.find(w => w.id === id))) ? f.found.text : f.found.text.replace(/대어 보니, .+ 거의/, '대어 보니, 아래에 적은 말은 거의');
   return `${stage(f, fields)}

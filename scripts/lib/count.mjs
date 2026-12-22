@@ -1,10 +1,10 @@
 // 답 원문에서 말마다 몇 편이 그 말을 했는지 센다. 모으는 스크립트(collect.mjs)와 배포 서버(api/week.mjs)가 함께 쓴다.
-import { sentences, hits } from './text.mjs';
+import { sentences, hits, asksBack } from './text.mjs';
 
-/** GenRank.com의 질문 하나 응답 → 답 목록 [{week, slug, question, ai, text, names}] */
+/** GenRank.com의 질문 하나 응답 → 답 목록 [{week, slug, question, ai, text, names}]. 빈 답과, 지역만 되묻고 끝난 답은 뺀다 */
 export function answersOf(body, week, slug) {
   const name = Object.fromEntries((body.models || []).map(m => [m.model_id, m.name]));
-  return (body.responses || []).map(r => ({ r, text: (r.response_text || '').trim() })).filter(x => x.text).map(({ r, text }) => ({
+  return (body.responses || []).map(r => ({ r, text: (r.response_text || '').trim() })).filter(x => x.text && !asksBack(x.text)).map(({ r, text }) => ({
     week, slug, question: body.question.text, ai: name[r.model_id] || r.model_id.split('/').pop(), text, names: (r.entities || []).map(e => e.name) }));
 }
 

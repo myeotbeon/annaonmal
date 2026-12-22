@@ -2,7 +2,8 @@
 import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { recount, rowsOf, sum } from '../scripts/lib/count.mjs';
+import { answersOf, recount, rowsOf, sum } from '../scripts/lib/count.mjs';
+import { sentences, fee, asksBack } from '../scripts/lib/text.mjs';
 import handler from '../api/week.mjs';
 import { fresh } from '../src/fresh.js';
 import interior from '../content/interior.mjs';
@@ -24,6 +25,22 @@ test('답 번호로 측정 주와 질문을 되찾는다', () => {
 test('실제 자료에서도 줄로 풀어 센 값이 같다', () => {
   const all = sum(rowsOf(data), interior.words.map(w => w.id)); assert.equal(all.answers, data.answers);
   for (const w of interior.words) { assert.equal(all.words[w.id], data.words[w.id].n, w.id); for (const q of data.questions) assert.equal(all.questions[q.slug].words[w.id], data.words[w.id].questions[q.slug] || 0); }
+});
+test('짧은 항목도 문장으로 세고, 위약금이 얼마인지 말한 문장만 가린다', () => {
+  assert.deepEqual(sentences('**계약 전 확인**\n- 환불 조건\n- 추가 비용\n\n가격이 쌉니다.'), ['계약 전 확인', '환불 조건', '추가 비용', '가격이 쌉니다']);
+  for (const t of ['위약금은 총금액의 10%예요', '업체가 취소하면 위약금으로 계약금의 두 배를 줍니다', '위약금 10분의 1을 뺍니다']) assert.ok(fee(t), t);
+  for (const t of ['중도 해지 시 위약금 규정 확인 필요', '월 3만 원대라 해도 환불 위약금이 큽니다', '이용료는 30% 소득공제가 됩니다']) assert.ok(!fee(t), t);
+});
+test('답 끝에 붙은 출처 줄은 세지 않고, 글 속의 링크는 글자만 남긴다', () => {
+  assert.deepEqual(sentences('계약 전에 확인하세요.\n\n[1] [중도퇴소 후기](https://blog.naver.com/a/1)\n- [바른필라테스 강남점](https://map.naver.com/p/2)'), ['계약 전에 확인하세요']);
+  assert.deepEqual(sentences('양도 조건을 보세요.\n\n### References\n\n[0] [회원권 환불 후기](https://a.kr) — 위약금 10%를 냈어요.\n[1] [헬스장](https://b.kr)'), ['양도 조건을 보세요']);
+  assert.deepEqual(sentences('[한국소비자원](https://www.kca.go.kr)은 환불 규정을 확인하라고 합니다'), ['한국소비자원은 환불 규정을 확인하라고 합니다']);
+  assert.deepEqual(sentences('[한샘](https://a.kr)과 [LX](https://b.kr)'), ['한샘과 LX']);
+});
+test('지역만 되묻고 끝난 답은 빼고, 짧아도 조언이나 값이 든 답은 센다', () => {
+  for (const t of ['어느 지역에서 찾으세요? **시·구**를 알려주시면 그 근처 업체를 추려 드릴게요.', '어느 지역에서 업체를 찾으시나요? 지역을 알려주시면 찾아볼게요.\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.', '어느 시·도나 구에서 찾으세요? 예산도 알려주시면 좋아요.']) assert.ok(asksBack(t), t);
+  for (const t of ['지역을 알려주시면 추려볼게요. 계약서에 하자 보수 조건이 적혀 있는지 확인하세요.', '어느 지역에서 찾으세요? 일반실 2주 요금 중앙값은 340만 원이에요.', '한샘과 LX를 비교해 보세요.']) assert.ok(!asksBack(t), t);
+  assert.deepEqual(answersOf(reply('2026-12-20', '어느 지역에서 찾으세요? 알려주시면 추려볼게요.', '하자보증보험을 확인하세요.', ''), '2026-12-20', 'a').map(a => a.text), ['하자보증보험을 확인하세요.']);
 });
 test('새 주가 없으면 저장해 둔 값 그대로다', async () => {
   const r = await recount(field, base, server('2026-12-20', {}));

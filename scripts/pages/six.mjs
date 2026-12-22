@@ -7,12 +7,14 @@ export const quits = fields => fields.map(f => ({ f, w: f.words.find(w => w.id =
 /** 같은 답에서 가장 많이 나온 말 */
 const most = f => f.words.map(w => ({ word: w.word, n: f.data.words[w.id].n })).sort((a, b) => b.n - a.n)[0];
 const all = (list, key) => list.reduce((n, x) => n + key(x), 0);
+/** 그만두는 말의 몫을 글로. 매주 다시 세어도 제목이 수와 어긋나지 않는다 */
+export const howfew = rows => { const share = all(rows, r => r.n) / all(rows, r => r.answers); return share < .07 ? '거의 빠져 있습니다' : share < .13 ? '열 편에 한 편뿐입니다' : '드물게만 나옵니다'; };
 
 // 피해 이야기의 몫은 content의 harm에 적은 수다: 필라테스 2,273/2,487건, 산후조리원 105/189건, 헬스장 6,836/13,700건
 export function six(fields) {
-  const rows = quits(fields), answers = all(rows, r => r.answers), n = all(rows, r => r.n), named = all(fields, f => f.data.named), mute = fields.filter(f => !f.data.named);
-  return `<section id="six"><h2>고르는 법은 말해 주는데<br>그만두는 법은 거의 빠져 있습니다</h2>
-<p>${madi(fields.length).replace(' 마디', '')} 업종의 AI 답 ${answers.toLocaleString('ko-KR')}편을 모두 뒤졌습니다. 그만두거나 취소할 때를 한 번이라도 말한 답은 ${n}편입니다.</p>
+  const rows = quits(fields), answers = all(rows, r => r.answers), n = all(rows, r => r.n), named = all(fields, f => f.data.named), fees = all(fields, f => f.data.fees.length), mute = fields.filter(f => !f.data.named);
+  return `<section id="six"><h2>고르는 법은 말해 주는데<br>그만두는 법은 ${howfew(rows)}</h2>
+<p>${madi(fields.length).replace(' 마디', '')} 업종의 AI 답 ${answers.toLocaleString('ko-KR')}편을 모두 뒤졌습니다. 그만두거나 취소할 때를 한 번이라도 말한 답은 ${n}편입니다. 그 답도 대개 “환불 규정을 확인하세요”까지입니다. 위약금이 얼마인지 말한 답은 ${fees ? `${fees}편뿐입니다` : '한 편도 없습니다'}.</p>
 <p>필라테스, 산후조리원, 헬스장은 정작 피해가 거기서 났습니다. 한국소비자원 피해구제에서 필라테스는 열 건 가운데 아홉 건이, 산후조리원은 절반이 넘게 계약을 끝내다 생긴 일이었습니다. 헬스장은 절반이 PT 계약을 끝내다 생긴 일이었습니다. 이사와 인테리어는 열 건에 한 건이 안 됩니다.</p>
 <p>공정거래위원회는 여섯 업종 모두에 표준약관이나 표준계약서를 만들어 두었습니다. 그 이름을 댄 답은 ${named}편${mute.length ? `이고, ${mute.map(f => f.name).join(', ')} 답에는 한 편도 없었습니다` : '입니다'}.</p>
 <ol class="six">

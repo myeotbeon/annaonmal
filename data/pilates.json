@@ -1,43 +1,80 @@
 {
  "source": "GenRank.com API v2, GET /questions/{slug}/results?language=ko&week={측정 주}",
- "responses": 1,
+ "responses": 30,
  "made": "scripts/collect.mjs가 위 응답의 답 원문을 세어 만든 파일. 손으로 고치지 않는다",
  "field": "pilates",
  "weeks": [
+  "2026-11-15",
+  "2026-11-22",
+  "2026-11-29",
+  "2026-12-06",
+  "2026-12-13",
   "2026-12-20"
  ],
- "answers": 6,
- "named": 0,
+ "answers": 169,
+ "asked": 39,
+ "named": 1,
+ "fees": [],
  "byWeek": {
-  "2026-12-20": 6
+  "2026-11-15": 35,
+  "2026-11-22": 35,
+  "2026-11-29": 36,
+  "2026-12-06": 21,
+  "2026-12-13": 21,
+  "2026-12-20": 21
  },
  "cells": {
-  "2026-12-20": [6]
+  "2026-11-15": [7,7,7,7,7],
+  "2026-11-22": [7,7,7,7,7],
+  "2026-11-29": [8,7,7,7,7],
+  "2026-12-06": [5,4,4,4,4],
+  "2026-12-13": [5,4,4,4,4],
+  "2026-12-20": [5,4,4,4,4]
  },
  "byAI": {
-  "Claude Haiku 5.5": 1,
-  "Gemini 3.5 Flash-Lite": 1,
-  "GPT-6 Luna": 1,
-  "Google AI Overviews": 1,
-  "Naver AI Tab": 1,
-  "Naver AI Briefing": 1
+  "Claude Haiku 5.5": 30,
+  "Gemini 3.5 Flash-Lite": 30,
+  "GPT-6 Luna": 6,
+  "Microsoft Copilot": 15,
+  "Google AI Mode": 15,
+  "Naver AI Tab": 15,
+  "Naver AI Briefing": 29,
+  "Google AI Overviews": 29
+ },
+ "until": {
+  "Microsoft Copilot": "2026-11-29",
+  "Google AI Mode": "2026-11-29",
+  "Naver AI Tab": "2026-11-29"
  },
  "questions": [
   {
    "slug": "fitness-yoga-best-apparatus-pilates",
    "text": "기구 필라테스 잘하는 스튜디오 브랜드 추천해 줘",
-   "answers": 6
+   "answers": 37
+  },
+  {
+   "slug": "fitness-yoga-best-personal-training",
+   "text": "1대1 개인 레슨 잘하는 필라테스 스튜디오 추천해 줘",
+   "answers": 33
+  },
+  {
+   "slug": "fitness-yoga-best-rehab-posture",
+   "text": "체형 교정 잘하는 필라테스 센터 추천해 줘",
+   "answers": 33
+  },
+  {
+   "slug": "yoga-pilates-studios-affordable-ko",
+   "text": "가성비 좋은 요가나 필라테스 스튜디오는?",
+   "answers": 33
+  },
+  {
+   "slug": "yoga-pilates-studios-overall-ko",
+   "text": "가장 만족도 높은 요가나 필라테스 스튜디오는?",
+   "answers": 33
   }
  ],
  "words": {
   "listprice": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "basis": {
    "n": 0,
    "marks": [],
    "weeks": {},
@@ -51,42 +88,7 @@
    "questions": {},
    "quotes": []
   },
-  "swap": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "drop": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
   "start": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "extra": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "card": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "close": {
    "n": 0,
    "marks": [],
    "weeks": {},
@@ -100,13 +102,6 @@
    "questions": {},
    "quotes": []
   },
-  "health": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
   "hurt": {
    "n": 0,
    "marks": [],
@@ -114,133 +109,597 @@
    "questions": {},
    "quotes": []
   },
-  "stdform": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
+  "drop": {
+   "n": 1,
+   "marks": [139],
+   "weeks": {
+    "2026-12-13": 1
+   },
+   "questions": {
+    "fitness-yoga-best-rehab-posture": 1
+   },
    "quotes": []
   },
-  "noshow": {
+  "stdform": {
    "n": 1,
-   "marks": [3],
+   "marks": [163],
    "weeks": {
     "2026-12-20": 1
    },
    "questions": {
-    "fitness-yoga-best-apparatus-pilates": 1
+    "yoga-pilates-studios-affordable-ko": 1
    },
    "quotes": [
     {
-     "text": "예약 시스템 및 양도·환불 규정: 직장인이라면 퇴근 시간대(오후 6~9시) 예약 경쟁이 치열한지, 당일 취소나 기간 연장 규정이 합리적인지 미리 문의해야 합니다",
+     "text": "무조건 저렴한 장기권보다는 원장이 직접 수업을 운영하는지, 그리고 공정거래위원회 표준 약관에 따른 환불 규정이 명확히 기재되어 있는지 확인하는 것이 안전합니다",
      "ai": "Google AI Overviews",
      "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "slug": "yoga-pilates-studios-affordable-ko"
     }
    ]
   },
-  "expire": {
-   "n": 1,
-   "marks": [2],
+  "card": {
+   "n": 2,
+   "marks": [12,59],
    "weeks": {
-    "2026-12-20": 1
+    "2026-11-15": 1,
+    "2026-11-22": 1
    },
    "questions": {
-    "fitness-yoga-best-apparatus-pilates": 1
+    "fitness-yoga-best-personal-training": 1,
+    "yoga-pilates-studios-affordable-ko": 1
    },
    "quotes": [
     {
-     "text": "등록 전에는 유효기간·환불·양도 조건도 꼭 살펴보시고요",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "text": "장기 등록 시 환불 규정 꼼꼼히 보기: 월 단가가 낮아진다고 무조건 6개월~1년치를 선결제하기보다는, 카드 할부 및 중도 해지 위약금 규정을 꼭 확인하셔야 낭패를 줄일 수 있습니다",
+     "ai": "Google AI Mode",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "결제 방식 / 지역화폐·간편결제·카드 결제 지원 여부",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-personal-training"
+    }
+   ]
+  },
+  "basis": {
+   "n": 3,
+   "marks": [12,19,61],
+   "weeks": {
+    "2026-11-15": 2,
+    "2026-11-22": 1
+   },
+   "questions": {
+    "fitness-yoga-best-personal-training": 1,
+    "fitness-yoga-best-rehab-posture": 1,
+    "yoga-pilates-studios-affordable-ko": 1
+   },
+   "quotes": [
+    {
+     "text": "환불 규정 / 결석 취소 가능 시간과 잔여 횟수 반환 조건",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-personal-training"
+    },
+    {
+     "text": "환불 규정 / 등록 취소와 잔여 회차 반환 조건",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-rehab-posture"
+    },
+    {
+     "text": "환불 조건 / 잔여 횟수 반환 기준과 위약금",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    }
+   ]
+  },
+  "close": {
+   "n": 3,
+   "marks": [93,121,141],
+   "weeks": {
+    "2026-11-29": 1,
+    "2026-12-06": 1,
+    "2026-12-13": 1
+   },
+   "questions": {
+    "yoga-pilates-studios-affordable-ko": 3
+   },
+   "quotes": [
+    {
+     "text": "먹튀 위험 방지: 과도한 초저가 장기 할인을 내세우는 신생 센터는 폐업 위험이 있으므로, 최소 1~2년 이상 안정적으로 운영된 곳인지 확인하는 것이 안전합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-06",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "가성비를 높이겠다고 무조건 6개월~1년 이상 장기권을 끊는 것은 위험합니다(센터 폐업 시 환불 분쟁 우려).",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-13",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "장기 계약(6개월~1년)은 신중하게 (먹튀 방지)",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-13",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "장기 등록의 함정: 월 단위 단가는 저렴하지만 1년권을 끊고 지점 폐업이나 개인 사정으로 못 다니게 될 경우 위약금 분쟁이 생길 수 있으니, 처음에는 3개월 단위나 체험권(일일권)을 먼저 이용해 보는 것을 권장합니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-11-29",
+     "slug": "yoga-pilates-studios-affordable-ko"
     }
    ]
   },
   "pause": {
-   "n": 1,
-   "marks": [3],
+   "n": 6,
+   "marks": [2,56,63,121,151,167],
    "weeks": {
-    "2026-12-20": 1
+    "2026-11-15": 1,
+    "2026-11-22": 2,
+    "2026-12-06": 1,
+    "2026-12-20": 2
    },
    "questions": {
-    "fitness-yoga-best-apparatus-pilates": 1
+    "fitness-yoga-best-apparatus-pilates": 2,
+    "yoga-pilates-studios-affordable-ko": 2,
+    "yoga-pilates-studios-overall-ko": 2
    },
    "quotes": [
+    {
+     "text": "유효기간 및 홀딩(연기) 규정: 장기권을 끊어 회당 단가를 낮췄더라도 기간 내에 다 못 쓰면 손해입니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-06",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "환불 규정과 횟수 이월, 기간 연장 조건을 꼭 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "출장, 휴가, 질병 시 기간 연장이 가능한지 확인하세요",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-06",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "수업 인원(그룹/1:1), 기구 필라테스(리포머 등) 여부, 환불 및 연장 규정을 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
     {
      "text": "예약 시스템 및 양도·환불 규정: 직장인이라면 퇴근 시간대(오후 6~9시) 예약 경쟁이 치열한지, 당일 취소나 기간 연장 규정이 합리적인지 미리 문의해야 합니다",
      "ai": "Google AI Overviews",
      "week": "2026-12-20",
+     "slug": "fitness-yoga-best-apparatus-pilates"
+    },
+    {
+     "text": "가격 구조 확인: 1:1 기준 세션 수가 늘수록 회당 단가가 내려가는 구조가 흔하므로(예: 1회 11만 원대 vs 30회 7만 원대 구간 사례), 환불·양도·홀딩 조건을 먼저 비교하는 편이 안전합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
+    {
+     "text": "장기권 결제를 재촉하지 않고 환불·휴회 조건을 명확히 안내하는지",
+     "ai": "GPT-6 Luna",
+     "week": "2026-11-15",
      "slug": "fitness-yoga-best-apparatus-pilates"
     }
    ]
   },
-  "refund": {
-   "n": 2,
-   "marks": [2,3],
+  "extra": {
+   "n": 6,
+   "marks": [12,47,57,61,97,140],
    "weeks": {
-    "2026-12-20": 2
+    "2026-11-15": 1,
+    "2026-11-22": 3,
+    "2026-11-29": 1,
+    "2026-12-13": 1
    },
    "questions": {
-    "fitness-yoga-best-apparatus-pilates": 2
+    "fitness-yoga-best-personal-training": 2,
+    "yoga-pilates-studios-affordable-ko": 4
    },
    "quotes": [
     {
-     "text": "예약 시스템 및 양도·환불 규정: 직장인이라면 퇴근 시간대(오후 6~9시) 예약 경쟁이 치열한지, 당일 취소나 기간 연장 규정이 합리적인지 미리 문의해야 합니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "text": "공개된 가격은 과거 이벤트성 자료일 수 있으므로, 현재 회차와 총액 및 유효기간을 상담 단계에서 다시 확인하는 편이 안전합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "fitness-yoga-best-personal-training"
+    },
+    {
+     "text": "검색 자료에는 ‘회당 5천 원대’라는 표현이 있지만, 실제 총액과 수업 횟수가 확인되지 않았어요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "숨은 비용: 입회비, 락커·샤워 이용료, 매트 대여비를 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "계약 전에는 수업료 외에 추가 비용과 환불 조건을 서면으로 받아보고, 가능하다면 체험 수업에서 강사의 호흡·자세 교정·운동 강도 조절 방식을 직접 비교하는 것이 안전합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-personal-training"
+    },
+    {
+     "text": "추가 비용 / 교구 대여·운동복·샤워 이용료",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    }
+   ]
+  },
+  "transfer": {
+   "n": 7,
+   "marks": [22,93,140,150,151,165,167],
+   "weeks": {
+    "2026-11-15": 1,
+    "2026-11-29": 1,
+    "2026-12-13": 1,
+    "2026-12-20": 4
+   },
+   "questions": {
+    "yoga-pilates-studios-affordable-ko": 3,
+    "fitness-yoga-best-apparatus-pilates": 2,
+    "yoga-pilates-studios-overall-ko": 2
+   },
+   "quotes": [
+    {
+     "text": "가성비만 보고 6개월~1년치를 선결제했다가 강사의 티칭이 마음에 안 들거나 예약이 하늘의 별 따기여서 남의 손에 양도(회원권 양도)하는 경우가 부지기수입니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-11-15",
+     "slug": "yoga-pilates-studios-affordable-ko"
     },
     {
      "text": "등록 전에는 유효기간·환불·양도 조건도 꼭 살펴보시고요",
      "ai": "GPT-6 Luna",
      "week": "2026-12-20",
      "slug": "fitness-yoga-best-apparatus-pilates"
+    },
+    {
+     "text": "환불·양도 규정: 이사나 일정 변경이 잦다면 중요합니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "체험 수업 제공 여부와 환불·양도 규정",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
+    {
+     "text": "예약 시스템 및 양도·환불 규정: 직장인이라면 퇴근 시간대(오후 6~9시) 예약 경쟁이 치열한지, 당일 취소나 기간 연장 규정이 합리적인지 미리 문의해야 합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "fitness-yoga-best-apparatus-pilates"
+    },
+    {
+     "text": "가격 구조 확인: 1:1 기준 세션 수가 늘수록 회당 단가가 내려가는 구조가 흔하므로(예: 1회 11만 원대 vs 30회 7만 원대 구간 사례), 환불·양도·홀딩 조건을 먼저 비교하는 편이 안전합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "yoga-pilates-studios-overall-ko"
+    }
+   ]
+  },
+  "expire": {
+   "n": 9,
+   "marks": [23,25,47,56,97,99,121,144,150],
+   "weeks": {
+    "2026-11-15": 2,
+    "2026-11-22": 2,
+    "2026-11-29": 2,
+    "2026-12-06": 1,
+    "2026-12-13": 1,
+    "2026-12-20": 1
+   },
+   "questions": {
+    "yoga-pilates-studios-affordable-ko": 5,
+    "fitness-yoga-best-personal-training": 1,
+    "yoga-pilates-studios-overall-ko": 2,
+    "fitness-yoga-best-apparatus-pilates": 1
+   },
+   "quotes": [
+    {
+     "text": "검색 자료에는 이용권 가격이 공개되지 않았으므로 회당 비용뿐 아니라 재등록 할인, 잔여 횟수, 환불 조건을 함께 확인해야 해요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-29",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "예약 시스템 : 그룹 수업의 경우 예약과 취소가 유연한지 확인해야 횟수를 소멸시키지 않습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-11-15",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "결제 전에는 환불 규정과 수강 기간 조건을 꼭 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
+    {
+     "text": "수업 인원(그룹/소그룹/1:1), 기구 유무(리포머 등), 등록 기간과 환불 규정을 미리 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "slug": "yoga-pilates-studios-overall-ko"
+    }
+   ]
+  },
+  "health": {
+   "n": 11,
+   "marks": [14,19,37,42,67,72,88,90,108,129,166],
+   "weeks": {
+    "2026-11-15": 2,
+    "2026-11-22": 3,
+    "2026-11-29": 3,
+    "2026-12-06": 1,
+    "2026-12-13": 1,
+    "2026-12-20": 1
+   },
+   "questions": {
+    "fitness-yoga-best-rehab-posture": 4,
+    "fitness-yoga-best-apparatus-pilates": 4,
+    "fitness-yoga-best-personal-training": 1,
+    "yoga-pilates-studios-overall-ko": 2
+   },
+   "quotes": [
+    {
+     "text": "허리·목 통증이나 수술 이력이 있다면 대형 그룹보다 개인레슨 상담부터 받아보는 편이 낫습니다",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-13",
+     "slug": "fitness-yoga-best-apparatus-pilates"
+    },
+    {
+     "text": "그룹 수업이면 한 반 인원과 강사가 자세를 얼마나 개별적으로 봐주는지, 개인수업이면 첫 상담에서 목표·불편 부위·운동 경험을 확인하는지 체크하세요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-11-29",
+     "slug": "fitness-yoga-best-apparatus-pilates"
+    },
+    {
+     "text": "등록 전 체형 불균형이나 통증 부위를 먼저 체크하고 프로그램을 설계해 주는 곳이 운동 효과가 높습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
+    {
+     "text": "상담할 때 증상을 설명한 뒤 평가 절차와 담당 강사 변경 조건을 구체적으로 확인하고, 가능하다면 체험 수업으로 동작 지도 수준을 살펴보는 편이 좋습니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-rehab-posture"
+    }
+   ]
+  },
+  "noshow": {
+   "n": 19,
+   "marks": [4,12,23,25,47,59,61,64,66,74,90,100,102,107,120,145,151,165,166],
+   "weeks": {
+    "2026-11-15": 4,
+    "2026-11-22": 5,
+    "2026-11-29": 4,
+    "2026-12-06": 2,
+    "2026-12-13": 1,
+    "2026-12-20": 3
+   },
+   "questions": {
+    "fitness-yoga-best-apparatus-pilates": 4,
+    "fitness-yoga-best-personal-training": 2,
+    "yoga-pilates-studios-affordable-ko": 5,
+    "yoga-pilates-studios-overall-ko": 7,
+    "fitness-yoga-best-rehab-posture": 1
+   },
+   "quotes": [
+    {
+     "text": "또한 원하는 시간대에 앱으로 쉽게 예약하고 취소할 수 있는 시스템을 갖추었는지 확인하세요",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
+    {
+     "text": "집이나 회사에서 도보 10분 이내여야 꾸준히 가게 되며, 전용 앱으로 예약·취소가 자유로운 곳이 만족도가 높습니다",
+     "ai": "Google AI Mode",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
+    {
+     "text": "특징: 전국에 지점이 많아 출퇴근길이나 집 근처에서 쉽게 다닐 수 있고, 전용 앱을 통해 예약과 취소가 자유롭습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-13",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
+    {
+     "text": "특히 장기권은 취소 가능 횟수와 환불 규정까지 포함해 비교해야 하며, 광고 가격은 특정 친구 추가나 프로모션 조건이 붙었는지 확인하는 편이 좋습니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    }
+   ]
+  },
+  "swap": {
+   "n": 20,
+   "marks": [4,8,10,12,19,35,45,47,59,81,83,85,86,88,108,112,121,133,155,166],
+   "weeks": {
+    "2026-11-15": 5,
+    "2026-11-22": 4,
+    "2026-11-29": 5,
+    "2026-12-06": 3,
+    "2026-12-13": 1,
+    "2026-12-20": 2
+   },
+   "questions": {
+    "fitness-yoga-best-apparatus-pilates": 3,
+    "fitness-yoga-best-personal-training": 10,
+    "fitness-yoga-best-rehab-posture": 4,
+    "yoga-pilates-studios-affordable-ko": 2,
+    "yoga-pilates-studios-overall-ko": 1
+   },
+   "quotes": [
+    {
+     "text": "'파격 할인'을 내세워 수개월~수년 치 등록을 유도하는 곳은 강사가 자주 바뀔 수 있으므로 주의해야 합니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-personal-training"
+    },
+    {
+     "text": "아무리 유명한 브랜드라도 해당 지점에 배정된 강사의 근속 연수와 티칭 스타일에 따라 만족도가 천차만별입니다",
+     "ai": "Google AI Mode",
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-apparatus-pilates"
+    },
+    {
+     "text": "강사 경력과 자격: 강사 수가 많은 곳보다 담당 강사가 꾸준히 지도하는 곳이 결과에 더 큰 영향을 줍니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "slug": "fitness-yoga-best-apparatus-pilates"
+    },
+    {
+     "text": "실제 등록 전에는 원하는 강사 지정 가능 여부와 초기 체형 평가 절차를 문의하는 편이 좋습니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-29",
+     "slug": "fitness-yoga-best-personal-training"
+    }
+   ]
+  },
+  "refund": {
+   "n": 26,
+   "marks": [2,12,19,21,24,47,56,59,61,63,90,93,97,99,111,127,140,141,144,150,151,157,162,163,165,167],
+   "weeks": {
+    "2026-11-15": 5,
+    "2026-11-22": 5,
+    "2026-11-29": 4,
+    "2026-12-06": 1,
+    "2026-12-13": 4,
+    "2026-12-20": 7
+   },
+   "questions": {
+    "fitness-yoga-best-apparatus-pilates": 4,
+    "fitness-yoga-best-personal-training": 3,
+    "fitness-yoga-best-rehab-posture": 3,
+    "yoga-pilates-studios-affordable-ko": 11,
+    "yoga-pilates-studios-overall-ko": 5
+   },
+   "quotes": [
+    {
+     "text": "중간에 개인 사정으로 그만두게 될 때 위약금이나 환불 분쟁이 생길 수 있으므로, 계약 전 환불 규정을 반드시 확인해야 합니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "현재 제공된 장소 정보에는 체형 평가 방식과 수업당 인원, 비용, 환불 규정이 확인되지 않아요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-rehab-posture"
+    },
+    {
+     "text": "별점보다 강사 피드백, 수업 인원, 환불·계약 관련 후기를 중점적으로 확인하는 것이 좋습니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
+    {
+     "text": "상담 단계에서 현재 불편 부위와 목표, 평가 방법, 담당 강사의 자격, 개인 수업 진행 방식, 취소 규정을 확인하면 더 적합한 센터를 고르는 데 도움이 돼요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-29",
+     "slug": "fitness-yoga-best-rehab-posture"
     }
    ]
   },
   "booking": {
-   "n": 2,
-   "marks": [0,3],
+   "n": 46,
+   "marks": [4,5,19,22,23,24,25,28,29,31,33,36,39,45,54,57,59,64,66,71,74,82,90,93,95,97,100,102,109,112,120,121,124,127,128,129,136,141,145,146,148,149,151,157,162,166],
    "weeks": {
-    "2026-12-20": 2
+    "2026-11-15": 11,
+    "2026-11-22": 8,
+    "2026-11-29": 9,
+    "2026-12-06": 5,
+    "2026-12-13": 7,
+    "2026-12-20": 6
    },
    "questions": {
-    "fitness-yoga-best-apparatus-pilates": 2
+    "fitness-yoga-best-apparatus-pilates": 13,
+    "fitness-yoga-best-rehab-posture": 5,
+    "yoga-pilates-studios-affordable-ko": 13,
+    "yoga-pilates-studios-overall-ko": 12,
+    "fitness-yoga-best-personal-training": 3
    },
    "quotes": [
     {
-     "text": "수업 인원과 예약제 여부: 소그룹이나 1:1 수업이 자세를 세밀하게 봐 주기 좋습니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "text": "예약 경쟁률 확인: 가격이 너무 저렴한 곳은 회원 수에 비해 수업이 부족해 원하는 시간대에 예약하기 어려울 수 있습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-06",
+     "slug": "yoga-pilates-studios-affordable-ko"
     },
     {
-     "text": "예약 시스템 및 양도·환불 규정: 직장인이라면 퇴근 시간대(오후 6~9시) 예약 경쟁이 치열한지, 당일 취소나 기간 연장 규정이 합리적인지 미리 문의해야 합니다",
+     "text": "예약제 및 프라이빗 환경: 1:1 전용 룸과 100% 예약제 운영 여부를 확인하면 대기나 동선 겹침 없이 집중할 수 있습니다",
      "ai": "Google AI Overviews",
-     "week": "2026-12-20",
+     "week": "2026-11-29",
+     "slug": "fitness-yoga-best-personal-training"
+    },
+    {
+     "text": "어플 예약 시스템 확인: 그룹 레슨의 경우, 예약 경쟁이 너무 치열해서 원하는 요일에 가기 힘들면 실질적인 가성비가 떨어집니다",
+     "ai": "Google AI Mode",
+     "week": "2026-11-15",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "예약 방식은 확인되지 않았으므로 방문 전 전화로 수업 신청 절차를 문의하는 편이 안전합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
      "slug": "fitness-yoga-best-apparatus-pilates"
     }
    ]
   },
-  "transfer": {
-   "n": 2,
-   "marks": [2,3],
+  "size": {
+   "n": 102,
+   "marks": [0,1,2,4,6,12,14,15,16,17,18,19,21,22,23,24,25,30,31,34,35,36,37,39,40,42,45,46,49,50,51,53,56,57,59,63,64,65,66,67,70,71,72,73,74,82,83,85,86,89,91,95,98,99,100,102,106,108,109,110,114,115,116,117,119,120,121,123,124,125,127,128,129,130,131,135,136,137,138,139,140,141,142,145,146,148,149,150,151,152,153,157,159,160,161,162,163,164,165,166,167,168],
    "weeks": {
-    "2026-12-20": 2
+    "2026-11-15": 20,
+    "2026-11-22": 20,
+    "2026-11-29": 16,
+    "2026-12-06": 14,
+    "2026-12-13": 15,
+    "2026-12-20": 17
    },
    "questions": {
-    "fitness-yoga-best-apparatus-pilates": 2
+    "fitness-yoga-best-apparatus-pilates": 29,
+    "fitness-yoga-best-personal-training": 9,
+    "fitness-yoga-best-rehab-posture": 24,
+    "yoga-pilates-studios-affordable-ko": 20,
+    "yoga-pilates-studios-overall-ko": 20
    },
    "quotes": [
     {
-     "text": "예약 시스템 및 양도·환불 규정: 직장인이라면 퇴근 시간대(오후 6~9시) 예약 경쟁이 치열한지, 당일 취소나 기간 연장 규정이 합리적인지 미리 문의해야 합니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
+     "text": "1:1 또는 소규모 클래스 제공 여부 확인 → 만족도 높은 필라테스 후기가 대부분 1:1 수업에서 나옵니다",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-15",
+     "slug": "yoga-pilates-studios-overall-ko"
+    },
+    {
+     "text": "수업 형태: 1:1 또는 소그룹(3~4명)인지, 그룹이라면 강사 대 수강생 비율이 얼마인지 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-06",
      "slug": "fitness-yoga-best-apparatus-pilates"
     },
     {
-     "text": "등록 전에는 유효기간·환불·양도 조건도 꼭 살펴보시고요",
+     "text": "그룹 수업의 경우 정원이 6:1 이하인지, 리포머 외에 캐딜락·체어·바렐 등 대기구를 고루 활용하는지 확인하는 것이 좋습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-06",
+     "slug": "fitness-yoga-best-apparatus-pilates"
+    },
+    {
+     "text": "고를 때는 체험수업에서 그룹 인원수, 강사가 동작을 얼마나 개별 교정하는지, 수업 중 기구를 실제로 얼마나 사용하는지 확인하세요",
      "ai": "GPT-6 Luna",
      "week": "2026-12-20",
      "slug": "fitness-yoga-best-apparatus-pilates"
@@ -248,158 +707,92 @@
    ]
   },
   "trial": {
-   "n": 4,
-   "marks": [0,1,2,3],
+   "n": 110,
+   "marks": [0,1,2,4,7,8,10,11,12,14,16,17,18,19,21,22,23,24,25,28,29,30,31,32,35,36,37,39,40,42,43,45,46,47,49,50,56,57,58,59,60,61,63,64,65,66,67,70,71,72,74,75,78,79,82,85,86,88,92,93,94,96,99,100,102,106,107,108,109,111,112,113,115,119,120,121,123,124,126,127,128,129,130,132,134,136,138,140,141,142,144,145,146,147,148,149,150,151,153,154,155,157,158,159,161,162,163,165,166,167],
    "weeks": {
-    "2026-12-20": 4
+    "2026-11-15": 24,
+    "2026-11-22": 23,
+    "2026-11-29": 18,
+    "2026-12-06": 14,
+    "2026-12-13": 15,
+    "2026-12-20": 16
    },
    "questions": {
-    "fitness-yoga-best-apparatus-pilates": 4
+    "fitness-yoga-best-apparatus-pilates": 26,
+    "fitness-yoga-best-personal-training": 21,
+    "fitness-yoga-best-rehab-posture": 16,
+    "yoga-pilates-studios-affordable-ko": 24,
+    "yoga-pilates-studios-overall-ko": 23
    },
    "quotes": [
     {
-     "text": "고를 때는 체험수업에서 그룹 인원수, 강사가 동작을 얼마나 개별 교정하는지, 수업 중 기구를 실제로 얼마나 사용하는지 확인하세요",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "기구 필라테스는 브랜드보다 지점별 강사·수업 인원 편차가 커서, 아래 브랜드를 후보로 보고 가까운 지점의 체험수업을 비교해 보세요",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "체험 수업 참여: 실제로 리포머 사용법을 어떻게 지도하는지 보는 것이 가장 확실합니다",
+     "text": "한 필라테스 원장은 체험 수업을 통해 내 체형에 맞는 지도를 해주는지 직접 확인해 보는 것을 추천한다고 했습니다",
      "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-personal-training"
     },
     {
-     "text": "체험 레슨(1회권) 활용하기: 장기 등록 전 반드시 1회 체험 수업을 들어보며 강사의 큐잉(동작 설명)이 이해하기 쉬운지, 자세를 세심하게 교정해 주는지 확인하는 것이 좋습니다",
+     "text": "체험 수업을 2~3곳에서 받아 보고 강사 설명과 수업 분위기를 비교하는 방법이 자료에서도 반복해서 권장됐습니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "체험 수업 활용 : 첫 방문 시 체형·움직임 평가와 수업 스타일이 본인에게 맞는지 체험 레슨으로 먼저 확인해 보세요",
      "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "week": "2026-12-06",
+     "slug": "fitness-yoga-best-personal-training"
     },
     {
-     "text": "체험 수업 활용: 대부분의 브랜드나 스튜디오에서 첫 등록 전 저렴한 비용으로 '체험 레슨'을 제공하고 있으므로, 직접 방문해 기구 컨디션과 스튜디오 분위기를 겪어본 후 결정하시는 것을 권장합니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "text": "1회 체험권(보통 1~2만 원대)을 먼저 결제해 수업 분위기와 강사의 코칭 디테일을 확인한 뒤 등록하는 것을 추천합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-06",
+     "slug": "yoga-pilates-studios-affordable-ko"
     }
    ]
   },
   "cert": {
-   "n": 5,
-   "marks": [0,1,2,3,5],
+   "n": 122,
+   "marks": [0,1,2,4,8,9,10,11,13,14,15,16,17,18,19,20,27,28,29,30,31,32,34,35,36,37,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,65,66,67,69,70,71,73,74,75,77,78,79,80,82,84,85,86,87,88,89,90,91,92,94,98,99,100,102,103,105,106,107,109,110,111,112,113,114,115,116,117,118,121,122,124,127,128,129,130,131,132,133,134,135,136,137,138,139,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,163,165,166,167],
    "weeks": {
-    "2026-12-20": 5
+    "2026-11-15": 23,
+    "2026-11-22": 25,
+    "2026-11-29": 26,
+    "2026-12-06": 15,
+    "2026-12-13": 16,
+    "2026-12-20": 17
    },
    "questions": {
-    "fitness-yoga-best-apparatus-pilates": 5
+    "fitness-yoga-best-apparatus-pilates": 30,
+    "fitness-yoga-best-personal-training": 29,
+    "fitness-yoga-best-rehab-posture": 33,
+    "yoga-pilates-studios-affordable-ko": 8,
+    "yoga-pilates-studios-overall-ko": 22
    },
    "quotes": [
     {
-     "text": "따라서 스튜디오 홈페이지에 강사 자격(해당 기구 교육 이수 여부)이 명시되어 있는지 확인하면 수업 수준을 가늠하는 데 도움이 됩니다",
+     "text": "강사 경력 및 직강 여부: 체형 불균형이나 통증 케어가 목적이라면 경력 강사 또는 원장 직강 여부를 확인하세요",
+     "ai": "Google AI Overviews",
+     "week": "2026-11-29",
+     "slug": "fitness-yoga-best-personal-training"
+    },
+    {
+     "text": "강사 자격: 해부학과 재활 지식을 체계적으로 다룬 교육을 받았는지, 강사 이력이 공개되어 있는지 확인하세요",
      "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "week": "2026-12-06",
+     "slug": "fitness-yoga-best-rehab-posture"
     },
     {
-     "text": "필라테스 강사를 선택할 때는 국제 공인 자격증 보유 여부, 실무 경력, 그리고 재활·교정 관련 자격 병행 여부를 확인하는 것이 좋습니다",
+     "text": "전문성: 강사의 경력이나 전문 자격증 보유 여부는 운동 효과에 큰 영향을 미치므로 확인하는 것이 중요합니다",
      "ai": "Naver AI Briefing",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "week": "2026-11-29",
+     "slug": "yoga-pilates-studios-affordable-ko"
     },
     {
-     "text": "자체 지도자 교육 협회를 운영하고 연차별 인증 강사 제도를 두고 있어 강사진의 상향 평준화가 잘 되어 있습니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "장점: 물리치료사 출신이거나 국제 공인 자격증(STOTT 등)을 보유한 고경력 전문 강사진 비율이 높습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "기구 필라테스는 지점 수와 접근성, 강사진의 전문성, 그리고 수강료와 수업 정원 등 어떤 기준을 우선시하느냐에 따라 가장 잘 맞는 브랜드가 달라집니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "기구 필라테스를 잘하는 스튜디오를 추천받으시려면, 스튜디오의 특징과 강사의 전문성, 그리고 어떤 목표를 가지고 운동하시는지에 따라 적합한 곳이 달라질 수 있습니다",
-     "ai": "Naver AI Briefing",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "강사의 자격증 확인: 단기 주말 자격증 보다는 PMA(미국필라테스협회) 인증이나 국제 공인 3대 협회(STOTT, BASI, Balanced Body 등)의 정규 자격증을 보유한 강사인지 확인하는 것이 좋습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    }
-   ]
-  },
-  "size": {
-   "n": 5,
-   "marks": [0,1,2,3,5],
-   "weeks": {
-    "2026-12-20": 5
-   },
-   "questions": {
-    "fitness-yoga-best-apparatus-pilates": 5
-   },
-   "quotes": [
-    {
-     "text": "1:1 개인 레슨부터 1:6 그룹 레슨까지 운영하며, 본사에서 직접 강사진 교육과 한국인 체형에 맞춘 기구 관리를 진행합니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "수업 인원 및 기구 구성 확인하기: 그룹 레슨의 경우 4:1~6:1 소수정예인지, 리포머 외에 캐딜락·체어·바렐 등 다양한 대기구를 골고루 사용하는지 살펴보세요",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "전국적으로 지점 수가 많아 집이나 직장 근처에서 찾기 쉽고, 1:6 소규모 그룹 레슨 위주로 가성비 있게 꾸준히 운동하기 좋은 브랜드입니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "그룹 수업 인원: 소그룹(4:1 ~ 6:1)일수록 강사가 자세를 꼼꼼히 봐줄 수 있으므로, 대형 그룹(8:1 이상)보다는 인원이 적은 곳이 초보자에게 유리합니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "중형 소그룹 스튜디오 / 4 ~ 6명 그룹 수업, 리포머와 매트 병행 / 가성비와 개인 맞춤성의 균형을 원하는 직장인",
-     "ai": "Naver AI Briefing",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "소형 전문 스튜디오 / 1:1 또는 1:2 프라이빗 수업 중심, 기구 집중 활용 / 체형 교정 및 자세 교정 집중 희망자",
-     "ai": "Naver AI Briefing",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "고를 때는 체험수업에서 그룹 인원수, 강사가 동작을 얼마나 개별 교정하는지, 수업 중 기구를 실제로 얼마나 사용하는지 확인하세요",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
-    },
-    {
-     "text": "선호 수업 형태 (1:1 개인 레슨 / 1:2 듀엣 / 4~6인 소규모 그룹)",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "fitness-yoga-best-apparatus-pilates"
+     "text": "차량 방문이 필요하다면 편리하지만, 상담 전에 실제 수업 형태와 담당 강사의 경력을 확인하는 편이 좋아요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-29",
+     "slug": "fitness-yoga-best-rehab-posture"
     }
    ]
   }

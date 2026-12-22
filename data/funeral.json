@@ -1,54 +1,68 @@
 {
  "source": "GenRank.com API v2, GET /questions/{slug}/results?language=ko&week={측정 주}",
- "responses": 2,
+ "responses": 18,
  "made": "scripts/collect.mjs가 위 응답의 답 원문을 세어 만든 파일. 손으로 고치지 않는다",
  "field": "funeral",
  "weeks": [
+  "2026-11-15",
+  "2026-11-22",
+  "2026-11-29",
+  "2026-12-06",
+  "2026-12-13",
   "2026-12-20"
  ],
- "answers": 12,
- "named": 0,
+ "answers": 113,
+ "asked": 13,
+ "named": 1,
+ "fees": [],
  "byWeek": {
-  "2026-12-20": 12
+  "2026-11-15": 22,
+  "2026-11-22": 22,
+  "2026-11-29": 22,
+  "2026-12-06": 16,
+  "2026-12-13": 16,
+  "2026-12-20": 15
  },
  "cells": {
-  "2026-12-20": [6,6]
+  "2026-11-15": [7,7,8],
+  "2026-11-22": [7,7,8],
+  "2026-11-29": [7,7,8],
+  "2026-12-06": [4,6,6],
+  "2026-12-13": [4,6,6],
+  "2026-12-20": [4,5,6]
  },
  "byAI": {
-  "Claude Haiku 5.5": 2,
-  "Gemini 3.5 Flash-Lite": 2,
-  "GPT-6 Luna": 2,
-  "Google AI Overviews": 2,
-  "Naver AI Tab": 2,
-  "Naver AI Briefing": 2
+  "Claude Haiku 5.5": 18,
+  "Gemini 3.5 Flash-Lite": 18,
+  "Microsoft Copilot": 9,
+  "Google AI Mode": 9,
+  "Google AI Overviews": 18,
+  "Naver AI Tab": 15,
+  "Naver AI Briefing": 18,
+  "GPT-6 Luna": 8
+ },
+ "until": {
+  "Microsoft Copilot": "2026-11-29",
+  "Google AI Mode": "2026-11-29"
  },
  "questions": [
   {
+   "slug": "care-funeral-best-general",
+   "text": "시설 좋은 장례식장 추천해 줘",
+   "answers": 33
+  },
+  {
    "slug": "care-funeral-transactional-general",
    "text": "비용 저렴한 공공 장례식장 추천해 줘",
-   "answers": 6
+   "answers": 38
   },
   {
    "slug": "care-funeral-transactional-simple-funeral",
    "text": "무빈소 장례 비용 합리적인 업체 추천해 줘",
-   "answers": 6
+   "answers": 42
   }
  ],
  "words": {
-  "flowers": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "food": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
   "leftover": {
    "n": 0,
    "marks": [],
@@ -63,42 +77,337 @@
    "questions": {},
    "quotes": []
   },
-  "cancel": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "receipt": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "schedule": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "sangjo": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "hours": {
+  "flowers": {
    "n": 1,
-   "marks": [4],
+   "marks": [84],
    "weeks": {
+    "2026-12-13": 1
+   },
+   "questions": {
+    "care-funeral-best-general": 1
+   },
+   "quotes": []
+  },
+  "tip": {
+   "n": 4,
+   "marks": [79,84,89,104],
+   "weeks": {
+    "2026-12-06": 1,
+    "2026-12-13": 2,
     "2026-12-20": 1
    },
    "questions": {
+    "care-funeral-transactional-simple-funeral": 1,
+    "care-funeral-best-general": 1,
+    "care-funeral-transactional-general": 2
+   },
+   "quotes": [
+    {
+     "text": "장례 현장에서 지도사나 운구 인력이 추가 수고비를 요구하지 않고, 쓰지 않은 용품 비용을 정산 시 차감해 주는 곳인지 계약 전 확인해야 합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-06",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "일반 대형병원이나 사설 장례식장 대비 빈소 사용료가 절반 수준으로 저렴하며, 부당 요금이나 촌지 요구 없이 투명한 정찰제로 운영됩니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "촌지 없는 투명한 운영과 빈소 내 디지털 방명록·화장장 예약 시스템을 제공하지만, 일반 장례식장 대비 빈소 임대료와 식대가 높은 편입니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-13",
+     "slug": "care-funeral-best-general"
+    },
+    {
+     "text": "노잣돈·수고비 요구 금지 약관 확인.",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-06",
+     "slug": "care-funeral-transactional-simple-funeral"
+    }
+   ]
+  },
+  "sangjo": {
+   "n": 4,
+   "marks": [18,34,36,73],
+   "weeks": {
+    "2026-11-15": 1,
+    "2026-11-22": 2,
+    "2026-12-06": 1
+   },
+   "questions": {
+    "care-funeral-transactional-simple-funeral": 2,
+    "care-funeral-transactional-general": 2
+   },
+   "quotes": [
+    {
+     "text": "상조 상품을 이용한다면 장례식장 사용료와 별도로 결제되는 항목이 무엇인지 확인해야 전체 비용을 정확히 비교할 수 있습니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "기존 상조 가입자: 이미 상조에 가입해 있다면 남는 금액은 못 돌려 받는 손해가 생길 수 있으니 해지·환급 조건을 먼저 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "특징: 전국 장례식장별 무빈소 비용 견적을 투명하게 비교할 수 있고, 불필요한 상조 품목을 미리 빼고 조율이 가능합니다",
+     "ai": "Google AI Mode",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "공공 장례식장은 시설 이용료가 저렴하지만, 식대나 상조 용품은 외부 상조회사(후불제 상조 등)를 연계할지 장례식장 직영을 이용할지에 따라 총액이 달라집니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-06",
+     "slug": "care-funeral-transactional-general"
+    }
+   ]
+  },
+  "food": {
+   "n": 7,
+   "marks": [9,13,21,35,53,57,75],
+   "weeks": {
+    "2026-11-15": 3,
+    "2026-11-22": 1,
+    "2026-11-29": 2,
+    "2026-12-06": 1
+   },
+   "questions": {
+    "care-funeral-transactional-general": 6,
+    "care-funeral-transactional-simple-funeral": 1
+   },
+   "quotes": [
+    {
+     "text": "장례식장 계약 시 음식 단가표를 상세히 확인하고, 외부 음식 반입 가능 여부를 확인하여 음식비를 절감할 수 있습니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-06",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "음식비는 장례비에서 큰 비중을 차지하므로, 외부 음식 반입 가능 여부를 확인하고 필수 메뉴 위주로 구성하는 것이 절감에 도움이 됩니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "공공 장례식장 외에도, 장례 비용을 절감하기 위해 무빈소 장례를 선택하거나 외부 음식 반입 가능 여부를 확인하는 등의 방법이 있습니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "장례식장 외에도 음식비 절감을 위해 외부 음식 반입 가능 여부를 확인하거나, 불필요한 고급 메뉴를 제외하는 협상을 시도하는 것이 비용 절감에 효과적입니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "비용 절감 팁: 장례지도사 1명으로 충분할 수 있으며, 상복을 직접 준비하거나 비조리 음식을 외부에서 저렴하게 구매하는 것이 비용 절감에 도움이 될 수 있습니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "과일·음료 등은 외부 구매가 더 저렴한 경우 많음",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "음식·장례용품은 외부 구매 가능 여부 확인",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "음식 외부 반입 가능 여부",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-general"
+    }
+   ]
+  },
+  "helper": {
+   "n": 7,
+   "marks": [18,42,64,92,93,95,106],
+   "weeks": {
+    "2026-11-15": 1,
+    "2026-11-22": 1,
+    "2026-11-29": 1,
+    "2026-12-13": 3,
+    "2026-12-20": 1
+   },
+   "questions": {
+    "care-funeral-transactional-simple-funeral": 6,
     "care-funeral-transactional-general": 1
+   },
+   "quotes": [
+    {
+     "text": "무빈소는 조문객이 없으므로 상복 대여나 도우미 인력, 제단 꽃장식 등이 완전히 빠지거나 최소화된 상품인지 꼭 확인하세요",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "미사용 품목 차감 확인: 무빈소는 빈소를 안 차리기 때문에 제단꽃, 도우미 비용, 접객용품 등이 빠집니다",
+     "ai": "Google AI Mode",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "이 사이트는 접객 도우미는 처음부터 포함하지 않고, 수의처럼 쓰지 않은 품목은 정산 때 공제한다고 밝히고 있습니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "준비한 수의를 사용하거나 접객 도우미·운구 차량을 쓰지 않을 때 항목별 공제 금액을 적용한다고 안내합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "장례식장 선택 시에는 빈소 사용료, 음식 비용, 장의용품 및 인력 서비스 비용 등 각 항목별 견적을 꼼꼼히 비교하고 불필요한 지출을 확인하는 것이 중요합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "특징: 빈소를 차리지 않는 특성에 맞춰 도우미, 상복, 접객 관련 비용을 완전히 배제하고 고인 이송, 안치, 염습, 화장 절차 지원에 집중한 실속형 구성을 제공합니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "가족 중 성인 남성이 부족하다면 발인 시 관을 운구할 전문 인력(운구 도우미)이 기본 포함인지, 추가 비용(인당 약 10만 원 내외)이 발생하는지 미리 문의해야 합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-simple-funeral"
+    }
+   ]
+  },
+  "schedule": {
+   "n": 8,
+   "marks": [7,17,29,38,39,56,58,63],
+   "weeks": {
+    "2026-11-15": 2,
+    "2026-11-22": 3,
+    "2026-11-29": 3
+   },
+   "questions": {
+    "care-funeral-transactional-general": 3,
+    "care-funeral-transactional-simple-funeral": 5
+   },
+   "quotes": [
+    {
+     "text": "음식비는 조문객 수에 따라 가장 큰 비중을 차지하므로, 장례 기간과 식사 규모를 미리 정하면 비용을 줄일 수 있습니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "지역별 장례식장 및 공설 시설 연계: 장례식장 안치실·입관실 이용료와 화장장 예약 가능 일정에 따라 총액과 일정이 달라집니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "무빈소는 사망 후 24시간이 지나야 화장할 수 있어 보통 최소 1박 2일이며, 화장장 예약에 따라 2박 3일이 될 수 있습니다",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "표준약관상 12시간 이내는 시간 단위로, 12시간을 넘으면 24시간 단위로 계산하므로, 입관 시각과 발인 시각을 기준으로 계산해 보세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "안치 일수 줄이기: 안치료는 하루 단위로 계산되므로 일정을 짧게 잡는 게 유리합니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "지역·화장장 예약에 따라 일정이 1박 2일~2박 3일로 달라짐",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "화장장 예약 시간(일정이 1박 2일~2박 3일로 달라짐)",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "장례 일정 / 입관·발인 시각과 준비 기간",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-general"
+    }
+   ]
+  },
+  "receipt": {
+   "n": 9,
+   "marks": [14,24,37,38,41,60,79,94,95],
+   "weeks": {
+    "2026-11-15": 1,
+    "2026-11-22": 4,
+    "2026-11-29": 1,
+    "2026-12-06": 1,
+    "2026-12-13": 2
+   },
+   "questions": {
+    "care-funeral-transactional-simple-funeral": 8,
+    "care-funeral-best-general": 1
+   },
+   "quotes": [
+    {
+     "text": "상조 서비스비, 안치·입관실 비용, 화장료를 각각 나눠서 적어 주시고, 추가될 수 있는 비용도 알려 주세요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "상조비, 안치·입관실, 이송·운구, 화장료를 각각 나눈 총액 견적과 추가금 조건을 문자로 보내 주세요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "추가 요금 항목 점검: 의전 인력, 관·수의 등급, 운구 거리 등 현장 추가 청구 항목이 계약서·견적서에 명확히 기재되어 있는지 비교해 보세요",
+     "ai": "Google AI Overviews",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "안치·시설 사용료, 추모식 공간, 관 또는 화장 관련 비용, 꽃·사진, 음식, 차량, 초과 시간, 세금과 환불 조건을 각각 적어 달라고 하십시오.",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "slug": "care-funeral-best-general"
+    }
+   ]
+  },
+  "hours": {
+   "n": 11,
+   "marks": [7,11,33,51,53,58,73,86,87,93,105],
+   "weeks": {
+    "2026-11-15": 2,
+    "2026-11-22": 1,
+    "2026-11-29": 3,
+    "2026-12-06": 1,
+    "2026-12-13": 3,
+    "2026-12-20": 1
+   },
+   "questions": {
+    "care-funeral-transactional-general": 9,
+    "care-funeral-transactional-simple-funeral": 2
    },
    "quotes": [
     {
@@ -108,89 +417,184 @@
      "slug": "care-funeral-transactional-general"
     },
     {
-     "text": "안치료는 24시간 기준 7만 2천 원이고, 직영 입관실은 염습료를 포함해 35만 원이에요",
-     "ai": "Naver AI Tab",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    }
-   ]
-  },
-  "tip": {
-   "n": 1,
-   "marks": [3],
-   "weeks": {
-    "2026-12-20": 1
-   },
-   "questions": {
-    "care-funeral-transactional-general": 1
-   },
-   "quotes": [
+     "text": "단, 고인을 모시는 안치실 비용과 입관을 진행하는 입관실 비용, 그리고 안치 일수에 따른 관리 비용은 발생합니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
     {
-     "text": "고양시 일산동구 내 가격 공개 시설 중 빈소 비용이 약 81만 원대로 가장 저렴한 편에 속하며, 공단 직영이라 바가지요금이나 촌지 요구 없이 투명하게 운영됩니다",
+     "text": "공공 장례식장이라도 빈소 크기와 위치에 따라 하루(24시간) 기준 빈소 사용료 차이가 있습니다",
      "ai": "Google AI Overviews",
-     "week": "2026-12-20",
+     "week": "2026-12-06",
      "slug": "care-funeral-transactional-general"
     },
     {
-     "text": "장점 / 투명한 정찰제, 촌지 요구 없음, 저렴한 안치·빈소료 / 대형 빈소 보유, 24시간 편의시설 완비",
+     "text": "참고: 위 금액은 기본 소형 빈소 기준이며, 평형 및 입실 시간에 따라 달라질 수 있습니다",
      "ai": "Google AI Overviews",
-     "week": "2026-12-20",
+     "week": "2026-11-15",
      "slug": "care-funeral-transactional-general"
     }
    ]
   },
-  "helper": {
-   "n": 1,
-   "marks": [5],
+  "cancel": {
+   "n": 15,
+   "marks": [12,17,20,21,24,31,34,36,37,56,58,61,62,76,107],
    "weeks": {
+    "2026-11-15": 4,
+    "2026-11-22": 5,
+    "2026-11-29": 4,
+    "2026-12-06": 1,
     "2026-12-20": 1
    },
    "questions": {
-    "care-funeral-transactional-general": 1
+    "care-funeral-transactional-general": 4,
+    "care-funeral-transactional-simple-funeral": 10,
+    "care-funeral-best-general": 1
    },
    "quotes": [
     {
-     "text": "장례식장 선택 시에는 빈소 사용료, 음식 비용, 장의용품 및 인력 서비스 비용 등 각 항목별 견적을 꼼꼼히 비교하고 불필요한 지출을 확인하는 것이 중요합니다",
+     "text": "계약 조건 확인: 해지 시 환불 규정, 후불제인지 선불제인지, 상조 회사의 등록 여부를 확인하시기 바랍니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "상조 계약 방식: 선납형인지 후불제인지, 중도 해지나 환급 조건이 어떤지 계약 전에 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "총액만 듣기보다 빈소·장례품·음식·운구·부가 서비스를 분리한 견적서를 요청하고, 계약 전 취소 규정과 추가 요금을 확인하는 편이 안전해요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "따라서 후불제라는 설명만 믿기보다 계약서의 취소·환급 조건을 확인하는 편이 좋아요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    }
+   ]
+  },
+  "cremation": {
+   "n": 15,
+   "marks": [11,15,17,18,36,39,54,59,62,63,84,86,87,93,108],
+   "weeks": {
+    "2026-11-15": 4,
+    "2026-11-22": 2,
+    "2026-11-29": 4,
+    "2026-12-13": 4,
+    "2026-12-20": 1
+   },
+   "questions": {
+    "care-funeral-transactional-general": 4,
+    "care-funeral-transactional-simple-funeral": 10,
+    "care-funeral-best-general": 1
+   },
+   "quotes": [
+    {
+     "text": "일정 확인: 임종 후 화장 시설 이용 규정과 화장장 예약 상황에 따라 진행 일수가 결정됩니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "장점: 장례식장별 안치실·입관실 비용과 화장장 예약 정보, 예상 총비용을 투명한 정찰제로 미리 비교해 줍니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "여기에 장례식장 안치실 사용료(2박 3일), 입관실 사용료, 청소비, 화장장 예약비, 유골함 비용이 별도로 발생하므로, 전체 합산 금액이 얼마인지 사전에 견적을 받아야 합니다",
+     "ai": "Google AI Mode",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "상조에 가입하지 않고 장례식장과 화장장을 직접 예약하는 방법도 있습니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-simple-funeral"
+    }
+   ]
+  },
+  "goods": {
+   "n": 17,
+   "marks": [9,10,18,19,21,28,53,59,61,62,64,77,100,106,107,110,111],
+   "weeks": {
+    "2026-11-15": 5,
+    "2026-11-22": 1,
+    "2026-11-29": 5,
+    "2026-12-06": 1,
+    "2026-12-20": 5
+   },
+   "questions": {
+    "care-funeral-transactional-general": 4,
+    "care-funeral-transactional-simple-funeral": 11,
+    "care-funeral-best-general": 2
+   },
+   "quotes": [
+    {
+     "text": "준비해 둔 수의가 있거나 리무진 대신 일반 운구차를 이용할 때 해당 금액을 차감해 주는 업체인지 확인하는 것이 유리합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "수의 등급 변경, 꽃장식 추가, 리무진 추가 등 불필요한 옵션을 강요하지 않고 정직하게 실비로 진행하는지 계약 전 확인하세요",
+     "ai": "Google AI Mode",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "시설 사용료 외에 음식값, 장례용품 강매 여부 등을 사전에 확인하는 것이 좋습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-funeral-best-general"
+    },
+    {
+     "text": "장례 비용을 절감하는 방법으로는 소규모 가족장을 고려하거나, 유골함이나 수의 등을 외부에서 직접 구매하는 방법 등이 있습니다",
      "ai": "Naver AI Briefing",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-general"
     }
    ]
   },
-  "cremation": {
-   "n": 1,
-   "marks": [7],
-   "weeks": {
-    "2026-12-20": 1
-   },
-   "questions": {
-    "care-funeral-transactional-simple-funeral": 1
-   },
-   "quotes": [
-    {
-     "text": "장점: 장례식장별 안치실·입관실 비용과 화장장 예약 정보, 예상 총비용을 투명한 정찰제로 미리 비교해 줍니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    }
-   ]
-  },
   "altar": {
-   "n": 2,
-   "marks": [3,7],
+   "n": 17,
+   "marks": [10,12,17,18,31,43,53,56,61,62,64,76,78,93,95,104,108],
    "weeks": {
+    "2026-11-15": 4,
+    "2026-11-22": 2,
+    "2026-11-29": 5,
+    "2026-12-06": 2,
+    "2026-12-13": 2,
     "2026-12-20": 2
    },
    "questions": {
-    "care-funeral-transactional-general": 1,
-    "care-funeral-transactional-simple-funeral": 1
+    "care-funeral-transactional-general": 6,
+    "care-funeral-transactional-simple-funeral": 11
    },
    "quotes": [
     {
-     "text": "유의사항 / 빈소 수가 적어 성수기(환절기·겨울)에는 공실 확인 필수 / 식대 및 제단 꽃장식 등 부대비용 단가가 높음",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
+     "text": "장례식장 자체 요금은 저렴해도, 연계된 상조업체나 매점(음식·제단꽃 등)에서 비용이 추가로 발생할 수 있습니다",
+     "ai": "Google AI Mode",
+     "week": "2026-11-15",
      "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "무빈소 장례는 조문객 접객실과 제단을 생략하여 일반 장례에 비해 경제적 부담이 줄어드는 간소화된 형태입니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "한 자료는 수의, 관, 꽃 장식의 실제 원가와 시중 판매가의 차이가 크다고 지적합니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "slug": "care-funeral-transactional-simple-funeral"
     },
     {
      "text": "불필요한 품목 공제: 무빈소이므로 대형 버스나 과도한 제단 장식 등이 필요 없습니다",
@@ -200,69 +604,20 @@
     }
    ]
   },
-  "goods": {
-   "n": 4,
-   "marks": [5,6,9,10],
-   "weeks": {
-    "2026-12-20": 4
-   },
-   "questions": {
-    "care-funeral-transactional-general": 1,
-    "care-funeral-transactional-simple-funeral": 3
-   },
-   "quotes": [
-    {
-     "text": "장례 비용을 절감하는 방법으로는 소규모 가족장을 고려하거나, 유골함이나 수의 등을 외부에서 직접 구매하는 방법 등이 있습니다",
-     "ai": "Naver AI Briefing",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    },
-    {
-     "text": "경황이 없는 유족에게 현장에서 수의나 관 등급을 높이도록 유도하는 업체를 피해야 합니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "평상복 입관도 가능하다고 합니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    }
-   ]
-  },
-  "paytime": {
-   "n": 4,
-   "marks": [6,7,9,10],
-   "weeks": {
-    "2026-12-20": 4
-   },
-   "questions": {
-    "care-funeral-transactional-simple-funeral": 4
-   },
-   "quotes": [
-    {
-     "text": "상조 계약 방식: 선납형인지 후불제인지, 중도 해지나 환급 조건이 어떤지 계약 전에 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "특징: 선불식 상조와 달리 미리 돈을 내지 않고 장례가 끝난 뒤 비용을 지불하는 합리적인 후불제 상조사들입니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    }
-   ]
-  },
   "unused": {
-   "n": 4,
-   "marks": [6,7,8,9],
+   "n": 29,
+   "marks": [15,16,17,18,19,20,36,37,38,40,42,43,56,59,60,62,64,65,76,78,79,92,93,94,107,108,109,110,111],
    "weeks": {
-    "2026-12-20": 4
+    "2026-11-15": 6,
+    "2026-11-22": 6,
+    "2026-11-29": 6,
+    "2026-12-06": 3,
+    "2026-12-13": 3,
+    "2026-12-20": 5
    },
    "questions": {
-    "care-funeral-transactional-simple-funeral": 4
+    "care-funeral-transactional-simple-funeral": 28,
+    "care-funeral-transactional-general": 1
    },
    "quotes": [
     {
@@ -272,48 +627,90 @@
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
+     "text": "특히 며칠장 기준인지, 차량 이동거리 초과료, 미사용 품목 공제, 연장 시 추가금, 식장에 직접 내는 비용을 확인하세요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "후불제 상조 서비스를 이용하면 장례가 끝난 후 실제 사용 내역만 정산하므로 초기 비용 부담을 줄일 수 있습니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
      "text": "사용하지 않은 일부 품목은 공제한다고 안내해, 우선 비교 견적을 받아보기 좋습니다",
      "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "제공되는 품목 중 쓰지 않는 것은 빼고 비용을 차감(공제)해 주는지가 합리성의 핵심입니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "장점: 무빈소 장례 시 발생하는 장례식장 비용(안치실, 입관실 등)에 상조사 마진을 붙이지 않고 투명하게 안내하며, 사용하지 않는 품목에 대해서는 100% 공제나 유연한 변경 시스템을 갖추고 있습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "정찰제 및 미사용 공제 조건.",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "불필요한 품목 공제: 무빈소이므로 대형 버스나 과도한 제단 장식 등이 필요 없습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-simple-funeral"
     }
    ]
   },
-  "meals": {
-   "n": 6,
-   "marks": [0,3,4,5,7,8],
+  "paytime": {
+   "n": 31,
+   "marks": [14,17,18,19,20,36,39,40,41,42,43,56,58,59,61,62,64,65,76,77,79,81,92,93,95,96,97,107,108,110,111],
    "weeks": {
-    "2026-12-20": 6
+    "2026-11-15": 5,
+    "2026-11-22": 6,
+    "2026-11-29": 7,
+    "2026-12-06": 4,
+    "2026-12-13": 5,
+    "2026-12-20": 4
    },
    "questions": {
-    "care-funeral-transactional-general": 4,
-    "care-funeral-transactional-simple-funeral": 2
+    "care-funeral-transactional-simple-funeral": 30,
+    "care-funeral-transactional-general": 1
    },
    "quotes": [
+    {
+     "text": "일부 업체는 후불제 방식으로 장례를 마친 후 정산하는 방식을 제공하며, 24시간 출동 서비스를 운영하기도 합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "특징: 선불식 상조와 달리 미리 돈을 내지 않고 장례가 끝난 뒤 비용을 지불하는 합리적인 후불제 상조사들입니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "장점: 가입 절차 없이 후불제로 이용할 수 있고, 이송부터 화장장까지 담당 장례지도사가 동행한다고 안내합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "특징: 사전에 미리 돈을 내는 선불식 상조와 달리, 장례가 끝난 뒤 실제로 이용한 서비스만큼만 결제하는 후불제 방식입니다",
+     "ai": "Google AI Mode",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    }
+   ]
+  },
+  "meals": {
+   "n": 50,
+   "marks": [6,7,9,10,11,12,13,17,23,28,29,30,31,33,34,35,40,41,44,47,50,51,54,56,57,59,61,63,65,66,72,73,74,75,77,79,80,82,84,86,88,89,100,101,102,104,105,106,108,109],
+   "weeks": {
+    "2026-11-15": 8,
+    "2026-11-22": 10,
+    "2026-11-29": 11,
+    "2026-12-06": 8,
+    "2026-12-13": 5,
+    "2026-12-20": 8
+   },
+   "questions": {
+    "care-funeral-best-general": 11,
+    "care-funeral-transactional-general": 27,
+    "care-funeral-transactional-simple-funeral": 12
+   },
+   "quotes": [
+    {
+     "text": "상조 가격이 저렴해도 빈소와 음식비가 높으면 총액이 커질 수 있으니, 계약 전에 장례식장 사용료를 따로 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "slug": "care-funeral-transactional-general"
+    },
     {
      "text": "다만 빈소료 외에 안치료와 음식·장례용품 비용 등이 추가되므로, 계약 전 포함 항목과 감면 조건을 확인하는 편이 좋아요",
      "ai": "Naver AI Tab",
@@ -321,58 +718,77 @@
      "slug": "care-funeral-transactional-general"
     },
     {
-     "text": "빈소료가 낮아도 안치료, 입관료, 음식값, 장례용품, 운구비가 따로 붙으면 총액은 달라질 수 있어요",
+     "text": "비용을 비교할 때는 장례식장 대관료와 빈소 이용료, 음식·제사 용품 비용을 각각 확인해 보세요",
      "ai": "Naver AI Tab",
-     "week": "2026-12-20",
+     "week": "2026-12-06",
      "slug": "care-funeral-transactional-general"
     },
     {
-     "text": "보훈병원처럼 시설 이용료만 감면되고 음식비 등을 합치면 전체 비용이 꼭 낮아지지는 않는 경우도 있으니, 전체 견적으로 비교하세요",
+     "text": "실제 방문 전에는 빈소 실 수, 접객실, 주차, 안치 시설, 가격(특히 빈소 사용료와 식대)을 직접 전화해 확인하시는 것을 권합니다",
      "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    },
+     "week": "2026-11-29",
+     "slug": "care-funeral-best-general"
+    }
+   ]
+  },
+  "car": {
+   "n": 50,
+   "marks": [8,9,12,14,15,16,18,19,20,21,31,34,37,38,39,40,41,42,43,53,58,59,60,61,62,63,64,65,71,76,77,78,79,80,81,85,87,90,92,93,94,95,96,104,105,107,108,109,110,111],
+   "weeks": {
+    "2026-11-15": 10,
+    "2026-11-22": 9,
+    "2026-11-29": 9,
+    "2026-12-06": 7,
+    "2026-12-13": 8,
+    "2026-12-20": 7
+   },
+   "questions": {
+    "care-funeral-transactional-general": 11,
+    "care-funeral-transactional-simple-funeral": 38,
+    "care-funeral-best-general": 1
+   },
+   "quotes": [
     {
-     "text": "계약 전에는 예상 조문객 수에 맞는 빈소를 고르고, 음식과 장례용품을 필요한 만큼만 주문하세요",
-     "ai": "Naver AI Tab",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    },
-    {
-     "text": "무빈소장이나 2일장으로 빈소 기간을 줄이면 빈소 사용료와 식비를 아낄 수 있습니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    },
-    {
-     "text": "불필요한 빈소 대여료와 접객 식대 비용을 아낄 수 있어 경제적 부담이 적습니다",
+     "text": "우리 가족이 원하는 필수 품목(리무진 제공 거리, 수의 포함 여부 등)이 패키지에 잘 포함되어 있는지 확인하세요",
      "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
+     "week": "2026-12-06",
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "다만 빈소·식대·화장비·장지 비용은 별도입니다",
+     "text": "포함 품목 확인: 수의·관·유골함·염습·운구 차량·장례지도사·이송 차량이 포함되는지 견적서에 명시해야 해요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "상품 가격에 안치실, 입관실, 화장장 이용료, 운구 차량, 수의, 관, 유골함이 포함되는지 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "특히 관내·관외 화장료, 고인 이송 거리, 차량 운행 거리, 일정 연장 비용을 확인하면 예상 밖 지출을 줄이는 데 도움이 됩니다",
      "ai": "GPT-6 Luna",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "장례식장 선택 시에는 빈소 사용료, 음식 비용, 장의용품 및 인력 서비스 비용 등 각 항목별 견적을 꼼꼼히 비교하고 불필요한 지출을 확인하는 것이 중요합니다",
-     "ai": "Naver AI Briefing",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
     }
    ]
   },
   "discount": {
-   "n": 6,
-   "marks": [0,1,3,4,6,8],
+   "n": 55,
+   "marks": [7,8,9,10,11,12,13,15,18,19,20,29,30,31,32,33,34,35,36,37,38,41,50,51,52,53,54,55,58,60,63,64,70,71,73,76,77,78,79,80,86,87,89,91,92,95,96,102,103,104,105,107,109,110,111],
    "weeks": {
-    "2026-12-20": 6
+    "2026-11-15": 11,
+    "2026-11-22": 11,
+    "2026-11-29": 10,
+    "2026-12-06": 8,
+    "2026-12-13": 7,
+    "2026-12-20": 8
    },
    "questions": {
-    "care-funeral-transactional-general": 4,
-    "care-funeral-transactional-simple-funeral": 2
+    "care-funeral-transactional-general": 30,
+    "care-funeral-transactional-simple-funeral": 24,
+    "care-funeral-best-general": 1
    },
    "quotes": [
     {
@@ -382,115 +798,54 @@
      "slug": "care-funeral-transactional-general"
     },
     {
-     "text": "특히 관내·관외 화장료, 고인 이송 거리, 차량 운행 거리, 일정 연장 비용을 확인하면 예상 밖 지출을 줄이는 데 도움이 됩니다",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "감면 조건으로 주소지 요건이나 증빙서류가 붙는 경우가 많으니 계약 전에 반드시 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    },
-    {
-     "text": "성남: 성남시장례식장은 성남시민(사망일 기준 6개월 이상 거주)에게 빈소 사용료의 50%를 감면해 줍니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    },
-    {
-     "text": "해당 지역 주민(관내 주민)일 경우 빈소 사용료를 대폭 감면(최대 50% 이상 혹은 파격적인 할인가)받는 경우가 많습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    },
-    {
-     "text": "창녕군: 창녕군민은 시설 사용료 감면 혜택을 받을 수 있고, 국가유공자, 기초생활수급자 등은 추가 감면 대상이 될 수 있습니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    },
-    {
-     "text": "전국 공설 화장장은 관내 10만~16만 원, 관외 50만~100만 원 수준으로 안내되어 있습니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "기초생활수급자는 안치료가 전액 감면되고, 국가유공자와 배우자는 안치료가 전액 감면됩니다",
+     "text": "장례식장 사용료에는 안치실과 입관실 이용료가 포함되는지, 화장료는 지역과 감면 조건에 따라 얼마인지 확인하는 게 좋아요",
      "ai": "Naver AI Tab",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    }
-   ]
-  },
-  "car": {
-   "n": 7,
-   "marks": [3,4,6,7,8,9,10],
-   "weeks": {
-    "2026-12-20": 7
-   },
-   "questions": {
-    "care-funeral-transactional-general": 2,
-    "care-funeral-transactional-simple-funeral": 5
-   },
-   "quotes": [
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
     {
-     "text": "위 업체 중 2~3곳에 같은 조건(고인 거주지, 안치 일수, 운구 거리)으로 견적을 요청하세요",
+     "text": "화장비 지역 차이: 화장비용은 관내(10-12만원)와 관외(100만원)가 10배이상 차이나므로 고인의 주소지를 꼭 확인해야 합니다",
      "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
+     "week": "2026-11-22",
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "다만 다른 구 이송은 추가금이 생길 수 있고, 진행 가능한 장례식장도 확인해야 합니다",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "안치실·입관실 사용료, 화장장 이용료, 장지 비용이 각각 포함되는지 확인하고, 장례식장과 화장장 사이의 이동이 필요하다면 장의차량 비용도 따로 확인하는 편이 좋아요",
-     "ai": "Naver AI Tab",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "상조 상품 비용 (100만 원 ~ 160만 원대): 장례지도사 인건비, 입관 용품, 수의, 관, 차량 지원 등",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "장점: 무빈소 전용 상품(대략 100만 원대 중반)을 별도로 구성하여 꼭 필요한 인력(장례지도사, 염습 인력)과 최소한의 용품(관, 수의, 리무진 또는 버스 등)만 알뜰하게 묶어 제공합니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "특히 관내·관외 화장료, 고인 이송 거리, 차량 운행 거리, 일정 연장 비용을 확인하면 예상 밖 지출을 줄이는 데 도움이 됩니다",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "빈소료가 낮아도 안치료, 입관료, 음식값, 장례용품, 운구비가 따로 붙으면 총액은 달라질 수 있어요",
-     "ai": "Naver AI Tab",
-     "week": "2026-12-20",
+     "text": "기초생활수급자 등 일정 요건에 해당할 경우, 정부 지원제도를 통해 장제급여를 받을 수 있으니 관련 내용을 확인해 보시는 것이 좋습니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-11-15",
      "slug": "care-funeral-transactional-general"
     }
    ]
   },
   "posted": {
-   "n": 9,
-   "marks": [0,1,3,4,5,6,7,8,9],
+   "n": 67,
+   "marks": [2,7,8,10,11,13,14,15,16,17,18,20,24,26,29,31,32,33,34,35,37,38,39,40,41,46,51,52,54,55,58,60,61,64,67,70,71,73,74,75,77,78,79,80,81,82,85,86,87,88,89,90,91,92,93,94,95,96,102,103,104,105,106,107,108,109,110],
    "weeks": {
+    "2026-11-15": 12,
+    "2026-11-22": 13,
+    "2026-11-29": 9,
+    "2026-12-06": 11,
+    "2026-12-13": 13,
     "2026-12-20": 9
    },
    "questions": {
-    "care-funeral-transactional-general": 5,
-    "care-funeral-transactional-simple-funeral": 4
+    "care-funeral-best-general": 7,
+    "care-funeral-transactional-general": 31,
+    "care-funeral-transactional-simple-funeral": 29
    },
    "quotes": [
+    {
+     "text": "시설과 평수별 금액은 자주 바뀌므로, 방문이나 전화 전에 해당 장례식장의 최신 요금표를 확인하는 것이 좋습니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-general"
+    },
+    {
+     "text": "장례식장 이용 시에는 공시된 가격표를 여러 곳과 비교하고, 계약서에 항목별 금액이 명시되어 있는지 확인하는 것이 좋습니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-13",
+     "slug": "care-funeral-best-general"
+    },
     {
      "text": "2026년 11월 5일 확인한 공식 요금표 기준으로 25평형 빈소는 하루 28만 8천 원, 45평형은 하루 60만 원입니다",
      "ai": "Naver AI Tab",
@@ -498,96 +853,96 @@
      "slug": "care-funeral-transactional-general"
     },
     {
-     "text": "시설 요금 직접 조회: 장례식장 안치실과 화장장 요금은 e하늘장사정보시스템에서 시설별로 찾아볼 수 있습니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "무빈소 장례는 월 납입금 부담이 없고 가격을 투명하게 공개하는 후불제 상조 전문 업체 를 선택하는 것이 가장 합리적입니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "공설이 사설 대비 30~50% 저렴하다는 안내도 있어, 'e하늘'에서 지역별 공설 시설을 먼저 비교해 보시는 것을 권합니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
-    }
-   ]
-  },
-  "scope": {
-   "n": 9,
-   "marks": [3,4,5,6,7,8,9,10,11],
-   "weeks": {
-    "2026-12-20": 9
-   },
-   "questions": {
-    "care-funeral-transactional-general": 3,
-    "care-funeral-transactional-simple-funeral": 6
-   },
-   "quotes": [
-    {
-     "text": "견적을 받을 때는 “총액 기준으로, 별도 비용과 추가금까지 적어 달라”고 요청하세요",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "포함 범위: 99만 원, 130만 원처럼 낮은 가격은 장례식장 안치비, 화장비, 장지비가 빠져 있는 경우가 많습니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "둘째, 안내받은 금액에 화장장 이용료와 장지 비용까지 포함되는지 물어보세요",
+     "text": "장례식장마다 적용되는 요금표가 다를 수 있으니, 원하는 날짜와 예상 방문 인원을 알려주고 총액 기준 견적을 요청하는 편이 좋아요",
      "ai": "Naver AI Tab",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "상조 상품가 외에도 장례식장 안치·입관실 비용, 화장장 비용, 장지 비용이 따로 붙을 수 있습니다",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
+     "week": "2026-12-06",
+     "slug": "care-funeral-transactional-general"
     }
    ]
   },
   "total": {
-   "n": 10,
-   "marks": [0,1,4,5,6,7,8,9,10,11],
+   "n": 73,
+   "marks": [0,2,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,24,31,32,34,36,37,38,39,40,41,42,43,45,46,51,53,55,56,57,58,59,60,61,62,63,64,65,66,71,73,74,75,76,77,78,79,80,81,82,88,92,93,94,95,96,97,101,102,105,106,107,108,109,110,111,112],
    "weeks": {
+    "2026-11-15": 17,
+    "2026-11-22": 12,
+    "2026-11-29": 15,
+    "2026-12-06": 11,
+    "2026-12-13": 8,
     "2026-12-20": 10
    },
    "questions": {
-    "care-funeral-transactional-general": 4,
-    "care-funeral-transactional-simple-funeral": 6
+    "care-funeral-best-general": 9,
+    "care-funeral-transactional-general": 22,
+    "care-funeral-transactional-simple-funeral": 42
    },
    "quotes": [
     {
-     "text": "다만 아래 업체 정보는 대부분 업체 자체 홍보 자료에서 나온 것이라 실제 견적은 직접 확인하셔야 합니다",
+     "text": "상담할 때는 이용할 장례식장의 시설 사용료와 화장·장지 비용을 합친 총액을 요청하는 것이 예산 산정에 유리합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "따라서 거주 지역의 장례식장 안치·화장비를 포함한 총액 견적을 2~3곳에서 받아 비교하는 것이 가장 확실합니다",
      "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
+     "week": "2026-11-22",
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "아래 금액은 2026년 12월 19일 각 업체 공식 홈페이지에 게시된 가격이며, 상품가가 장례 전체 비용은 아닙니다",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
+     "text": "처음 제시한 금액과 실제 총액이 달라질 수 있으므로 포함 항목과 추가 비용 조건을 문서로 확인하는 것이 중요합니다",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "slug": "care-funeral-best-general"
+    },
+    {
+     "text": "추가금 확인: 한 블로그는 무빈소 장례 비용이 100만 원인데 어떤 곳은 500만 원을 받는다고 경고합니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "slug": "care-funeral-transactional-simple-funeral"
+    }
+   ]
+  },
+  "scope": {
+   "n": 76,
+   "marks": [2,6,9,10,11,12,14,15,16,17,18,19,20,21,24,28,29,31,33,34,35,36,37,38,39,40,41,42,43,46,51,53,55,56,57,58,59,60,61,62,63,64,65,66,67,72,74,75,76,77,78,79,80,81,82,88,89,90,92,93,94,95,96,97,99,100,101,104,105,106,107,108,109,110,111,112],
+   "weeks": {
+    "2026-11-15": 14,
+    "2026-11-22": 15,
+    "2026-11-29": 14,
+    "2026-12-06": 11,
+    "2026-12-13": 10,
+    "2026-12-20": 12
+   },
+   "questions": {
+    "care-funeral-best-general": 11,
+    "care-funeral-transactional-general": 23,
+    "care-funeral-transactional-simple-funeral": 42
+   },
+   "quotes": [
+    {
+     "text": "장례식장마다 무빈소 진행 가능 여부와 비용이 다르므로, 이용할 장례식장에도 별도 비용을 확인하는 편이 좋습니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-12-06",
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "전체 장례 비용은 아래의 구조로 나뉘므로 반드시 ‘총예상 비용’을 확인하셔야 합니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
+     "text": "장례식장·화장 서비스 결합형 — 화장까지 연계되어 이동이 줄어들 수 있지만, 서비스 범위와 추가 요금을 확인해야 합니다",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "slug": "care-funeral-best-general"
+    },
+    {
+     "text": "저가형 후불제 상품은 장례식장 사용료와 화장 비용 등이 빠졌을 수 있다는 업계 지적도 있어 세부 견적 확인이 중요합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "서울 지역의 경우, 공공 장례식장의 3일 기본 비용이 150만 원에서 250만 원 선으로 민영 장례식장보다 저렴할 수 있습니다",
+     "text": "장례 비용은 상조비용 외에도 장례식장 시설비, 화장 비용, 장지 비용 등 여러 항목으로 구성되므로, 총비용을 확인해야 합니다",
      "ai": "Naver AI Briefing",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-general"
+     "week": "2026-12-13",
+     "slug": "care-funeral-transactional-simple-funeral"
     }
    ]
   }

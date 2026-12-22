@@ -1,4 +1,5 @@
 // 세는 법과 알아듣는 정확도: /how/
+import { day } from '../../src/ko.js';
 import { span, catUrl, shell, bar, foot, REPO } from '../lib/page.mjs';
 
 /** 가르칠 때 빼 둔 상담 대본으로 잰 값(data/hearing.json). 업종을 모두 더해 보여 준다 */
@@ -14,11 +15,11 @@ ${[row('대본 글자를 그대로 넣기', all(text)), row('조용한 자리에
 }
 
 export function howPage(fields, proof) {
-  const f = fields[0];
+  const f = fields[0], gone = Object.entries(f.data.until).filter(([ai, week]) => fields.every(x => x.data.until[ai] === week));   // 여섯 업종 모두에서 같은 주에 답이 끊긴 AI
   return shell({ path: '/how/', og: 'how', paper: f.paper, ink: f.ink, script: false,
     title: '세는 법과 알아듣는 정확도 | 안 나온 말', desc: 'AI 답에서 말을 세는 규칙, 폰 안에서 말소리를 알아듣는 방법, 견본 상담으로 잰 정확도를 적었습니다.',
     body: `<div class="one">${bar(fields)}<h1 style="font-size:clamp(34px,9vw,84px)">세는 법과<br>알아듣는 정확도</h1></div><main>
-<section><h2>AI 답을 세는 법</h2><p>GenRank.com은 매주 같은 질문을 여러 AI에게 묻고 답의 원문을 보관합니다. 업체를 골라 달라는 질문의 원문을 API로 받아 문장으로 나눈 뒤, 말마다 정한 규칙에 걸리는 문장이 하나라도 있으면 ‘그 말을 한 답’으로 셌습니다. 드물게 나온 말은 걸린 문장을 모두 읽어 규칙을 고쳤습니다. 규칙은 <a href="${REPO}/tree/main/content">저장소의 content 폴더</a>에 그대로 있습니다.</p>
+<section><h2>AI 답을 세는 법</h2><p>GenRank.com은 매주 같은 질문을 여러 AI에게 묻고 답의 원문을 보관합니다. 업체를 골라 달라는 질문의 원문을 API로 받아 문장으로 나눈 뒤, 말마다 정한 규칙에 걸리는 문장이 하나라도 있으면 ‘그 말을 한 답’으로 셌습니다. 걸린 문장을 읽어 가며 규칙을 고쳤습니다. “어느 지역에서 찾으세요?”처럼 지역이나 조건만 되묻고 끝난 답 ${fields.reduce((n, x) => n + x.data.asked, 0)}편은 셈에서 뺐습니다.${gone.length ? ` ${gone.map(([ai]) => ai).join(', ')}의 답은 ${day(gone[0][1])} 측정까지만 있어, 그 뒤로는 한 주에 받은 답이 적습니다.` : ''} 규칙은 <a href="${REPO}/tree/main/content">저장소의 content 폴더</a>에 그대로 있습니다.</p>
 <ul class="index row">${fields.map(x => `<li><a href="/${x.id}/">${x.name}</a><span>질문 ${x.data.questions.length}개, 답 ${x.data.answers}편</span></li>`).join('')}</ul>
 <p class="src">출처 GenRank.com: ${fields.map(x => `<a href="${catUrl(x.categories[0])}">${x.name}</a> ${span(x.data.weeks)}`).join(', ')}</p></section>
 <section><h2>숫자가 새로 바뀌는 법</h2><p>GenRank.com은 일요일마다 다시 잽니다. ${process.env.GENRANK_API_KEY ? '첫 화면을 열면 새로 잰 주가 있는지 GenRank.com에 묻고, 있으면' : '새로 잰 주가 나오면'} 그 주의 답을 더하고 가장 오래된 주를 빼서 글자 크기를 다시 정합니다. GenRank.com의 대답이 늦거나 막히면 저장해 둔 여섯 주로 보여 주고, 그 사정을 첫 화면에 적습니다.</p></section>
