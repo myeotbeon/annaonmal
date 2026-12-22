@@ -201,6 +201,9 @@ function desk() {
     }; tick();
   }
 
+  /** 견본을 듣지 않고 끝난 화면부터 연다. 첫 화면 아래 글로 적어 둔 결과(scripts/pages/left.mjs)와 같은 상태다 */
+  function result() { reset('sample'); field.sample.lines.forEach(l => l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure))); finish('견본 상담이 끝났습니다.'); }
+
   // ── 진짜 상담 듣기 ───────────────────────────
   let ear, began, look, quiet, late, table, opening = 0, full = false, muted = false;   // opening: 지금 마이크를 여는 시도의 번호
   /** 풀어서 한 말을 알아채는 점수표. 받지 못하면 낱말 규칙만으로 찾는다 */
@@ -428,11 +431,11 @@ function desk() {
     $('main').prepend(s);
   }
 
-  const acts = { listen, sample, after, call, hand, halt: () => { mode = 'halt'; state.textContent = '마지막 말까지 알아듣는 중입니다.'; }, paste, sms, askall, write, card, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode !== 'hand' ? '견본을 여기까지 들었습니다.' : heard.size ? `손으로 ${madi(heard.size)}를 지웠습니다.` : '지운 말이 없습니다.'); }, reset: () => { audio?.pause(); reset(); },
+  const acts = { listen, sample, result, after, call, hand, halt: () => { mode = 'halt'; state.textContent = '마지막 말까지 알아듣는 중입니다.'; }, paste, sms, askall, write, card, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode !== 'hand' ? '견본을 여기까지 들었습니다.' : heard.size ? `손으로 ${madi(heard.size)}를 지웠습니다.` : '지운 말이 없습니다.'); }, reset: () => { audio?.pause(); reset(); },
     etc, just, fresh: ask, calendar, shelf: () => ($('#mine') || box).scrollIntoView() };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-do]'); if (e.twice && (b?.closest('.dock') || performance.now() - shut < 800)) return e.preventDefault();   // 둘째 두드림은 그 자리에 새로 생긴 단추를 누르게 된다
-    if (b && acts[b.dataset.do]) { if (/^(listen|sample|call|paste|hand|halt|stop|finish|reset)$/.test(b.dataset.do)) scrollTo({ top: 0, behavior: 'instant' }); return acts[b.dataset.do](); }   // 화면이 바뀌는 단추는 맨 위에서 시작한다. 내려가 있으면 결과 머리글이 안 보인다
+    if (b && acts[b.dataset.do]) { if (/^(listen|sample|result|call|paste|hand|halt|stop|finish|reset)$/.test(b.dataset.do)) scrollTo({ top: 0, behavior: 'instant' }); return acts[b.dataset.do](); }   // 화면이 바뀌는 단추는 맨 위에서 시작한다. 내려가 있으면 결과 머리글이 안 보인다
     const li = e.target.closest('.stage .w'); if (!li || e.metaKey || e.ctrlKey) return;
     e.preventDefault(); const w = words.get(li.dataset.id);
     if (mode === 'hand') return heard.has(w.id) ? unsaid(w.id) : said(w.id, null, '');

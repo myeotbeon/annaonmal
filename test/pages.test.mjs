@@ -60,6 +60,20 @@ test('약관과 견준 문장은 거기 적은 말이 지금도 드물 때만 �
     f.words.find(w => w.id === f.found.of[0]).share = .2; assert.equal(says(f), '아래에 적은 말은', f.id);
   }
 });
+test('글로 적은 견본 결과가 견본의 받아쓰기, 자료의 편수와 같고, 꼭 물을 말마다 물을 문장과 계약서 문장이 있다', { skip }, async () => {
+  const { madi, size, esc } = await import('../src/ko.js');
+  for (const d of data) {
+    const f = (await import(`../content/${d.field}.mjs`)).default, s = JSON.parse(fs.readFileSync(path.join(ROOT, `src/sample/${d.field}.json`), 'utf8')), hits = s.lines.flatMap(l => l.hits);
+    const sure = new Set(hits.filter(h => h.sure).map(h => h.id)), heard = new Set(hits.map(h => h.id)), rest = f.words.filter(w => !heard.has(w.id)), must = rest.filter(w => size(d.words[w.id].n / d.answers) < 3).sort((a, b) => d.words[a.id].n - d.words[b.id].n);
+    for (const at of d.field === 'interior' ? ['/', '/interior/'] : [`/${d.field}/`]) {
+      const html = /<section id="left">[\s\S]*?<\/section>/.exec(pages.find(p => p.at === at).html)[0], text = bare(html);
+      assert.ok(text.includes(`${madi(f.words.length)} 가운데 ${madi(sure.size)}가 나오고 ${madi(rest.length)}가 안 나왔습니다`), at); assert.equal(sure.size + rest.length + (heard.size - sure.size), f.words.length, at);
+      assert.ok(text.includes(`꼭 물을 말 ${madi(must.length)}`), at); assert.ok(html.includes('data-do="result"'), at);
+      for (const w of must.slice(0, 5)) { assert.ok(html.includes(`“${esc(w.ask)}”`) && html.includes(w.write.text), `${at} ${w.word}`); assert.ok(text.includes(`${w.word} AI 답 ${d.answers} 편 가운데 ${d.words[w.id].n}편`), `${at} ${w.word} 편수`); }
+      for (const w of f.words) assert.ok(html.includes(`/${d.field}/${w.id}/`), `${at} ${w.word}`);
+    }
+  }
+});
 test('견본 상담에서 걸린 말이 모두 말 목록에 있고, 줄이 시간 차례다', async () => {
   for (const d of data) { const s = JSON.parse(fs.readFileSync(path.join(ROOT, `src/sample/${d.field}.json`), 'utf8')); let at = -1;
     for (const l of s.lines) { assert.ok(l.at > at && l.to <= s.seconds + 1, d.field); at = l.at; for (const h of l.hits) assert.ok(d.words[h.id], h.id); } assert.ok(s.lines.some(l => l.hits.length), d.field); }

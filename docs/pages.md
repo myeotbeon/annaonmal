@@ -13,7 +13,7 @@
 
 | 주소 | 쪽 | 만드는 코드 |
 | --- | --- | --- |
-| [`/`](https://annaonmal.vercel.app/) | 상담 듣는 화면(인테리어)과 여섯 업종을 가로질러 센 절 | [`pages/field.mjs`](../scripts/pages/field.mjs), [`pages/six.mjs`](../scripts/pages/six.mjs) |
+| [`/`](https://annaonmal.vercel.app/) | 상담 듣는 화면(인테리어), 견본 상담이 끝난 뒤의 결과, 여섯 업종을 가로질러 센 절 | [`pages/field.mjs`](../scripts/pages/field.mjs), [`pages/left.mjs`](../scripts/pages/left.mjs), [`pages/six.mjs`](../scripts/pages/six.mjs) |
 | [`/q/`](https://annaonmal.vercel.app/q/) | AI에게 물은 질문 모두 | [`pages/question.mjs`](../scripts/pages/question.mjs) |
 | [`/how/`](https://annaonmal.vercel.app/how/) | 세는 법과 알아듣는 정확도 | [`pages/how.mjs`](../scripts/pages/how.mjs) |
 | `/gym/?q=<질문>` | 그 질문의 답으로 글자 크기를 정한 첫 화면 | [`app.js`](../src/app.js) |

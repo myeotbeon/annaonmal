@@ -3,8 +3,8 @@ import fs from 'node:fs';
 export const SITE = process.env.SITE_URL || 'https://annaonmal.vercel.app';
 export const GENRANK = 'https://www.genrank.com/ko-kr';
 export const REPO = 'https://github.com/myeotbeon/annaonmal';
-import { esc, madi, josa, day, size, ends, span, askUrl } from '../../src/ko.js';
-export { esc, madi, josa, day, size, ends, span, askUrl };
+import { esc, madi, clock, josa, day, size, ends, span, askUrl } from '../../src/ko.js';
+export { esc, madi, clock, josa, day, size, ends, span, askUrl };
 
 export const catUrl = key => `${GENRANK}/c/${key}`;
 
