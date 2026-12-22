@@ -10,7 +10,7 @@ const never = (f, q) => f.words.filter(w => !f.data.words[w.id].questions[q.slug
 export function questionPage(f, q, fields) {
   const d = f.data, count = w => d.words[w.id].questions[q.slug] || 0, none = never(f, q), few = f.words.filter(w => count(w) && count(w) <= 2);
   return shell({
-    path: `/q/${q.slug}/`, og: picture(f, q), paper: f.paper, ink: f.ink,
+    path: `/q/${q.slug}/`, og: picture(f, q), alt: `“${q.text}” 아래에 AI 답 ${q.answers}편에 한 번도 안 나온 말을 굵게 적은 그림${none.length ? `: ${none.slice(0, 7).map(w => w.word).join(', ')}` : ''}`, paper: f.paper, ink: f.ink,
     title: `“${q.text}” AI 답에 안 나온 말${none.length ? ` ${madi(none.length)}` : ''} | 안 나온 말`,
     desc: `“${q.text}” 이렇게 물었을 때 AI가 한 답 ${q.answers}편에 ${none.length ? `단 한 번도 안 나온 말: ${none.slice(0, 7).map(w => w.word).join(', ')}` : '모든 말이 한 번은 나왔습니다'}. ${span(d.weeks)}.`,
     body: `<div class="one">${bar(fields, f.id)}
@@ -25,7 +25,7 @@ export function questionPage(f, q, fields) {
 export function questionsPage(fields) {
   const f = fields[0], total = fields.reduce((n, x) => n + x.data.questions.length, 0);
   return shell({
-    path: '/q/', og: 'q', paper: f.paper, ink: f.ink, script: false,
+    path: '/q/', og: 'q', alt: `AI에게 업체를 물은 질문 다섯 개를 적은 그림. 첫 줄은 “${f.data.questions[0].text}”`, paper: f.paper, ink: f.ink, script: false,
     title: `AI에게 업체를 물은 질문 ${total}개와 안 나온 말 | 안 나온 말`,
     desc: `“${f.data.questions[0].text}”처럼 AI에게 업체를 물은 질문마다, 답에 단 한 번도 안 나온 말을 골랐습니다.`,
     body: `<div class="one">${bar(fields)}<h1 style="font-size:clamp(34px,9vw,84px)">AI에게<br>이렇게 물었습니다</h1></div><main>

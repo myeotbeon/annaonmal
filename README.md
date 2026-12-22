@@ -99,7 +99,7 @@ data/interior.json    "hidden": { "n": 1 }      답 289편 가운데 이 말을 
 
 ## 쪽마다 다른 제목, 설명, 공유 그림
 
-쪽 185개를 [`build.mjs`](scripts/build.mjs)가 HTML로 미리 만듭니다. 스크립트 없이도 글이 모두 보이고, 제목과 설명과 `og:image`가 쪽마다 다릅니다([sitemap.xml](https://annaonmal.vercel.app/sitemap.xml), [만드는 코드](docs/pages.md)).
+쪽 185개를 [`build.mjs`](scripts/build.mjs)가 HTML로 미리 만듭니다. 스크립트 없이도 글이 모두 보이고, 제목과 설명과 `og:image`, 그 그림에 적힌 것을 옮긴 `og:image:alt`가 쪽마다 다릅니다([sitemap.xml](https://annaonmal.vercel.app/sitemap.xml), [만드는 코드](docs/pages.md)).
 
 | 주소 | 제목 | 공유 그림에 적힌 것 |
 | --- | --- | --- |

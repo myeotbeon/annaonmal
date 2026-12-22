@@ -9,8 +9,8 @@ const bare = html => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^
 test('쪽마다 제목, 설명, 공유 그림이 있고 서로 다르다', { skip }, () => {
   const seen = { title: new Set(), description: new Set() };
   for (const { at, html } of pages) {
-    const title = /<title>([^<]+)<\/title>/.exec(html)?.[1], desc = /<meta name="description" content="([^"]+)"/.exec(html)?.[1], og = /<meta property="og:image" content="https:\/\/[^/]+(\/og\/[^"]+)"/.exec(html)?.[1];
-    assert.ok(title && desc && og, at); assert.ok(fs.existsSync(path.join(OUT, og)), `${at} 공유 그림 ${og}`);
+    const title = /<title>([^<]+)<\/title>/.exec(html)?.[1], desc = /<meta name="description" content="([^"]+)"/.exec(html)?.[1], og = /<meta property="og:image" content="https:\/\/[^/]+(\/og\/[^"]+)"/.exec(html)?.[1], alt = /<meta property="og:image:alt" content="([^"]+)"/.exec(html)?.[1];
+    assert.ok(title && desc && og && /그림/.test(alt), at); assert.ok(fs.existsSync(path.join(OUT, og)), `${at} 공유 그림 ${og}`);
     for (const [k, v] of [['title', title], ['description', desc]]) { assert.ok(!seen[k].has(v), `${at} ${k}이 겹칩니다: ${v}`); seen[k].add(v); }
     assert.ok(/<h1/.test(html), at);
   }

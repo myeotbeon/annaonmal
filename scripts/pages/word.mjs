@@ -5,7 +5,7 @@ export function wordPage(f, w, fields) {
   const d = f.data, q = d.words[w.id], share = `AI 답 ${d.answers}편 가운데 ${w.n}편`;
   const rest = f.words.filter(x => x.id !== w.id), days = (f.days || []).filter(x => x.words.includes(w.id));
   return shell({
-    path: `/${f.id}/${w.id}/`, og: `${f.id}-${w.id}`, paper: f.paper, ink: f.ink,
+    path: `/${f.id}/${w.id}/`, og: `${f.id}-${w.id}`, alt: `큰 글자로 ‘${w.word}’, 그 아래 “${w.ask}” ${share}에 나온 말이라고 적은 그림`, paper: f.paper, ink: f.ink,
     title: `${w.word}: ${f.scene}에서 물어볼 말 | 안 나온 말`,
     desc: `“${w.ask}” ${w.clause ? `${f.form.short} ${w.clause.art}에 있는 약속입니다. ` : ''}${w.n ? `${share}에 나온 말입니다.` : `AI 답 ${d.answers}편 가운데 한 편에도 안 나온 말입니다.`}`,
     body: `<div class="one">${bar(fields, f.id)}

@@ -31,7 +31,8 @@ export function tally(data, word) {
 
 export const quotes = (list, data) => `<ul class="quotes">${list.map(q => `<li>“${esc(q.text)}”<span class="by">${esc(q.ai)}, ${day(q.week)} 측정. 물은 말: <a href="${askUrl(q.slug)}">${esc(data.questions.find(x => x.slug === q.slug).text)}</a></span></li>`).join('')}</ul>`;
 
-export function shell({ path, title, desc, paper, ink, og, body, data, script = true, extra = '' }) {
+/** og는 공유 그림의 이름, alt는 그 그림에 적힌 것을 글로 옮긴 것(scripts/og.mjs가 그린다) */
+export function shell({ path, title, desc, paper, ink, og, alt, body, data, script = true, extra = '' }) {
   const url = SITE + path;
   return `<!doctype html>
 <html lang="ko"${paper ? ` style="--paper:${paper};--ink:${ink}"` : ''}>
@@ -43,7 +44,7 @@ export function shell({ path, title, desc, paper, ink, og, body, data, script = 
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="안 나온 말"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og/${og}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="${SITE}/og/${og}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${paper || '#9fd0c0'}">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
