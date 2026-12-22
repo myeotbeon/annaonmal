@@ -119,7 +119,7 @@ node scripts/read.mjs interior late                    # 그 말에 걸린 문�
 
 배포할 때 환경 변수 `GENRANK_API_KEY`를 넣으면 첫 화면이 새로 잰 주를 묻습니다. 넣지 않아도 저장해 둔 값으로 모두 돌아갑니다.
 
-받은 답은 `.cache/`에 남아 다시 받지 않습니다. 저장소의 Secrets에 키를 넣어 두면 매주 월요일 [`weekly.yml`](.github/workflows/weekly.yml)이 새 주의 답만 더 받아 `data/`를 고칩니다. 여섯 주 가운데 가장 오래된 주는 빠집니다.
+받은 답은 `.cache/`에 남아 다시 받지 않습니다. 저장소의 Secrets에도 키를 넣어 두면 매주 월요일 낮 12시에 [`weekly.yml`](.github/workflows/weekly.yml)이 여섯 주의 답을 받아 다시 세고 `data/`를 고칩니다. 가장 오래된 주는 빠집니다. 키가 없으면 저장해 둔 숫자를 그대로 두고 검사만 합니다.
 
 ## 말을 알아채는 방법
 
