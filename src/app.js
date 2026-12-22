@@ -31,14 +31,20 @@ const sheet = document.createElement('dialog'); sheet.className = 'sheet'; docum
 let tapped = [-1e3, 0, 0]; addEventListener('click', e => { const [t, x, y] = tapped, now = tapped = [e.timeStamp, e.clientX, e.clientY]; setTimeout(() => now[0] = performance.now()); e.twice = e.detail > 1 || e.detail === 1 && e.timeStamp - t < 400 && Math.hypot(e.clientX - x, e.clientY - y) < 30; }, true);
 let opened = 0, shut = 0;   // 두 번 두드렸을 때 둘째 두드림이 막 열린 창의 단추나, 창이 닫힌 자리의 말을 누르지 않게 한다
 sheet.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !(e.twice && performance.now() - opened < 800)) sheet.acts[b.dataset.act]?.(b); });
-sheet.addEventListener('close', () => { shut = performance.now(); sheet.onend?.(); });
+sheet.addEventListener('close', () => { shut = performance.now(); if (typed) { back(); eye.addEventListener('resize', back, { once: true }); setTimeout(() => eye.removeEventListener('resize', back), 1200); } sheet.onend?.(); });
+// 자판이 올라오면 창을 남은 화면에 맞춘다. 그대로 두면 맨 아래 단추가 자판 뒤로 숨는다. 아이폰은 글 칸을 보이려고 뒤의 쪽까지 밀어 올리므로, 자판을 썼으면 창을 닫을 때 있던 자리로 돌린다
+const eye = window.visualViewport; let typed = false, was = 0;
+const back = () => scrollTo({ top: was, behavior: 'instant' });
+const above = () => { const up = sheet.open && eye.scale < 1.01 && document.documentElement.clientHeight - eye.height > 120; typed ||= up; sheet.classList.toggle('up', up); sheet.style.cssText = up ? `height:${eye.height}px;inset:${eye.offsetTop}px 0 auto;margin:0` : ''; };
+for (const on of ['resize', 'scroll']) eye?.addEventListener(on, above);
+sheet.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[enterkeyhint]') && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $('.acts .b.on', sheet)?.click(); } });   // 자판의 [완료]. 한글을 조합하는 중의 엔터는 넘긴다
 function show(title, body, buttons = [], { side = '', onend } = {}) {
   const at = sheet.open ? $$('.acts .b', sheet).indexOf(document.activeElement) : -1;
   sheet.setAttribute('aria-label', title); sheet.onend = null; sheet.acts = { close: () => sheet.close() };
   buttons.forEach(([, act], i) => sheet.acts['b' + i] = act);
   sheet.innerHTML = `<header><b>${title}</b><span>${side}</span><button class="t" data-act="close">닫기</button></header><div class="body">${body}</div>
 <div class="acts">${buttons.map(([label], i) => `<button class="b${i === buttons.length - 1 ? ' on' : ''}" data-act="b${i}">${label}</button>`).join('')}</div>`;
-  if (!sheet.open) { sheet.showModal(); opened = performance.now(); } sheet.onend = onend; $('.body', sheet).scrollTop = 0; $$('.acts .b', sheet)[at]?.focus();   // 창을 갈아 끼워도 누르던 단추 자리에 초점을 둔다
+  if (!sheet.open) { typed = false; was = scrollY; sheet.showModal(); opened = performance.now(); } sheet.onend = onend; $('.body', sheet).scrollTop = 0; $$('.acts .b', sheet)[at]?.focus();   // 창을 갈아 끼워도 누르던 단추 자리에 초점을 둔다
 }
 
 const stage = $('#stage');
@@ -307,7 +313,7 @@ function desk() {
       [['안 나온 말 찾기', async () => {
         const text = $('textarea', sheet).value.trim(); if (text.length < 10) { $('.why', sheet).firstChild.data = '글을 먼저 붙여 넣으세요. 열 글자부터 찾습니다. '; return $('textarea', sheet).focus(); }
         const hits = finder(field.words, await sense(), true)(text);
-        sheet.close(); reset('paste'); for (const b of $$('button', dock)) b.disabled = true;   // 결과가 뜰 때까지 첫 화면 단추를 재운다
+        was = 0; sheet.close(); reset('paste'); for (const b of $$('button', dock)) b.disabled = true;   // 결과가 뜰 때까지 첫 화면 단추를 재운다
         hits.forEach(h => said(h.id, null, h.phrase, h.sure));
         setTimeout(() => finish(gone() ? `받은 글에 ${madi(gone())}가 있었습니다.` : `받은 글에서 찾은 말이 없습니다. ${field.doc}의 글자가 그림이면 복사되지 않습니다.`), 900);
       }]]);
@@ -409,7 +415,7 @@ function desk() {
   /** 적어 둘 상담 하나. visit에 id가 있으면 그 상담을 고쳐 적는다 */
   const record = visit => ({ ...visit, field: field.id, said: [...heard].filter(([, h]) => h.sure).map(([id]) => id), near: vague().map(w => w.id), left: left().filter(w => !heard.has(w.id)).map(w => w.id) });
   function keepIt() {
-    show(`${field.other} 적어 두기`, `<h2>어디였나요?</h2><input aria-label="이름" placeholder="예: 사거리 2층, 목요일에 간 곳" maxlength="40"><p class="why">이 폰에만 적어 둡니다. 두 곳 이상 적으면 어디서도 안 나온 말을 골라 드립니다.${/AppleWebKit/.test(UA) && !/Chrome\//.test(UA) ? ' 이 브라우저는 이 사이트를 한 달쯤(iOS 17까지는 일주일쯤) 안 쓰면 적어 둔 것을 지웁니다. 오래 둘 결과는 [그림으로 보내기]로 남기세요.' : ''}</p>`, [['적어 두기', () => {
+    show(`${field.other} 적어 두기`, `<h2>어디였나요?</h2><input aria-label="이름" enterkeyhint="done" autocomplete="off" placeholder="예: 사거리 2층, 목요일에 간 곳" maxlength="40"><p class="why">이 폰에만 적어 둡니다. 두 곳 이상 적으면 어디서도 안 나온 말을 골라 드립니다.${/AppleWebKit/.test(UA) && !/Chrome\//.test(UA) ? ' 이 브라우저는 이 사이트를 한 달쯤(iOS 17까지는 일주일쯤) 안 쓰면 적어 둔 것을 지웁니다. 오래 둘 결과는 [그림으로 보내기]로 남기세요.' : ''}</p>`, [['적어 두기', () => {
       const name = $('input', sheet).value.trim() || `${field.other} ${keep.visits(field.id).length + 1}`;
       saved = keep.save(record({ name })); sheet.close(); mine();
       state.textContent = saved ? `‘${name}’ 상담을 적어 두었습니다. 첫 화면 아래에서 다시 볼 수 있습니다.` : '이 브라우저가 저장을 막아 적어 두지 못했습니다.';

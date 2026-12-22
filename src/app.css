@@ -211,6 +211,8 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .sheet[open] { display: grid; grid-template-rows: auto 1fr auto; padding: 16px var(--side) calc(16px + env(safe-area-inset-bottom)); animation: up .28s cubic-bezier(.2, 0, 0, 1) }
 @keyframes up { from { translate: 0 28px; opacity: 0 } }
 .sheet::backdrop { background: var(--ink) }
+.sheet { box-shadow: 0 160px var(--ink) }   /* 새 아이폰은 아래 띠 밑으로 뒤의 쪽이 비친다. 창의 색을 그 아래까지 잇는다 */
+.sheet.up .body { padding: 6px 0 10px } .sheet.up h2 { font-size: 21px; margin-bottom: 8px } .sheet.up textarea { min-height: 128px } .sheet.up .why { margin-top: 12px } .sheet.up .acts { padding-top: 8px }   /* 자판이 올라와 창이 짧을 때 */
 .sheet header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px }
 .sheet header b { font: 760 17px/1.2 var(--big) }
 .sheet .body { overflow-y: auto; align-content: safe center; padding: 18px 0 }   /* safe: 내용이 넘치면 위에서 시작한다. 사파리는 이 말이 없으면 긴 창을 한가운데부터 연다 */
