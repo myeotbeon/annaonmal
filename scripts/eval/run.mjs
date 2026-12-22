@@ -12,7 +12,7 @@ for (const g of JSON.parse(fs.readFileSync(path.join(ROOT, `test/dialogues/${id}
   let texts = g.lines.map(l => l.text);
   if (dir) {
     const file = path.join(dir, `${g.id}.${state}.wav`), memo = file.replace('.wav', '.json'); if (!fs.existsSync(file) || (only.length && !only.includes(g.id))) continue;
-    if (!fs.existsSync(memo)) { const { hear, wav } = await import('./hear.mjs'); fs.writeFileSync(memo, JSON.stringify(await hear(wav(file)))); }
+    if (!fs.existsSync(memo)) { const { hear, wav } = await import('./hear.mjs'); fs.writeFileSync(memo, JSON.stringify(await hear(wav(file), field.words))); }
     const heard = JSON.parse(fs.readFileSync(memo)); texts = heard.map(p => p.text); sum.sec += heard.at(-1).to; if (onlyHear) { console.log(g.id, state, texts.length, '토막'); continue; }
   }
   const look = finder(field.words, sense), got = new Map(), want = new Map();

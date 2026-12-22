@@ -1,5 +1,5 @@
 // 받아 적은 글에서 나온 말을 찾는 순서를 한곳에 모았다. 듣기, 붙여 넣은 글, 견본, 정확도 시험이 모두 이 함수를 쓴다.
-import { compile, scan } from './match.js';
+import { compile, scan, sound } from './match.js';
 import { Sense, pieces, size } from './sense.js';
 
 /** 화면의 말을 그대로 읽거나 짧게 물었나(‘유효 기간은요?’). 그 말뿐인 짧은 토막이면 점수가 낮아도 나온 말이다.
@@ -19,9 +19,9 @@ export function reader(words) {
   };
 }
 
-/** 점수표에 함께 실린 표현(must)을 말 목록에 더한다. 수백 가지라 어림 찾기를 하면 엉뚱한 줄이 걸린다. 글자가 똑같을 때만 그 말로 본다 */
+/** 점수표에 함께 실린 표현(must)을 말 목록에 더한다. 수백 가지라 어림 찾기를 하면 엉뚱한 줄이 걸린다. 글자나 소리가 똑같을 때만 그 말로 본다 */
 export const sure = (words, must = {}) => words.map(w => must[w.id] ? { ...w, must: [...(w.must || []), ...must[w.id].map(same)] } : w);
-const same = rule => { const [a, b] = [rule].flat().map(t => `(${t.replace(/[^가-힣0-9a-z|]/g, '')})`); return { re: b ? `${a}.{0,30}${b}|${b}.{0,30}${a}` : a }; };
+const same = rule => { const sides = [rule].flat().map(t => t.replace(/[^가-힣0-9a-z|]/g, '').split('|')), near = (far, [a, b]) => b ? `${a}.{0,${far}}${b}|${b}.{0,${far}}${a}` : a; return { re: near(30, sides.map(t => `(${t.join('|')})`)), ear: near(70, sides.map(t => `(${t.map(x => sound(x).seq).join('|')})`)) }; };
 
 /** 말 목록과 점수표로 찾는 함수를 만든다. 들린 차례대로 글을 넣으면 [{id, phrase, sure}]를 돌려준다.
  *  sure가 false면 비슷한 말만 들린 것이다. 점수표를 못 받았으면 낱말 규칙만 쓴다.

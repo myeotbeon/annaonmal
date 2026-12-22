@@ -206,7 +206,7 @@ function desk() {
   const sense = () => table ??= fetch(`/ear/sense/${field.id}.json`).then(r => r.ok ? r.json() : null).catch(() => { table = null; return null; });
   /** 듣기 파일과 점수표를 받아 둔다. 다 되면 true. 받는 동안 창을 닫으면 그만둔다 */
   async function ready(again, tip = '') {   // 받는 창을 닫으면 그 자리에서 그만둔다. 받던 파일은 뒤에서 마저 받아 다음에 쓴다
-    const me = ++run; ear ??= wire(new Listener()); full = false;
+    const me = ++run; ear ??= wire(new Listener()); ear.words = field.words.map(({ word, aloud }) => ({ word, aloud })); full = false;
     let shut; const closed = new Promise(r => shut = r);
     const slow = setTimeout(() => show('듣기 준비', `<h2>처음 한 번만 말 알아듣는 파일을 받습니다</h2><p>23MB입니다. 받아 두면 다음부터는 인터넷 없이도 바로 듣습니다.</p><div class="gauge"><i></i></div><p class="how">받는 중</p>${tip}`, [], { onend: () => shut(false) }), 250);
     let got; try { got = await Promise.race([Promise.all([ear.prepare(), sense()]).then(() => true), closed]); } catch {

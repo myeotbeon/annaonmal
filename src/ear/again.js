@@ -1,0 +1,58 @@
+// 되묻기. 첫소리가 뭉개지면 받아쓰기 모델은 ‘부가세’를 ‘국가세’로, ‘보증보험’을 ‘모든 보험’으로 적는다.
+// 적은 글에 화면의 말과 닮은 토막이 있으면, 방금 그 소리를 화면의 말로 적어도 그럴듯한지 같은 모델에 한 번 더 묻는다.
+// 글자가 아니라 소리로 견주므로 정말로 다른 말을 했으면 그대로 둔다.
+import { jamo } from './match.js';
+
+const NEAR = .42;   // 자모 열 가운데 넷까지 달라도 닮은 토막으로 본다
+const LOSS = 3;     // 그럴듯함(로그 확률)이 이만큼 낮아지는 데까지는 화면의 말로 고친다
+const ALONE = 6;    // 그 말만 짧게 했을 때(‘국가세는요?’)는 더 봐준다. 화면의 말을 읽고 있기 쉽다
+
+const bare = text => text.toLowerCase().replace(/[^가-힣0-9a-z]/g, '');
+/** 화면의 말 [{word, aloud}]에서 되물을 말을 골라 풀어 둔다. 한글로만 된 세 글자부터(두 글자는 닮은 말이 너무 많다).
+ *  said: 그 말을 적는 꼴마다 낱말로 나눈 것. 글에 이 낱말이 모두 있으면 이미 나온 말이다(‘PT 없는 날’, ‘선생님은 자격증’) */
+export const wanted = words => words.flatMap(w => {
+  const forms = [w.word, ...(w.aloud || '').split('|')].filter(Boolean), said = forms.map(t => t.split(' ').map(bare).filter(Boolean));
+  return forms.filter(t => /^[가-힣 ]+$/.test(t) && bare(t).length > 2).map(word => { const s = bare(word), j = jamo(s); return { word, said, s, j, slack: Math.floor(j.length * NEAR) }; });
+});
+
+/** 자모 몇 개가 다른가 */
+function far(a, b) {
+  let last = Array.from({ length: b.length + 1 }, (_, k) => k);
+  for (let i = 1; i <= a.length; i++) { const row = [i]; for (let k = 1; k <= b.length; k++) row.push(Math.min(last[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1), last[k] + 1, row[k - 1] + 1)); last = row; }
+  return last[b.length];
+}
+
+/** 글에서 화면의 말과 닮은 자리를 가까운 차례로 찾는다 → [{word, from, to, rest: 그 자리를 뺀 글자 수}] */
+export function near(text, words) {
+  const at = [], s = [...text].map((ch, i) => bare(ch) && (at.push(i), bare(ch))).join(''), taken = words.flatMap(w => { const i = s.indexOf(w.s); return i < 0 ? [] : [[i, i + w.s.length]]; }), out = [];
+  for (const w of words) {
+    if (w.said.some(parts => parts.every(p => s.includes(p)))) continue;
+    let best = null;
+    for (const n of [w.s.length, w.s.length - 1, w.s.length + 1]) for (let i = 0; i + n <= s.length; i++) {
+      if (taken.some(([a, b]) => i < b && a < i + n)) continue;   // 이미 제대로 적힌 말은 건드리지 않는다
+      const d = far(jamo(s.slice(i, i + n)), w.j); if (d <= w.slack && (!best || d < best.d)) best = { d, i, n };
+    }
+    if (best) out.push({ word: w.word, from: at[best.i], to: at[best.i + best.n - 1] + 1, rest: s.length - best.n, d: best.d / w.j.length });
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+
+/** 낱말을 갈아 끼운다. 받침이 달라지면 뒤에 붙은 조사도 맞춘다(‘약과는’ → ‘약관은’) */
+function swap(text, { word, from, to }) {
+  const pair = ['은는', '이가', '을를', '과와'].find(p => p.includes(text[to] || ' ')), end = (word.charCodeAt(word.length - 1) - 0xAC00) % 28 ? 0 : 1;
+  return text.slice(0, from) + word + (pair ? pair[end] + text.slice(to + 1) : text.slice(to));
+}
+
+/** odds(글)은 그 글의 [조각 번호, 그럴듯함] 목록을 돌려주는 함수. 고친 글을 돌려준다 */
+export async function again(text, words, odds) {
+  for (let turn = 0; turn < 2; turn++) {
+    const list = near(text, words).slice(0, 3); if (!list.length) break;
+    const now = await odds(text); let best = null;
+    for (const spot of list) {
+      const next = swap(text, spot), then = await odds(next); let k = 0; while (k < now.length && now[k][0] === then[k]?.[0]) k++;
+      const sum = a => a.slice(k).reduce((n, x) => n + x[1], 0), gain = sum(then) - sum(now) + (spot.rest > 9 ? LOSS : ALONE); if (gain > 0 && !(best?.gain >= gain)) best = { gain, next };
+    }
+    if (!best) break; text = best.next;
+  }
+  return text;
+}

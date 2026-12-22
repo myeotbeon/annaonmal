@@ -1,11 +1,12 @@
 // 듣기 일꾼. 소리를 받아 토막 내고, 글자로 바꿔 돌려준다. 소리는 글자로 바꾼 즉시 버린다.
 import * as ort from '/vendor/ort.wasm.min.mjs';
 import { Moonshine } from './moonshine.js';
+import { wanted } from './again.js';
 import { Segmenter, RATE } from './segment.js';
 import { Resampler } from './resample.js';
 
 const FILES = ['encoder.onnx', 'decoder.onnx', 'vad.onnx', 'vocab.json'];
-let ear, cutter, rate, queue = Promise.resolve(), waiting = 0;
+let ear, cutter, rate, words = [], queue = Promise.resolve(), waiting = 0;
 
 // ONNX Runtime은 메모리를 4GB까지 쓰겠다고 예약한다. 아이폰 사파리는 버전에 따라 그 예약을 거절해 작은 모델도 열지 못한다(microsoft/onnxruntime 이슈 22086).
 // 실제로 쓰는 것은 132MB라, ort-192mb.mjs에서 상한만 192MB로 낮췄다. 사파리 계열은 일꾼 여럿이 나눠 쓴 메모리를 늦게 비우기도 해서 하나로 돌린다.
@@ -38,14 +39,14 @@ const write = s => parts.push(s);
 async function hear(pcm) {
   await cutter.push(rate ? rate.push(pcm) : pcm);
   while (parts.length) {
-    const s = parts.shift(), t = performance.now(), text = await ear.write(s.pcm);
+    const s = parts.shift(), t = performance.now(), text = await ear.write(s.pcm, words);
     postMessage({ type: 'text', text, at: s.at, to: s.to, took: (performance.now() - t) / 1000, waiting });
   }
 }
 
 const jobs = {
   load,
-  start({ sampleRate }) { rate = sampleRate === RATE ? null : new Resampler(sampleRate); cutter.reset(); parts.length = 0; },
+  start({ sampleRate, words: list = [] }) { rate = sampleRate === RATE ? null : new Resampler(sampleRate); words = wanted(list); cutter.reset(); parts.length = 0; },
   // 한 토막을 못 알아들어도 답은 꼭 돌려준다. 기다리는 쪽이 멈추지 않는다
   async pcm({ data, back }) { try { await hear(data); } finally { if (back) postMessage({ type: 'heard' }); } },
   async stop() { try { cutter.flush(); await hear(new Float32Array(0)); } finally { postMessage({ type: 'stopped' }); } }

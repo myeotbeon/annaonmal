@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { Moonshine } from '../../src/ear/moonshine.js';
+import { wanted } from '../../src/ear/again.js';
 import { Segmenter, RATE } from '../../src/ear/segment.js';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const ort = createRequire(process.env.ORT_FROM || import.meta.url)('onnxruntime-node');
@@ -22,15 +23,16 @@ export function wav(file) {
 }
 const file = f => fs.readFileSync(path.join(ROOT, 'model', f));
 let ready;
-export async function hear(pcm) {
+/** words: 업종 화면의 말(content/<업종>.mjs의 words). 주면 사이트처럼 닮은 토막을 되묻는다 */
+export async function hear(pcm, words = []) {
   ready ??= (async () => ({
     ear: await Moonshine.load(ort, { encoder: file('encoder.onnx'), decoder: file('decoder.onnx'), vocab: JSON.parse(file('vocab.json')) }),
     vad: await ort.InferenceSession.create(file('vad.onnx')) }))();
-  const { ear, vad } = await ready, parts = [], out = [];
+  const { ear, vad } = await ready, ask = wanted(words), parts = [], out = [];
   const cut = new Segmenter(ort, vad, s => parts.push(s));
   for (let i = 0; i < pcm.length; i += RATE) await cut.push(pcm.subarray(i, i + RATE));
   await cut.push(new Float32Array(RATE)); cut.flush();
-  for (const p of parts) out.push({ at: +p.at.toFixed(2), to: +p.to.toFixed(2), text: await ear.write(p.pcm) });
+  for (const p of parts) out.push({ at: +p.at.toFixed(2), to: +p.to.toFixed(2), text: await ear.write(p.pcm, ask) });
   return out;
 }
 if (import.meta.main) {

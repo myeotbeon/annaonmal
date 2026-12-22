@@ -109,6 +109,11 @@
      "id": "warranty",
      "sure": true,
      "phrase": "하자보수는 1년까지"
+    },
+    {
+     "id": "manager",
+     "sure": true,
+     "phrase": "저희 지경팀이"
     }
    ]
   },

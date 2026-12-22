@@ -10,7 +10,7 @@ let t = 0; const turns = fs.readdirSync(dir).filter(f => /^\d+_[SC]\.mp3$/.test(
   const from = t, len = +m[1] * 3600 + +m[2] * 60 + +m[3]; t += len + GAP; return { who: f[3], from, to: from + len };
 });
 const pcm = wav(path.join(dir, 'sample16.wav')), seen = new Map(), lines = [];
-for (const s of await hear(pcm)) {
+for (const s of await hear(pcm, field.words)) {
   const mid = (s.at + s.to) / 2, turn = turns.find(x => mid >= x.from && mid <= x.to + GAP) || turns.at(-1);
   const hits = look(s.text).filter(h => !(seen.get(h.id) || (seen.has(h.id) && !h.sure))); hits.forEach(h => seen.set(h.id, h.sure));
   lines.push({ at: s.at, to: s.to, who: turn.who, text: s.text, hits });

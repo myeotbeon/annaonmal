@@ -13,6 +13,7 @@ export const dark = async () => { const l = lock; lock = null; (await l)?.releas
 
 export class Listener extends EventTarget {
   #worker; #ready; #ctx; #stream;
+  words = [];   // 이 업종 화면의 말. 닮게 들리면 일꾼이 한 번 더 확인한다
   say(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
 
   /** 듣는 데 필요한 파일을 받는다. 한 번 받으면 서비스 워커가 폰에 남겨 둔다 */
@@ -34,7 +35,7 @@ export class Listener extends EventTarget {
     this.#ctx = new AudioContext(); await Promise.race([this.#ctx.resume(), new Promise(r => setTimeout(r, 3000))]);   // 소리 장치가 답하지 않아도 여기서 멈춰 있지 않는다
     await this.#ctx.audioWorklet.addModule('/ear/mic.js');
     const mic = new AudioWorkletNode(this.#ctx, 'mic', { numberOfOutputs: 0 });
-    this.#worker.postMessage({ type: 'start', sampleRate: this.#ctx.sampleRate });
+    this.#worker.postMessage({ type: 'start', sampleRate: this.#ctx.sampleRate, words: this.words });
     mic.port.onmessage = ({ data }) => {
       let sum = 0; for (const v of data) sum += v * v;
       this.say('level', Math.min(1, Math.sqrt(sum / data.length) * 9));
@@ -63,7 +64,7 @@ export class Listener extends EventTarget {
     const audio = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await file.arrayBuffer()), sides = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i));   // 통화 녹음은 두 사람을 왼쪽과 오른쪽에 나눠 담기도 한다
     const tell = message => new Promise(r => { this.addEventListener(message.type === 'stop' ? 'stopped' : 'heard', r, { once: true }); this.#worker.postMessage(message); });
     light();
-    this.#worker.postMessage({ type: 'start', sampleRate: 16000 });
+    this.#worker.postMessage({ type: 'start', sampleRate: 16000, words: this.words });
     let i = 0;
     for (; i < audio.length && go(i / 16000, audio.duration); i += 64000) {
       const data = sides[0].slice(i, i + 64000); for (const side of sides.slice(1)) for (let k = 0; k < data.length; k++) data[k] += side[i + k];
