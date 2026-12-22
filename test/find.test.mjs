@@ -25,6 +25,11 @@ test('소리만 같은 흔한 말은 지우지 않는다', () => {
   for (const t of ['요즘 인건비가 세서 그래요.', '엄마 데리고 한 번 더 올게요.', '제가 어디까지 얘기했죠?', '어제 보고 왔어요.', '계약금 때문에 왔어요.', '물이 세게 나와요?', '이 지경으로 해 놨어요.']) assert.deepEqual(finder(field.words, table)(t).filter(h => h.sure), [], t);
   assert.deepEqual(finder(field.words, table, true)('안녕하세요. 문의하신 욕실 공사비 세부 내역입니다.\n타일 180만 원\n설비 90만 원\n세면대 교체 30만 원\n합계 300만 원').filter(h => h.id === 'leak'), []);
 });
+// ‘직영’은 [지경]으로 소리 난다. 아이폰이 견본 상담을 듣고 실제로 이렇게 적었다
+test('직영팀을 지경팀으로 받아 적어도 알아챈다', () => {
+  const says = t => { const look = finder(field.words, table); for (const x of ['벽을 뜯어보고 배관이 낡았으면 추가 비용이 조금 나와요.', '그건 그때 말씀드릴게요.', '네, 알겠습니다.', '주차는 지하에 하시면 돼요.', '커피 드릴까요?', '네, 고맙습니다.', '아이가 둘이에요.', '그럼 다음 주에 뵐게요.', '살다가 문제가 생기면요.']) look(x); return look(t).filter(h => h.sure && h.id === 'manager').length; };
+  assert.equal(says('저희 지경팀이 하니까 걱정 안 하셔도 돼요.'), 1); for (const t of ['어쩌다 집이 이 지경이 됐는지 저희도 몰라요.', '누수 때문에 미칠 지경이라 공사하려고요.']) assert.equal(says(t), 0, t);
+});
 test('붙여 넣은 견적서에서 낱말을 그대로 찾는다', () => {
   const got = finder(field.words, table, true)('총 공사비 2,350만원 (부가세 별도)\n철거 및 폐기물 처리 포함\n공사기간 12일\n계약금 30% 착공시 40% 완료후 30%\nAS 1년').filter(h => h.sure).map(h => h.id);
   for (const id of ['vat', 'demolish', 'period', 'pay', 'warranty']) assert.ok(got.includes(id), id);
