@@ -64,11 +64,13 @@ function desk() {
 
   // ── 글자 크기 맞추기: 한 화면에 꼭 차는 가장 큰 크기를 찾는다 ──
   // 창 크기는 innerWidth로 재지 않는다. 휴대폰은 글자가 옆으로 넘치면 그 값을 늘려 버려, 재면서 점점 커진다
-  const page = document.documentElement;
+  const page = document.documentElement; let tall = 0;
+  /** 첫 화면이 쓸 높이와 100svh. 그 둘이 다른 창이 있다: 앱 안쪽 창, 켤 때에 따라서는 아이폰 사파리도 100svh를 보이는 높이보다 크게 셈한다. 작은 쪽을 쓴다 */
+  function room() { const own = stage.style.minHeight; stage.style.minHeight = ''; const svh = parseFloat(getComputedStyle(stage).minHeight) || page.clientHeight; stage.style.minHeight = own; return [Math.min(svh, page.clientHeight), svh]; }
   function fit() {
     // 모두 굵을 때의 폭으로 잰다. 홀쭉해진 말이 섞인 채 재면 글자를 너무 크게 잡아 화면 아래로 넘친다
-    // 앱 안쪽 창에는 100svh를 보이는 높이보다 크게 셈하는 것이 있다. 그대로 견주면 늘 넘친 줄 알고 글자를 가장 작게 줄인다
-    const tall = Math.max(page.clientHeight, parseFloat(getComputedStyle(stage).minHeight) || 0), lis = [...items.values()], set = (k, v) => stage.style.setProperty(k, v), was = lis.map(li => ['said', 'maybe'].filter(c => li.classList.contains(c)));
+    const [h, svh] = room(); tall = h; stage.style.minHeight = h < svh - 1 ? h + 'px' : '';   // 100svh가 크면 무대도 보이는 높이로 줄인다. 그대로 두면 늘 넘친 줄 알고 글자를 가장 작게 줄인다
+    const lis = [...items.values()], set = (k, v) => stage.style.setProperty(k, v), was = lis.map(li => ['said', 'maybe'].filter(c => li.classList.contains(c)));
     stage.classList.add('still'); lis.forEach(li => { li.style.width = ''; li.classList.remove('said', 'maybe'); });
     const over = u => { set('--u', u + 'px'); return stage.offsetHeight > tall + 1 || lis.some(li => !li.hidden && li.offsetWidth > li.parentNode.clientWidth); };
     // 하한 2.2: 가장 작은 글자가 11px. 그래도 넘치면 다섯 단의 차이를 줄여 다시 잰다. 그래도 안 들어가는 폰에서는 아래로 조금 넘기고 단추만 붙들어 둔다
@@ -448,7 +450,8 @@ function desk() {
     one(w);
   });
 
-  let width = page.clientWidth; addEventListener('resize', () => { if (page.clientWidth !== width || matchMedia('(min-width: 900px)').matches) { width = page.clientWidth; fit(); } });
+  // 높이만 바뀌면 줄었을 때와, 맨 위에서 늘었을 때만 다시 맞춘다. 내려가 읽는 중에 위가 늘면 글이 밀린다. 창이 떠 있거나 120px 넘게 줄면 자판이 올라온 것이라 그대로 둔다
+  let width = page.clientWidth; addEventListener('resize', () => { const [h] = room(); if (page.clientWidth !== width || matchMedia('(min-width: 900px)').matches || !sheet.open && (h < tall - 1 && h > tall - 120 || h > tall + 1 && scrollY < 1)) { width = page.clientWidth; fit(); } });
   items.forEach((li, id) => li.style.viewTransitionName = 'w-' + id);
   pick.addEventListener('change', () => { if (mode === 'idle') { run++; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = hint; } change(weigh); });
   if (box) { const chosen = keep.dates(field.id); for (const i of $$('input[type=date]', box)) { i.value = chosen[i.name] || ''; i.addEventListener('change', () => dates(true)); } dates(); }
