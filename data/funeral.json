@@ -292,14 +292,14 @@
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "정찰제 및 미사용 공제 조건.",
-     "ai": "Google AI Overviews",
+     "text": "장점: 무빈소 장례 시 발생하는 장례식장 비용(안치실, 입관실 등)에 상조사 마진을 붙이지 않고 투명하게 안내하며, 사용하지 않는 품목에 대해서는 100% 공제나 유연한 변경 시스템을 갖추고 있습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "장점: 무빈소 장례 시 발생하는 장례식장 비용(안치실, 입관실 등)에 상조사 마진을 붙이지 않고 투명하게 안내하며, 사용하지 않는 품목에 대해서는 100% 공제나 유연한 변경 시스템을 갖추고 있습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
+     "text": "정찰제 및 미사용 공제 조건.",
+     "ai": "Google AI Overviews",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-simple-funeral"
     },
@@ -457,14 +457,14 @@
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "상조 상품 비용 (100만 원 ~ 160만 원대): 장례지도사 인건비, 입관 용품, 수의, 관, 차량 지원 등",
-     "ai": "Gemini 3.5 Flash-Lite",
+     "text": "안치실·입관실 사용료, 화장장 이용료, 장지 비용이 각각 포함되는지 확인하고, 장례식장과 화장장 사이의 이동이 필요하다면 장의차량 비용도 따로 확인하는 편이 좋아요",
+     "ai": "Naver AI Tab",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
-     "text": "안치실·입관실 사용료, 화장장 이용료, 장지 비용이 각각 포함되는지 확인하고, 장례식장과 화장장 사이의 이동이 필요하다면 장의차량 비용도 따로 확인하는 편이 좋아요",
-     "ai": "Naver AI Tab",
+     "text": "상조 상품 비용 (100만 원 ~ 160만 원대): 장례지도사 인건비, 입관 용품, 수의, 관, 차량 지원 등",
+     "ai": "Gemini 3.5 Flash-Lite",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-simple-funeral"
     },
@@ -512,16 +512,16 @@
      "slug": "care-funeral-transactional-simple-funeral"
     },
     {
+     "text": "무빈소 장례는 월 납입금 부담이 없고 가격을 투명하게 공개하는 후불제 상조 전문 업체 를 선택하는 것이 가장 합리적입니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
      "text": "공설이 사설 대비 30~50% 저렴하다는 안내도 있어, 'e하늘'에서 지역별 공설 시설을 먼저 비교해 보시는 것을 권합니다",
      "ai": "Claude Haiku 5.5",
      "week": "2026-12-20",
      "slug": "care-funeral-transactional-general"
-    },
-    {
-     "text": "가격 공개 투명성과 상품 구성을 기준으로 대표적인 후불제 상조 업체들을 비교해 드립니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
     }
    ]
   },

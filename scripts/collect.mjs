@@ -77,11 +77,12 @@ for (const f of fields) {
 function quotes(word, found, used) {
   const pool = [];
   for (const { a, list } of found) for (const s of list) {
-    const text = s.replace(/^\|\s*|\s*\|$/g, '').replace(/\s*\|\s*/g, ' / ').replace(/\s+\d$/, '').replace(/^["'“”]+|["'“”]+$/g, m => m.length > 1 ? '' : m).trim();
-    if (a.names.some(n => n.length > 1 && text.includes(n))) continue;
+    let text = s.replace(/^\|\s*|\s*\|$/g, '').replace(/\s*\|\s*/g, ' / ').replace(/\s+\d$/, '').replace(/^["'“”]+|["'“”]+$/g, m => m.length > 1 ? '' : m).trim();
+    if (text[0] === '(' && !text.includes(')')) text = text.slice(1);
+    if (a.names.some(n => n.length > 1 && text.includes(n)) || /_\w{4,}|\d"|�/.test(text)) continue;   // 업체 이름이나 깨진 조각이 든 문장
     const near = word.ai.map(r => r.exec(text)).find(Boolean);
     if (text.length < 14 || text.length > 170 || !near) continue;
-    pool.push({ text, ai: a.ai, week: a.week, slug: a.slug, cost: Math.abs(text.length - 62) + (/[/]/.test(text) ? 25 : 0) + (used.has(text) ? 60 : 0) - (/확인|명시|요청|물어|받아|적어|넣/.test(text) ? 14 : 0) });
+    pool.push({ text, ai: a.ai, week: a.week, slug: a.slug, cost: Math.abs(text.length - 62) + (/[/]/.test(text) ? 25 : 0) + (/[다요음함임됨]$/.test(text) ? 0 : 20) + (used.has(text) ? 60 : 0) - (/확인|명시|요청|물어|받아|적어|넣/.test(text) ? 14 : 0) });
   }
   const seen = new Set(), who = {}, out = [], max = found.length <= 8 ? 8 : 4;
   for (const q of pool.sort((x, y) => x.cost - y.cost || (x.week < y.week ? 1 : -1))) {

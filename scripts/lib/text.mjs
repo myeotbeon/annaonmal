@@ -4,7 +4,8 @@
 export function clean(text) {
   return text
     .replace(/!?\\?\[\\?\[?([^\]]*)\]\([^)]*\)/g, '$1')   // [글자](주소) → 글자
-    .replace(/\\([[\]()*_])/g, '$1')
+    .replace(/\\([[\]()*_~])/g, '$1')
+    .replace(/\[강조 표시 (?:시작|끝)\]\s?/g, '')   // 답 원문에 글자로 남은 굵은 글씨 표시
     .replace(/https?:\/\/\S+/g, '')
     .replace(/\[(?:\d+(?:,\s*)?)+\]/g, '')
     .replace(/\*\*|__|`/g, '')

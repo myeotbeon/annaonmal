@@ -508,12 +508,6 @@
      "slug": "logistics-moving-best-storage-moving"
     },
     {
-     "text": "가능하면 방문 견적을 2~3곳에서 받고, 추가요금 조건을 계약서에 명시",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "moving-companies-trusted-ko"
-    },
-    {
      "text": "보험 및 허가: 관허 업체 여부와 파손·분실 시 적재물배상책임보험 한도·절차를 계약서에 남깁니다",
      "ai": "Google AI Overviews",
      "week": "2026-12-20",
@@ -524,6 +518,12 @@
      "ai": "Gemini 3.5 Flash-Lite",
      "week": "2026-12-20",
      "slug": "moving-companies-trusted-ko"
+    },
+    {
+     "text": "다만 보관 중 사고의 보상 범위는 계약서에서 별도로 확인하세요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-20",
+     "slug": "logistics-moving-best-storage-moving"
     }
    ]
   },

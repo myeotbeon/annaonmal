@@ -1,6 +1,14 @@
 // 세는 법과 알아듣는 정확도: /how/
 import { span, catUrl, shell, bar, foot, REPO } from '../lib/page.mjs';
 
+/** 인테리어 밖의 업종은 가르칠 때 빼 둔 대본의 글자로만 쟀다 */
+function others(fields, proof) {
+  const list = fields.filter(f => proof.text?.[f.id]); if (!list.length) return '';
+  return `<h3 style="margin-top:44px;font-size:clamp(21px,5.4vw,28px)">나머지 다섯 업종</h3><p>가르칠 때 빼 둔 상담 대본을 글자 그대로 넣어 쟀습니다. 목소리로 들려주면 인테리어처럼 이보다 조금 더 놓칩니다.</p>
+<table class="heard-table"><thead><tr><th scope="col">업종</th><th scope="col">나온 말</th><th scope="col">안 나온 말</th></tr></thead><tbody>
+${list.map(f => { const t = proof.text[f.id]; return `<tr><th scope="row">${f.name} ${t.talks}편 ${t.lines}줄</th><td>${t.said[1]}개 가운데 ${t.said[0]}개를 지움</td><td>${t.not[1]}개 가운데 ${t.not[0]}개를 잘못 지움</td></tr>`; }).join('\n')}</tbody></table>`;
+}
+
 export function howPage(fields, proof) {
   const f = fields[0];
   return shell({ path: '/how/', og: 'how', paper: f.paper, ink: f.ink, script: false,
@@ -12,7 +20,7 @@ export function howPage(fields, proof) {
 <section><h2>숫자가 새로 바뀌는 법</h2><p>GenRank.com은 일요일마다 다시 잽니다. ${process.env.GENRANK_API_KEY ? '첫 화면을 열면 새로 잰 주가 있는지 GenRank.com에 묻고, 있으면' : '새로 잰 주가 나오면'} 그 주의 답을 더하고 가장 오래된 주를 빼서 글자 크기를 다시 정합니다. GenRank.com의 대답이 늦거나 막히면 저장해 둔 여섯 주로 보여 주고, 그 사정을 첫 화면에 적습니다.</p></section>
 <section><h2>말소리를 알아듣는 법</h2><p>한국어 말소리를 글자로 바꾸는 작은 모델(Moonshine tiny-ko, 8비트)을 폰에 내려받아 폰 안에서 돌립니다.</p><p>받아 적은 글은 두 가지로 봅니다. 먼저 말마다 정한 낱말이 있는지 찾습니다. 받아쓰기가 자모 한두 개를 틀려도 같은 낱말로 봅니다. 그다음, 낱말 없이 풀어서 한 말을 점수표로 찾습니다. “뜯어낸 거 갖다 버리는 값은 누가 냅니까”에는 ‘철거’가 없지만 철거 이야기입니다. 점수표는 상담 말투를 모아 가르쳤습니다.</p></section>
 <section><h2>글자 굵기는 세 가지입니다</h2><ol class="three"><li><span class="w s1 said">잔금 미루기</span><p>분명히 나온 말. 상담이 끝나면 화면에서 빠집니다.</p></li><li><span class="w s1 maybe">잔금 미루기</span><p>비슷한 말만 들린 말. 누르면 무엇이 들렸는지 보여 주고, 그 말이었는지 직접 고릅니다.</p></li><li><span class="w s1">잔금 미루기</span><p>안 나온 말. 끝까지 남습니다.</p></li></ol>
-<p>나왔는데 굵게 남은 말은 한 번 더 물으면 그만입니다. 안 나왔는데 지운 말은 끝내 묻지 못합니다. 그래서 애매하면 지우지 않습니다.</p></section>${proof ? `\n<section><h2>얼마나 잘 알아듣나</h2>${proof.html}</section>` : ''}
+<p>나왔는데 굵게 남은 말은 한 번 더 물으면 그만입니다. 안 나왔는데 지운 말은 끝내 묻지 못합니다. 그래서 애매하면 지우지 않습니다.</p></section>${proof ? `\n<section><h2>얼마나 잘 알아듣나</h2>${proof.html}${others(fields, proof)}</section>` : ''}
 <section><h2>못 하는 것</h2><p>말이 나왔다는 것과 제대로 답했다는 것은 다릅니다. 이 도구는 말이 나왔는지만 듣습니다. 안 나온 말이 있다고 해서 그 업체가 나쁘다는 뜻도 아닙니다. 물어보면 됩니다.</p></section>
 </main>${foot(fields)}` });
 }
