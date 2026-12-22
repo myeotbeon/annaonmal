@@ -9,7 +9,7 @@
    "hits": [
     {
      "id": "health",
-     "sure": false,
+     "sure": true,
      "phrase": "허리가 안 좋아서"
     }
    ]

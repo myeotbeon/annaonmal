@@ -26,7 +26,12 @@ ip, ix, v = [0], [], []
 for r in rows:
     k = [vocab[g] for g in r['grams'] if g in vocab]; ix += k; v += [1 / np.sqrt(len(k) or 1)] * len(k); ip.append(len(ix))
 rule = np.array([[w in r['rule'] for w in ids] for r in rows], float)   # 낱말 규칙에 걸렸는지도 단서로 준다
-X = sp.hstack([sp.csr_matrix((v, ix, ip), shape=(len(rows), len(names))), sp.csr_matrix(rule)]).tocsr()
+seen = collections.Counter(g for r in rows for g in r['gist']); gists = sorted(g for g, n in seen.items() if n >= 3); spot = {g: i for i, g in enumerate(gists)}; GIST = num('gist', .3)   # 뜻 묶음과 그 짝(src/ear/gist.js)
+G = sp.lil_matrix((len(rows), len(gists)))
+for i, r in enumerate(rows):
+    for g in r['gist']:
+        if g in spot: G[i, spot[g]] = GIST
+X = sp.hstack([sp.csr_matrix((v, ix, ip), shape=(len(rows), len(names))), G.tocsr(), sp.csr_matrix(rule)]).tocsr()
 Y = np.array([[w in r['labels'] for w in ids] for r in rows]); DEV = np.array([r['src'] in TALK for r in rows])
 talk = np.array([r['group'].split(':')[0] if r['src'] in TALK else '' for r in rows]); talks = sorted(set(talk) - {''}); part = {t: i % FOLDS for i, t in enumerate(talks)}
 rng = np.random.default_rng(7); fold = np.array([part[t] if t else rng.integers(FOLDS) for t in talk])
@@ -83,9 +88,10 @@ if 'dry' in sys.argv: sys.exit()
 p = os.path.join(ROOT, 'src/ear/sense', field + '.json')
 if opt.get('blind'): now = json.load(open(p, encoding='utf-8')); cut, maybe, NEAR, p = now['cut'], now['maybe'], now['near'], opt['blind']   # 문턱은 싣는 표의 것을 그대로 쓴다
 W, b0 = np.stack([w for w, _ in got[-K:]], 1), np.array([b for _, b in got[-K:]]); a, b = even(S, np.ones(len(rows), bool)); W, bias = W * a, b0 * a + b
-RW, W = W[len(names):], W[:len(names)]
+RW, GW, W = W[-K:], W[len(names):-K] * GIST, W[:len(names)]
 best = np.sort(np.argsort(-np.abs(W).max(1))[:KEEP]); scale = np.abs(W[best]).max(0) / 127; Q = np.round(W[best] / scale).astype(np.int8); Q[np.abs(Q) < 3] = 0
+gs = np.abs(GW).max(0) / 127; GQ = np.round(GW / gs).astype(np.int8); light = np.abs(GQ).max(1) >= 6; pack = lambda q: base64.b64encode(q.tobytes()).decode()
 out = {'ids': ids, 'cut': cut, 'maybe': maybe, 'near': NEAR, 'rule': [[round(float(x), 2) for x in r] for r in RW], 'bias': [round(float(x), 3) for x in bias], 'scale': [round(float(x), 5) for x in scale],
-       'grams': [names[i] for i in best], 'w': base64.b64encode(Q.tobytes()).decode()}
+       'must': d.get('must', {}), 'gist': {'names': [g for g, k in zip(gists, light) if k], 'scale': [round(float(x), 5) for x in gs], 'w': pack(GQ[light])}, 'grams': [names[i] for i in best], 'w': pack(Q)}
 json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(f'나옴 {cut}: 나온 말의 {found:.1%}를 지우고 안 나온 말의 {bad:.1%}를 잘못 지움. 비슷 {maybe}: 나온 말의 {some:.1%}, 안 나온 말의 {vague:.1%}가 이 위. {os.path.getsize(p) // 1024}KB')

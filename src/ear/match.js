@@ -24,19 +24,19 @@ function squeeze(text) {
   return { s, at, source: [...text] };
 }
 
-/** exact: 글로 쓴 것을 볼 때는 어림 찾기를 끈다 */
-export function compile(words, exact = false) {
+/** miss: 틀려도 되는 자모의 몫. 0이면 글자가 똑같아야 한다(글로 쓴 것을 볼 때). 비워 두면 네 글자는 하나, 다섯 글자부터는 둘까지 봐준다 */
+export function compile(words, miss) {
   return words.map(w => ({
     id: w.id,
     rules: [...(w.must || []), ...w.say].map((rule, i) => ({ must: i < (w.must?.length || 0), ...(rule instanceof RegExp || rule.re ? { re: regex(rule.source || rule.re) }
-      : { groups: [rule].flat().map(group => group.split('|').map(t => term(t, exact))) }) }))
+      : { groups: [rule].flat().map(group => group.split('|').map(t => term(t, miss))) }) }))
   }));
 }
 /** 뒤돌아보기(?<!)를 모르는 옛 브라우저에서는 그 규칙만 건너뛴다 */
 function regex(source) { try { return new RegExp(source, 'g'); } catch { return /(?!)/g; } }
-function term(t, exact) {
-  const s = bare(t);
-  return { s, j: jamo(s), slack: exact ? 0 : s.length >= 5 ? 2 : s.length === 4 ? 1 : 0 };
+function term(t, miss) {
+  const s = bare(t), j = jamo(s), slack = s.length < 4 && !(miss > .3) ? 0 : miss !== undefined ? Math.floor(j.length * miss) : s.length > 4 ? 2 : 1, n = Math.ceil(j.length / (slack + 1));
+  return { s, j, slack, parts: Array.from({ length: slack + 1 }, (_, i) => j.slice(i * n, i * n + n)).filter(Boolean) };
 }
 
 /** 표현 하나가 나온 자리 [[처음, 끝], …] */
@@ -44,6 +44,7 @@ function find(text, letters, term) {
   const out = [];
   for (let i = text.indexOf(term.s); i >= 0; i = text.indexOf(term.s, i + 1)) out.push([i, i + term.s.length]);
   if (out.length || !term.slack) return out;
+  if (!term.parts.some(p => letters.seq.includes(p))) return out;   // 자모가 두 개까지 틀려도 셋으로 나눈 조각 하나는 그대로 남는다. 하나도 없으면 세지 않는다
   // 자모 단위 어림 찾기: 글 어디에서 시작해도 되는 편집 거리
   const { j, slack } = term, { seq, owner } = letters;
   let prev = Array.from({ length: j.length + 1 }, (_, k) => k), from = Array(j.length + 1).fill(0);

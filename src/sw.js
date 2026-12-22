@@ -1,8 +1,8 @@
 // 한 번 연 쪽과 듣기 파일을 폰에 남겨, 인터넷이 없는 현장에서도 열리게 한다.
 // 쪽·코드·글꼴은 인터넷이 되면 새로 받고, 안 되면 남겨 둔 것을 쓴다. 듣기 모델은 한 번 받으면 다시 받지 않는다.
-const SHELL = 'shell-10', HEAVY = 'ear-1';
+const SHELL = 'shell-11', HEAVY = 'ear-1';
 const heavy = p => p.startsWith('/model/') || p.startsWith('/vendor/');
-const FIRST = ['/', '/app.js', '/listen.js', '/keep.js', '/ko.js', '/fresh.js', '/days.js', '/card.js', ...['find', 'match', 'sense', 'worker', 'moonshine', 'segment', 'resample', 'mic'].map(f => `/ear/${f}.js`), ...['hahmlet', 'plex-400', 'plex-600'].map(f => `/fonts/${f}.woff2`)];
+const FIRST = ['/', '/app.js', '/listen.js', '/keep.js', '/ko.js', '/fresh.js', '/days.js', '/card.js', ...['find', 'match', 'gist', 'sense', 'worker', 'moonshine', 'segment', 'resample', 'mic'].map(f => `/ear/${f}.js`), ...['hahmlet', 'plex-400', 'plex-600'].map(f => `/fonts/${f}.woff2`)];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(SHELL).then(c => c.addAll(FIRST))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== HEAVY).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

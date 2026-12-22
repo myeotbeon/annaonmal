@@ -17,12 +17,7 @@
     {
      "id": "demolish",
      "sure": true,
-     "phrase": "철거하고"
-    },
-    {
-     "id": "scope",
-     "sure": true,
-     "phrase": "것까지 다 들어간"
+     "phrase": "폐기물"
     }
    ]
   },
@@ -55,7 +50,7 @@
     {
      "id": "period",
      "sure": true,
-     "phrase": "며칠이나"
+     "phrase": "공사는 며칠이나"
     }
    ]
   },
@@ -68,7 +63,7 @@
     {
      "id": "pay",
      "sure": true,
-     "phrase": "중도금은 40%, 나머지는"
+     "phrase": "중도금은"
     },
     {
      "id": "warranty",
@@ -114,11 +109,6 @@
      "id": "warranty",
      "sure": true,
      "phrase": "하자보수는 1년까지"
-    },
-    {
-     "id": "manager",
-     "sure": false,
-     "phrase": "지경팀이"
     }
    ]
   },

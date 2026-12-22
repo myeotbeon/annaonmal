@@ -77,12 +77,7 @@
     {
      "id": "noshow",
      "sure": true,
-     "phrase": "취소하시면 한 번 빠져요"
-    },
-    {
-     "id": "autopay",
-     "sure": false,
-     "phrase": "말씀해 주시면 괜찮고 당일에 취소하시면 한 번 빠져요"
+     "phrase": "당일에 취소하시면"
     }
    ]
   },

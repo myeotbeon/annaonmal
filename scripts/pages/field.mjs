@@ -50,6 +50,12 @@ ${when(d)}<p class="src"><a href="/${f.id}/?day=${d.id}">${d.of ? '이날' : '�
 <p class="put"><button class="b on" data-do="calendar" disabled>달력에 넣기</button> <span class="src" role="status">위에서 날짜를 하나 이상 고르세요.</span></p></section>`;
 }
 
+/** 이 업종의 상담으로 잰 값. 네 편 넘게 목소리로 만든 업종은 들려준 값, 나머지는 대본 글자를 넣은 값 */
+function tried(f, { text, voice }) {
+  const v = voice[f.id], t = text[f.id], loud = v.talks > 3, { said, not } = loud ? v.calm : t, count = ['', '한', '두', '세', '네', '다섯', '여섯'];
+  return `<p>가르칠 때 빼 둔 ${loud ? `${f.scene} ${count[v.talks]} 편(합성한 목소리, ${Math.round(v.minutes)}분)을 들려주었더니` : `${f.scene} 대본 ${count[t.talks]} 편(${t.lines}줄)을 글자로 넣어 보니`} 나온 말 ${said[1]}개 가운데 ${said[0]}개를 지웠고, 안 나온 말 ${not[1]}개 ${not[0] ? `가운데 ${not[0]}개를 잘못 지웠습니다` : '가운데 잘못 지운 말은 없었습니다'}. 틀린 글자는 눌러서 고칩니다.</p>`;
+}
+
 export function fieldBody(f, fields, proof, home) {
   // 조항이 있는데 답에 드문 말. 피해 통계에 나온 말을 앞세우고 여덟 마디까지만 펼친다
   const d = f.data, rare = f.words.filter(w => w.clause && w.write.from === 'form' && w.share <= .04).sort((a, b) => !!b.harm - !!a.harm), found = rare.slice(0, 8), more = rare.slice(8);
@@ -75,7 +81,7 @@ ${again(f)}
 <section id="sound"><h2>소리는 폰 밖으로 나가지 않습니다</h2>
 <p>말소리를 글자로 바꾸는 파일을 폰에 내려받아 폰 안에서 돌립니다. 이 사이트에는 소리를 받을 서버가 없고, 한 번 받아 두면 비행기 모드에서도 듣습니다. 소리는 글자로 바뀌는 즉시 버리고, 걸린 말 앞뒤 몇 어절은 이 창을 닫을 때까지만 남습니다. [적어 두기]를 누르면 이름과 날짜, 무엇이 나왔고 안 나왔는지만 폰에 남습니다.</p>
 <p>전화로 상담했다면 통화 녹음 파일을 넣으세요. 그 파일도 폰 안에서만 듣습니다. <button class="t" data-do="call">통화 녹음 넣기</button></p>
-${proof?.line[f.id] ? `<p>${proof.line[f.id]}</p>` : ''}<p class="src"><a href="/how/">세는 법과 알아듣는 정확도</a></p></section>
+${proof ? tried(f, proof) : ''}<p class="src"><a href="/how/">세는 법과 알아듣는 정확도</a></p></section>
 
 <section id="shop"><h2>${josa(f.other, '이라면', '라면')}, 손님이 묻기 전에</h2>
 <p>홈페이지 소개 글이나 손님에게 보내는 ${josa(f.doc, '을', '를')} 붙여 넣어 보세요. 손님이 끝내 못 듣고 돌아갈 말이 굵게 남습니다. <button class="t" data-do="paste">우리 글 붙여 넣기</button></p></section>

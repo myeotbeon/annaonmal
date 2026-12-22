@@ -1,12 +1,19 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import { finder } from '../src/ear/find.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import { finder, reader } from '../src/ear/find.js'; import { gist } from '../src/ear/gist.js'; import { josa } from '../src/ko.js';
 const ROOT = path.resolve(import.meta.dirname, '..');
 for (const id of fs.readdirSync(path.join(ROOT, 'src/ear/sense')).map(f => f.replace('.json', ''))) {
   const field = (await import(`../content/${id}.mjs`)).default, table = JSON.parse(fs.readFileSync(path.join(ROOT, `src/ear/sense/${id}.json`)));
   test(`${field.name}: 점수표의 말과 말 목록이 같다`, () => assert.deepEqual([...table.ids].sort(), field.words.map(w => w.id).sort()));
   test(`${field.name}: 물을 말을 그대로 들려주면 그 말을 알아챈다`, () => { for (const w of field.words) assert.ok(finder(field.words, table)(w.ask).some(h => h.id === w.id), w.ask); });
+  // 처음 써 보는 사람은 화면의 굵은 말을 그대로 읽는다
+  test(`${field.name}: 화면의 말을 그대로 읽으면 지운다`, () => { for (const w of field.words) for (const t of [w.word + '.', josa(w.word, '은', '는') + '요?', josa(w.word, '은', '는') + ' 어떻게 돼요?', w.word + ' 알려 주세요.']) assert.ok(finder(field.words, table)(t).some(h => h.id === w.id && h.sure), t); });
   test(`${field.name}: 점수표를 못 받아도 낱말로 찾는다`, () => assert.ok(field.words.filter(w => finder(field.words)(w.ask).some(h => h.id === w.id)).length >= field.words.length * .6));
 }
 const field = (await import('../content/interior.mjs')).default, table = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ear/sense/interior.json')));
+test('읽은 말은 그 말뿐인 짧은 토막에서만 찾는다', async () => {
+  const read = reader((await import('../content/gym.mjs')).default.words), ids = t => read(t).map(h => (h.sure ? '' : '?') + h.id);
+  assert.deepEqual(ids('유효 기간은요?'), ['expire']); assert.deepEqual(ids('사은품 값 유효 기간 표준약관'), ['gift', 'expire', 'stdform']); assert.deepEqual(ids('여권 유효기간이 다 돼서 구청에 들렀다 왔어요.'), []); assert.deepEqual(ids('네, 알겠습니다.'), []);
+});
+test('글자가 달라도 뜻이 같으면 같은 묶음이다', () => assert.deepEqual(gist('물건 상하면 갚아 줍니까'), gist('파손되면 배상하시나요')));
 test('풀어서 한 말도 알아챈다', () => { const look = finder(field.words, table); assert.ok(look('뜯어낸 거 갖다 버리는 값은 누가 냅니까?').some(h => h.id === 'demolish')); });
 test('낱말만 스친 잡담은 지우지 않는다', () => { for (const t of ['삼계탕으로 보양 좀 하셔야겠어요.', '집 살 때 잔금 치르느라 은행을 세 번 갔어요.', '사진 찍어 가도 돼요?', '남편이 그렇게 하자고 했어요.']) assert.deepEqual(finder(field.words, table)(t).filter(h => h.sure), [], t); });
 test('붙여 넣은 견적서에서 낱말을 그대로 찾는다', () => {
@@ -18,5 +25,10 @@ test('아이폰 사파리에서도 열리게 듣기 메모리를 192MB까지만 
   assert.match(mjs, /for\(let p of\[3072,2560,2240\]\)try\{return new WebAssembly\.Memory\(\{initial:256,maximum:p,shared:!0\}\)/); assert.doesNotMatch(mjs, /maximum:65536/); assert.match(worker, /mjs: '\/vendor\/ort-192mb\.mjs'/);
 });
 // 뒤돌아보기 정규식을 파일에 바로 적으면 iOS 16.3까지는 파일을 읽지도 못해 단추가 모두 죽는다. 말 목록의 규칙은 match.js가 하나씩 열어 보며 건너뛴다
-test('아이폰 옛 판에서도 화면 코드가 열린다', () => { for (const f of ['app.js', 'listen.js', 'ko.js', 'fresh.js', 'days.js', 'card.js', 'keep.js', 'ear/find.js', 'ear/match.js', 'ear/sense.js', 'ear/worker.js', 'ear/mic.js']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), /\(\?<[=!]/, f); });
+test('아이폰 옛 판에서도 화면 코드가 열린다', () => { for (const f of ['app.js', 'listen.js', 'ko.js', 'fresh.js', 'days.js', 'card.js', 'keep.js', 'ear/find.js', 'ear/match.js', 'ear/gist.js', 'ear/sense.js', 'ear/worker.js', 'ear/mic.js']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), /\(\?<[=!]/, f); });
 test('글을 토막 내는 법', async () => { const { pieces } = await import('../src/ear/sense.js'); assert.deepEqual(pieces('철거비는 들어 있어요. 폐기물은요? 그건 따로 내셔야 됩니다'), ['철거비는 들어 있어요.', '폐기물은요?', '그건 따로 내셔야 됩니다']); });
+test('아이폰에서 긴 창이 한가운데부터 열리지 않는다', () => assert.match(fs.readFileSync(path.join(ROOT, 'src/app.css'), 'utf8'), /\.sheet \.body \{[^}]*align-content: safe center/));
+test('인터넷이 끊겨도 돌도록 화면 코드가 부르는 파일을 모두 받아 둔다', () => {
+  const first = fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').match(/const FIRST = (.*);/)[1], list = new Function(`return ${first}`)(), seen = new Set(), look = f => { if (seen.has(f)) return; seen.add(f); for (const [, to] of fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').matchAll(/^import .*? from '([./][^']+)'/gm)) if (!to.startsWith('/vendor')) look(path.posix.normalize(to.startsWith('/') ? to.slice(1) : path.posix.join(path.posix.dirname(f), to))); };
+  look('app.js'); look('ear/worker.js'); for (const f of seen) assert.ok(list.includes('/' + f), f);
+});

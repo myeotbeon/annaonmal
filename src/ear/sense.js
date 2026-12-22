@@ -3,8 +3,10 @@
 // 상담 말투 수천 마디로 가르친 선형 분류기다. 글을 두세 글자씩 겹쳐 자른 조각마다 말별 점수가 있고, 그 합이 문턱을 넘으면 그 말로 본다.
 // 가르치는 순서는 scripts/learn에 있다. 여기서는 점수표를 읽어 더하기만 한다.
 import { jamo, scan } from './match.js';
+import { gist } from './gist.js';
 
 const COUNT = /[0-9]+|[일이삼사오육칠팔구십백천만억]{1,8}(?=(원|평|년|일|주|개월|달|프로|퍼센트|층|시|월|등급))/g;
+export const size = text => text.replace(/[^가-힣a-z0-9]/gi, '').length;
 const plain = text => text.toLowerCase().replace(/[^가-힣0-9a-z]/g, '').replace(COUNT, '0');
 
 /** 글 조각: 글자 1~4개짜리와 자모 5~7개짜리(받아쓰기가 한두 글자 틀려도 남는 조각) */
@@ -15,28 +17,30 @@ export function grams(text) {
   return out;
 }
 
-/** 긴 글은 마흔 글자 안팎으로 나눠 본다 */
-export function pieces(text) {
+/** 긴 글은 마흔 글자 안팎으로 나눠 본다. least: 이보다 짧은 토막은 버린다 */
+export function pieces(text, least = 4) {
   const out = [];
   for (const part of text.replace(/([.?!…\n])\s*/g, '$1\0').split('\0')) {   // 뒤돌아보기 정규식은 iOS 16.3까지 파일을 통째로 못 읽게 한다
     let now = '';
     for (const w of part.split(/\s+/).filter(Boolean)) { if (now.length + w.length > 42) { out.push(now); now = ''; } now += (now && ' ') + w; }
     if (now) out.push(now);
   }
-  return out.filter(p => p.replace(/[^가-힣a-z0-9]/gi, '').length > 3);
+  return out.filter(p => size(p) >= least);
 }
 
 export class Sense {
-  /** table: {ids, cut: 나왔다고 보는 문턱, maybe: 비슷한 말이 들렸다고 보는 문턱, near: 앞뒤 토막을 보는 폭과 몫, rule: 낱말 규칙에 걸렸을 때 더할 점수(말×말), bias:[], scale:[], grams:[글 조각 …], w: base64(int8, 조각×말)} */
+  /** table: {ids, cut: 나왔다고 보는 문턱, maybe: 비슷한 말이 들렸다고 보는 문턱, near: 앞뒤 토막을 보는 폭과 몫, rule: 낱말 규칙에 걸렸을 때 더할 점수(말×말), bias:[], scale:[], grams:[글 조각 …], w: base64(int8, 조각×말), gist: {names:[뜻 묶음 …], scale:[], w}} */
   constructor(table, rules) {
     Object.assign(this, table); this.rules = rules; this.at = new Map(table.grams.map((g, i) => [g, i])); this.past = [];
-    const raw = atob(table.w); this.w = Int8Array.from(raw, c => c.charCodeAt(0) << 24 >> 24);
+    const bytes = raw => Int8Array.from(atob(raw), c => c.charCodeAt(0) << 24 >> 24); this.w = bytes(table.w);
+    if (table.gist) this.gist = { ...table.gist, w: bytes(table.gist.w), at: new Map(table.gist.names.map((g, i) => [g, i])) };
   }
   /** 토막 하나의 말별 점수 */
   scores(text) {
     const k = this.ids.length, sum = new Float32Array(k); let n = 0;
     for (const g of grams(text)) { const i = this.at.get(g); if (i === undefined) continue; n++; for (let c = 0; c < k; c++) sum[c] += this.w[i * k + c]; }
     const out = sum.map((v, c) => v * this.scale[c] / Math.sqrt(n || 1) + this.bias[c]);
+    if (this.gist) for (const g of gist(text)) { const i = this.gist.at.get(g); if (i !== undefined) for (let c = 0; c < k; c++) out[c] += this.gist.w[i * k + c] * this.gist.scale[c]; }
     const hits = scan(text, this.rules).map(h => ({ ...h, c: this.ids.indexOf(h.id) }));
     for (const h of hits) this.rule[h.c].forEach((v, c) => out[c] += v);
     for (const h of hits) if (h.must) out[h.c] = Math.max(out[h.c], this.cut + .1);   // 그 말밖에 될 수 없는 표현은 점수가 모자라도 나온 말이다

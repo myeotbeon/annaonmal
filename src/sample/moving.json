@@ -17,7 +17,7 @@
     {
      "id": "crew",
      "sure": true,
-     "phrase": "오톤차"
+     "phrase": "오톤차 한 대에"
     }
    ]
   },
@@ -33,7 +33,13 @@
    "to": 16.38,
    "who": "S",
    "text": "보내주신 사진으로 봐서는 165만 원이에요.",
-   "hits": []
+   "hits": [
+    {
+     "id": "visit",
+     "sure": false,
+     "phrase": "보내주신 사진으로"
+    }
+   ]
   },
   {
    "at": 16.74,
@@ -44,7 +50,7 @@
     {
      "id": "ladder",
      "sure": true,
-     "phrase": "사다리"
+     "phrase": "사다리 차도"
     }
    ]
   },
@@ -110,7 +116,7 @@
     {
      "id": "scope",
      "sure": true,
-     "phrase": "정리까지"
+     "phrase": "정리까지 해주시는"
     }
    ]
   },
