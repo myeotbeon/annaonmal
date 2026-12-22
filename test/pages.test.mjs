@@ -38,6 +38,13 @@ test('업종마다 질문 고르기와 질문 쪽이 짝이 맞는다', { skip }
     assert.ok(home.includes(`<a href="/${d.field}/" aria-current="page">`), d.field); assert.ok(home.includes('data-do="sample"'), d.field);
   }
 });
+test('첫 화면에 말로 적은 피해의 몫이 업종마다 적어 둔 통계와 맞는다', { skip }, async () => {
+  const num = t => +/([\d,만 ]+)건/.exec(t)[1].replace(/만\s?/, m => m && '').replace(/[, ]/g, ''), text = bare(pages.find(p => p.at === '/').html);
+  const part = async (id, word) => { const f = (await import(`../content/${id}.mjs`)).default; return num(f.words.find(w => w.id === word).harm.replace(/.*%, /, '')) / num(f.harm.text); };
+  assert.match(text, /필라테스는 열 건 가운데 아홉 건이, 산후조리원은 절반이 넘게 계약을 끝내다 생긴 일이었습니다\. 헬스장은 절반이 PT 계약을 끝내다/);
+  const [pilates, postpartum, gym] = [await part('pilates', 'refund'), await part('postpartum', 'cancel'), await part('gym', 'refund')];
+  assert.ok(pilates >= .9 && pilates < .95, `필라테스 ${pilates}`); assert.ok(postpartum > .5 && postpartum < .6, `산후조리원 ${postpartum}`); assert.ok(Math.abs(gym - .5) < .01, `헬스장 ${gym}`);
+});
 test('첫 화면의 여섯 업종 띠에 적은 편수가 자료와 같다', { skip }, async () => {
   const text = bare(pages.find(p => p.at === '/').html); let all = 0, quit = 0;
   for (const d of data) { const f = (await import(`../content/${d.field}.mjs`)).default, n = new Set(f.quit.flatMap(id => d.words[id].marks)).size; assert.ok(text.includes(`${f.name} AI 답 ${d.answers}편 가운데 ${n}편`), f.name); all += d.answers; quit += n; }

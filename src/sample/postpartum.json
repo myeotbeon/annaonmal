@@ -16,8 +16,8 @@
    "hits": [
     {
      "id": "deposit",
-     "phrase": "340만 원이에요. 계약금은",
-     "sure": true
+     "sure": true,
+     "phrase": "계약금은 10%고 나머지는"
     }
    ]
   },
@@ -29,8 +29,8 @@
    "hits": [
     {
      "id": "massage",
-     "phrase": "마사지도 들어 있어요",
-     "sure": true
+     "sure": true,
+     "phrase": "마사지도 들어 있어요"
     }
    ]
   },
@@ -49,8 +49,8 @@
    "hits": [
     {
      "id": "visitor",
-     "phrase": "남편도 같이 잘 수 있어요",
-     "sure": true
+     "sure": true,
+     "phrase": "남편도 같이 잘 수 있어요"
     }
    ]
   },
@@ -59,33 +59,27 @@
    "to": 25.98,
    "who": "S",
    "text": "네. 주무실 수 있는데 식사는 따로 내셔야 해요.",
-   "hits": [
-    {
-     "id": "extra",
-     "phrase": "따로 내셔야",
-     "sure": true
-    }
-   ]
+   "hits": []
   },
   {
    "at": 26.46,
    "to": 29.57,
    "who": "C",
    "text": "신생아실 선생님은 간호사이신가요?",
-   "hits": []
+   "hits": [
+    {
+     "id": "ratio",
+     "sure": true,
+     "phrase": "신생아실 선생님은 간호사이신가요"
+    }
+   ]
   },
   {
    "at": 29.98,
    "to": 35.04,
    "who": "S",
    "text": "네. 간호사 선생님들이고 한 분이 아기 다섯 명쯤 보세요.",
-   "hits": [
-    {
-     "id": "ratio",
-     "phrase": "한 분이 아기 다섯 명쯤 보세요",
-     "sure": true
-    }
-   ]
+   "hits": []
   },
   {
    "at": 35.33,
@@ -95,8 +89,8 @@
    "hits": [
     {
      "id": "doctor",
-     "phrase": "소아과 의사 선생님도 오세요",
-     "sure": true
+     "sure": true,
+     "phrase": "소아과 의사 선생님도 오세요"
     }
    ]
   },
@@ -119,7 +113,13 @@
    "to": 47.81,
    "who": "S",
    "text": "아니에요. 기적이랑 분유는 다 포함이에요.",
-   "hits": []
+   "hits": [
+    {
+     "id": "extra",
+     "sure": true,
+     "phrase": "분유는 다 포함이에요"
+    }
+   ]
   },
   {
    "at": 48.13,

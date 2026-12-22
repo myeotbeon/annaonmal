@@ -6,7 +6,8 @@ function others(fields, proof) {
   const list = fields.filter(f => proof.text?.[f.id]); if (!list.length) return '';
   return `<h3 style="margin-top:44px;font-size:clamp(21px,5.4vw,28px)">나머지 다섯 업종</h3><p>가르칠 때 빼 둔 상담 대본을 글자 그대로 넣어 쟀습니다. 목소리로 들려주면 인테리어처럼 이보다 조금 더 놓칩니다.</p>
 <table class="heard-table"><thead><tr><th scope="col">업종</th><th scope="col">나온 말</th><th scope="col">안 나온 말</th></tr></thead><tbody>
-${list.map(f => { const t = proof.text[f.id]; return `<tr><th scope="row">${f.name} ${t.talks}편 ${t.lines}줄</th><td>${t.said[1]}개 가운데 ${t.said[0]}개를 지움</td><td>${t.not[1]}개 가운데 ${t.not[0]}개를 잘못 지움</td></tr>`; }).join('\n')}</tbody></table>`;
+${list.map(f => { const t = proof.text[f.id]; return `<tr><th scope="row">${f.name} ${t.talks}편 ${t.lines}줄</th><td>${t.said[1]}개 가운데 ${t.said[0]}개를 지움</td><td>${t.not[1]}개 가운데 ${t.not[0]}개를 잘못 지움</td></tr>`; }).join('\n')}</tbody></table>
+<p>헬스장, 필라테스, 산후조리원은 “중간에 나가면”이 환불과 사은품에 함께 걸리던 것처럼 시험에서 섞인 말을 그 뒤에 더 가르쳤습니다. 위의 수는 그 전 것입니다.</p>`;
 }
 
 export function howPage(fields, proof) {
