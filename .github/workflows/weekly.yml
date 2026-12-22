@@ -32,7 +32,7 @@ jobs:
       - name: 쪽을 만들고 검사하기
         run: |
           node scripts/build.mjs
-          node --test test/
+          node --test test/*.test.mjs
       - name: 바뀐 숫자 커밋하기
         run: |
           git add data

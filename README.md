@@ -106,7 +106,7 @@ Node 20 이상만 있으면 됩니다. 설치할 패키지가 없습니다.
 node scripts/model.mjs     # 듣기 파일을 받아 줄인다(약 20MB)
 node scripts/build.mjs     # public/에 쪽을 만든다
 node scripts/serve.mjs     # http://localhost:4173
-node --test test/          # 검사
+node --test test/*.test.mjs   # 검사
 ```
 
 답을 직접 받아 다시 세려면 GenRank.com 키가 필요합니다. 키는 환경 변수로만 읽습니다.
