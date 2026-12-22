@@ -6,7 +6,7 @@ export default {
   id: 'moving', name: '이사', other: '업체', scene: '이사 상담', doc: '견적서',
   when: '견적 내러 온 업체 사람이 거실에 앉을 때', back: '업체마다 적어 두면 어디서도 안 나온 말을 골라 줍니다.',   // 켜는 때와 다시 켜는 까닭. 첫 화면 제목 아래에 적는다
   paper: '#F2C230', ink: '#231a03', // 이삿짐 바구니의 노랑
-  found: { title: '표준약관에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 이삿짐센터를 물으면 허가와 보험을 확인하고 방문 견적을 받으라는 말이 따라옵니다. {w}주 동안 모인 답 {n}편을 공정거래위원회 표준약관에 대어 보니, 늦거나 취소했을 때 얼마를 물어 주는지는 거의 빠져 있었습니다.' },
+  found: { title: '표준약관에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 이삿짐센터를 물으면 허가와 보험을 확인하고 방문 견적을 받으라는 말이 따라옵니다. {w}주 동안 모인 답 {n}편을 공정거래위원회 표준약관에 대어 보니, 업체가 늦거나 취소했을 때 얼마를 물어 주는지는 거의 빠져 있었습니다.', of: ['late', 'theycancel', 'deposit'] },
   slugs: ['logistics-moving-best-packing-moving', 'logistics-moving-best-packing-moving-3', 'logistics-moving-best-small-moving', 'logistics-moving-best-storage-moving',
     'logistics-moving-transactional-packing-moving', 'logistics-moving-transactional-small-moving', 'logistics-moving-best-office-moving', 'moving-companies-offer-rates-ko',
     'moving-companies-trusted-ko', 'moving-logistics-companies-reliable-ko', 'moving-services-long-distance-moves-ko'],

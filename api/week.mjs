@@ -3,7 +3,7 @@
 //   → { checked, weeks, answers, words: { 말: 편수 }, questions: { 질문: { answers, words } }, added: [{ week, answers }] }   더한 주가 없으면 added는 빈 목록
 //   → { why: 'limit' | 'slow' | 'down' | 'key' }   받지 못한 까닭(한도, 늦음, 오류, 키 없음). 화면은 저장해 둔 값으로 보여 준다
 // 답 원문은 내보내지 않는다. 결과는 배포망이 여섯 시간 동안 들고 있어, 방문이 늘어도 GenRank.com에 더 묻지 않는다.
-// 못 받은 까닭도 200으로 준다. 그래야 배포망이 2분 동안 들고 있고, 막힌 API를 방문자 수만큼 다시 두드리지 않는다.
+// 못 받은 까닭도 200으로 준다. 그래야 배포망이 2분(한도에 걸렸으면 30분) 동안 들고 있고, 막힌 API를 방문자 수만큼 다시 두드리지 않는다.
 import interior from '../content/interior.mjs';
 import moving from '../content/moving.mjs';
 import gym from '../content/gym.mjs';
@@ -41,5 +41,5 @@ export default async function handler(req, res) {
   if (!FIELDS[id]) return send({ why: 'field' }, 3600, 404);
   if (!process.env.GENRANK_API_KEY) return send({ why: 'key' }, 60);
   try { send({ checked: new Date().toISOString(), ...await recount(...FIELDS[id], ask) }, 21600); }
-  catch (e) { console.warn(id, e.message); send({ why: why(e) }, 120); }
+  catch (e) { console.warn(id, e.message); send({ why: why(e) }, e.status === 429 ? 1800 : 120); }
 }

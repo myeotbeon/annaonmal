@@ -48,7 +48,17 @@ test('첫 화면에 말로 적은 피해의 몫이 업종마다 적어 둔 통�
 test('첫 화면의 여섯 업종 띠에 적은 편수가 자료와 같다', { skip }, async () => {
   const text = bare(pages.find(p => p.at === '/').html); let all = 0, quit = 0;
   for (const d of data) { const f = (await import(`../content/${d.field}.mjs`)).default, n = new Set(f.quit.flatMap(id => d.words[id].marks)).size; assert.ok(text.includes(`${f.name} AI 답 ${d.answers}편 가운데 ${n}편`), f.name); all += d.answers; quit += n; }
-  assert.ok(text.includes(`AI 답 ${all}편을 모두 뒤졌습니다`)); assert.ok(text.includes(`한 번이라도 말한 답은 ${quit}편`)); assert.ok(text.includes(`이름을 댄 답은 ${data.reduce((n, d) => n + d.named, 0)}편`));
+  assert.ok(text.includes(`AI 답 ${all.toLocaleString('ko-KR')}편을 모두 뒤졌습니다`)); assert.ok(text.includes(`한 번이라도 말한 답은 ${quit}편`)); assert.ok(text.includes(`이름을 댄 답은 ${data.reduce((n, d) => n + d.named, 0)}편`));
+});
+test('약관과 견준 문장은 거기 적은 말이 지금도 드물 때만 쓴다', async () => {
+  const { fieldBody } = await import('../scripts/pages/field.mjs'), { FIELDS } = await import('../scripts/lib/fields.mjs');
+  const load = async () => Promise.all(FIELDS.map(async id => { const f = (await import(`../content/${id}.mjs`)).default, data = JSON.parse(fs.readFileSync(path.join(ROOT, `data/${id}.json`), 'utf8')); return { ...f, data, words: f.words.map(w => ({ ...w, n: data.words[w.id].n, share: data.words[w.id].n / data.answers })) }; }));
+  const all = await load(), proof = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/hearing.json'), 'utf8')), says = f => /대어 보니, ([^<]*?) 거의/.exec(fieldBody(f, all, proof))[1];
+  for (const f of all) {
+    assert.ok(f.found.of.length && f.found.of.every(id => f.words.some(w => w.id === id)), f.id); const own = /대어 보니, (.*?) 거의/.exec(f.found.text)[1];
+    for (const w of f.words) w.share = 0; assert.equal(says(f), own, f.id);
+    f.words.find(w => w.id === f.found.of[0]).share = .2; assert.equal(says(f), '아래에 적은 말은', f.id);
+  }
 });
 test('견본 상담에서 걸린 말이 모두 말 목록에 있고, 줄이 시간 차례다', async () => {
   for (const d of data) { const s = JSON.parse(fs.readFileSync(path.join(ROOT, `src/sample/${d.field}.json`), 'utf8')); let at = -1;

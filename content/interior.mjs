@@ -12,7 +12,7 @@ export default {
   id: 'interior', name: '인테리어', other: '업체', scene: '인테리어 상담', doc: '견적서',
   when: '견적서를 앞에 두고 업체와 마주 앉을 때', back: '업체마다 적어 두면 어디서도 안 나온 말을 골라 줍니다.',   // 켜는 때와 다시 켜는 까닭. 첫 화면 제목 아래에 적는다
   paper: '#9fd0c0', ink: '#0f1f1a', // 옛 아파트 욕실의 옥색
-  found: { title: '표준계약서에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 인테리어 업체를 물으면 업체 이름 뒤에 ‘이런 걸 확인하세요’라는 말이 따라옵니다. {w}주 동안 모인 답 {n}편을 공정거래위원회 표준계약서에 대어 보니, 날짜와 돈이 틀어졌을 때의 약속은 거의 빠져 있었습니다.' },
+  found: { title: '표준계약서에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 인테리어 업체를 물으면 업체 이름 뒤에 ‘이런 걸 확인하세요’라는 말이 따라옵니다. {w}주 동안 모인 답 {n}편을 공정거래위원회 표준계약서에 대어 보니, 날짜와 돈이 틀어졌을 때의 약속은 거의 빠져 있었습니다.', of: ['late', 'cancel', 'holdback', 'swap'] },
   slugs: ['home-remodeling-best-apartment-2', 'home-remodeling-best-apartment-3', 'home-remodeling-best-partial', 'home-remodeling-best-partial-2',
     'home-remodeling-best-turnkey', 'home-remodeling-best-commercial-2', 'home-remodeling-transactional-apartment', 'interior-remodeling-companies-offer-value-ko'],
   categories: ['services-home-remodeling'],

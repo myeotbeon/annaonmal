@@ -57,7 +57,7 @@ test('서버: 새 주가 없으면 한 번만 묻고, 여섯 시간 동안 다�
 });
 test('서버: 못 받은 까닭을 넘겨준다', async () => {
   assert.equal((await call('')).body.why, 'key');
-  assert.equal((await call('', async () => new Response('', { status: 429 }))).body.why, 'limit');
+  const full = await call('', async () => new Response('', { status: 429 })); assert.equal(full.body.why, 'limit'); assert.match(full.head['Cache-Control'], /s-maxage=1800/);   // 일요일에는 한도가 하루 100건이라 다시 두드리지 않는다
   assert.equal((await call('', async () => new Response('', { status: 503 }))).body.why, 'down');
   assert.equal((await call('', async () => { throw new DOMException('', 'TimeoutError'); })).body.why, 'slow');
   assert.equal((await call('?field=x', async () => Response.json({}))).status, 404);

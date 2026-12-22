@@ -58,11 +58,13 @@ function tried(f, { text, voice }) {
 
 export function fieldBody(f, fields, proof, home) {
   // 조항이 있는데 답에 드문 말. 피해 통계에 나온 말을 앞세우고 여덟 마디까지만 펼친다
-  const d = f.data, rare = f.words.filter(w => w.clause && w.write.from === 'form' && w.share <= .04).sort((a, b) => !!b.harm - !!a.harm), found = rare.slice(0, 8), more = rare.slice(8);
+  const d = f.data, few = w => w.share <= .04, rare = f.words.filter(w => w.clause && w.write.from === 'form' && few(w)).sort((a, b) => !!b.harm - !!a.harm), found = rare.slice(0, 8), more = rare.slice(8);
+  // 문장에 적은 말이 다시 세어 흔해졌으면 그 자리를 바꾼다. 매주 갱신한 수와 글이 어긋나지 않게 한다
+  const told = f.found.of.every(id => few(f.words.find(w => w.id === id))) ? f.found.text : f.found.text.replace(/대어 보니, .+ 거의/, '대어 보니, 아래에 적은 말은 거의');
   return `${stage(f, fields)}
 <main>
 ${home ? six(fields) + '\n\n' : ''}<section id="found"><h2>${f.found.title}</h2>
-<p>${f.found.text.replace('{n}', d.answers).replace('{w}', d.weeks.length)}</p>
+<p>${told.replace('{n}', d.answers).replace('{w}', d.weeks.length)}</p>
 <ol class="found">${found.map(w => `<li><div class="left"><p class="src">${f.form.short} ${w.clause.art}</p><h3><a href="/${f.id}/${w.id}/">${w.word}</a></h3><p class="plain">${w.clause.text}</p>${w.harm ? `<p class="src"><a href="${f.harm.url}">${f.harm.text}</a> 가운데 ${w.harm}</p>` : ''}</div>
 <div><p class="n">AI 답 ${d.answers}편 가운데 ${w.n}편이 이 말을 했습니다</p>${tally(d, w.id)}${quotes(d.words[w.id].quotes.slice(0, 2), d)}<p class="src">${w.n > 2 ? `<a href="/${f.id}/${w.id}/">나머지 답도 읽기</a>. ` : ''}${source(f)}</p></div></li>`).join('\n')}</ol>
 ${more.length ? `<p>이 밖에 ${more.map(w => `<a href="/${f.id}/${w.id}/">${w.word}</a>`).join(', ')}도 조항은 있는데 답에는 드물었습니다.</p>` : ''}<p class="src">조항: <a href="${f.form.url}">${f.form.no} ${f.form.name}</a>, ${f.form.date}. ${f.form.binds} 금 하나가 답 한 편이고, 긴 금이 그 말을 한 답입니다.</p></section>

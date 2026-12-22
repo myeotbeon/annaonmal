@@ -22,6 +22,9 @@ export const wanted = words => words.flatMap(w => {
   return forms.filter(t => /^[가-힣 ]+$/.test(t) && bare(t).length > 2).map(word => { const s = bare(word), j = jamo(s); return { word, said, s, j, slack: Math.floor(j.length * NEAR) }; });
 });
 
+/** 짧게 물은 말에서 끝의 ‘…은요?’를 뗀다 */
+const short = text => text.replace(/([은는]요)?[\s.,?!]*$/, '');
+
 /** 자모 몇 개가 다른가 */
 function far(a, b) {
   let last = Array.from({ length: b.length + 1 }, (_, k) => k);
@@ -42,8 +45,8 @@ export function near(text, words) {
     }
     if (best) out.push({ word: w.word, from: at[best.i], to: at[best.i + best.n - 1] + 1, rest: s.length - best.n, d: best.d / w.j.length, often: w.often });
   }
-  const own = left.filter(w => !w.often), list = [...out.filter(x => !x.often).sort(close).slice(0, 3), ...out.filter(x => x.often)], body = text.replace(/([은는]요)?[\s.,?!]*$/, ''), j = jamo(bare(body));
-  if (own.length < words.filter(w => !w.often).length || words.some(w => w.often && w.s === bare(body)) || !j || bare(body).length > 10) return list;   // 업종 낱말을 제대로 적은 짧은 말(‘수거비는요?’)은 통째로 견주지 않는다
+  const own = left.filter(w => !w.often), list = [...out.filter(x => !x.often).sort(close).slice(0, 3), ...out.filter(x => x.often)], body = short(text), j = jamo(bare(body));
+  if (own.length < words.filter(w => !w.often).length || !j || bare(body).length > 10) return list;
   return [...list, ...own.map(w => ({ word: w.word, from: 0, to: body.length, rest: 0, d: far(j, w.j) / Math.max(j.length, w.j.length) })).filter(x => x.d <= WHOLE).sort(close).slice(0, 8)];
 }
 
@@ -59,7 +62,7 @@ export async function again(text, words, ear, now) {   // now: 그 글을 받아
   for (let turn = 0, list; turn < 3 && (list = near(text, words)).length; turn++) {
     now ??= await ear.odds(text); const asks = new Map(), last = now.ids.length - 1, end = Math.max(-1, sum(now, last)); let best = null;   // end: 말이 중간에 잘리면 끝 표시만 어색해진다. 그 탓에 엉뚱한 말이 이기지 않게 덜 셈한다
     for (const spot of list) {
-      const next = swap(text, spot), ids = ear.cut(next), allow = spot.rest > 25 && !(spot.often && bare(spot.word).length > 2) ? LONG : spot.often || spot.rest > 9 ? LOSS : ALONE;
+      const next = swap(text, spot), ids = ear.cut(next), allow = words.some(w => !w.often && w.s === bare(short(next))) ? ALONE : spot.rest > 25 && !(spot.often && bare(spot.word).length > 2) ? LONG : spot.often || spot.rest > 9 ? LOSS : ALONE;
       let k = 0; while (k < ids.length && ids[k] === now.ids[k]) k++; if (k === ids.length) continue;
       // 갈라지는 첫 조각이 얼마나 그럴듯한지는 앞에서 잰 것에 이미 들어 있다. 거기서 벌써 지는 글은 묻지 않는다
       const hope = now.at(k, ids[k]) - sum(now, k, ear.cut(text.slice(0, spot.to)).length - 1) + allow + 1; if (hope > 0 && !(asks.get(next)?.hope >= hope)) asks.set(next, { next, k, allow, hope, lost: sum(now, k, last) + end });

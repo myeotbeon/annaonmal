@@ -8,7 +8,7 @@ export default {
   id: 'postpartum', name: '산후조리원', other: '조리원', scene: '산후조리원 상담', doc: '안내 글',
   when: '조리원을 둘러보고 상담실에 앉을 때', back: '곳마다 적어 두면 어디서도 안 나온 말을 골라 줍니다.',   // 켜는 때와 다시 켜는 까닭. 첫 화면 제목 아래에 적는다
   paper: '#F3E3A8', ink: '#2a1f08', // 아기 이불의 연노랑
-  found: { title: '표준약관에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 산후조리원을 물으면 시설과 아기 돌보는 이야기가 먼저 나옵니다. {w}주 동안 모인 답 {n}편을 공정거래위원회 표준약관에 대어 보니, 빈방이 없거나 아기가 입원했을 때 돈을 어떻게 하는지는 거의 빠져 있었습니다.' },
+  found: { title: '표준약관에는 있는데 AI 답에는 거의 없던 말', text: 'AI에게 산후조리원을 물으면 시설과 아기 돌보는 이야기가 먼저 나옵니다. {w}주 동안 모인 답 {n}편을 공정거래위원회 표준약관에 대어 보니, 빈방이 없거나 아기가 입원했을 때 돈을 어떻게 하는지는 거의 빠져 있었습니다.', of: ['waiting', 'hospitalized'] },
   slugs: ['care-postpartum-best-general', 'care-postpartum-best-general-2', 'care-postpartum-best-general-3', 'care-postpartum-best-general-4', 'care-postpartum-best-general-5', 'care-postpartum-transactional-general'],
   categories: ['services-care-postpartum'],
   quit: ['cancel', 'early'],

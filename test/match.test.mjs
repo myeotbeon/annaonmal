@@ -36,6 +36,7 @@ test('업종에서 자주 쓰는 낱말도 소리가 맞을 때만 고친다', a
   const words = wanted(asks({ words: [{ word: '중간에 그만두면' }], often: '위약금|정가|보증보험' })); assert.deepEqual(words.map(w => w.word), ['중간에 그만두면', '위약금', '정가', '보증보험']);
   assert.equal(await again('의약품 십 퍼센트 떼고 전가로 빼요.', words, hears('위약금 십 퍼센트 떼고 정가로 빼요.')), '위약금 십 퍼센트 떼고 정가로 빼요.');   // 한 토막에서 두 낱말
   asked = 0; const said = '의약품은 약국에서 전가로 사세요.'; assert.equal(await again(said, words, hears(said)), said); assert.equal(asked, 1);   // 첫 글자부터 아니면 더 묻지 않는다
-  const moving = wanted([{ word: '수고비' }, '수거비']); for (const t of ['수거비는요?', '큰 가구는 수거비를 따로 내셔야 돼요.']) assert.equal(await again(t, moving, hears(t.replace('수거비', '수고비'))), t);   // 제대로 적힌 업종 낱말은 닮은 화면의 말로 바꾸지 않는다
+  const moving = wanted([{ word: '수고비' }, '수거비']); const said2 = '큰 가구는 수거비를 따로 내셔야 돼요.'; assert.equal(await again(said2, moving, hears(said2.replace('수거비', '수고비'))), said2);   // 문장 속에 제대로 적힌 업종 낱말은 닮은 화면의 말로 바꾸지 않는다
+  assert.match(await again('표준 낙관은요?', wanted([{ word: '표준약관' }, '약관']), hears('표준 약관은요?')), /^표준 ?약관은요\?$/);   // 낱말 하나를 고쳐 화면의 말이 되어도 된다
 });
 test('빈 글', () => assert.deepEqual(scan('', rules), []));
