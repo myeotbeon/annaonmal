@@ -12,7 +12,7 @@ export function wordPage(f, w, fields) {
 <h1>${w.word}</h1><p class="ask">“${w.ask}”</p>
 <div class="go"><a class="b on" href="/${f.id}/">${f.scene} 듣기</a><button class="b" data-do="copy" data-text="${esc(w.ask)}">질문 복사</button></div></div>
 <main>
-${w.clause ? `<section><h2>${f.form.short} ${w.clause.art}</h2><p>${w.clause.text}</p>${w.harm ? `<p>${f.harm.text} 가운데 ${w.harm}이 이 일이었습니다.</p>` : ''}<p class="src"><a href="${f.form.url}">${f.form.no} ${f.form.name}</a>, ${f.form.date}</p></section>` : ''}
+${w.clause ? `<section><h2>${f.form.short} ${w.clause.art}</h2><p>${w.clause.text}</p>${w.harm ? `<p>${f.harm.text} 가운데 ${w.harm}입니다.</p>` : ''}<p class="src"><a href="${f.form.url}">${f.form.no} ${f.form.name}</a>, ${f.form.date}</p></section>` : ''}
 ${!w.clause && w.why ? `<section><h2>왜 묻나요</h2><p>${w.why}</p></section>` : ''}
 ${w.note ? `<section><h2>직접 확인하는 곳</h2><p>${w.note.text}</p><p class="src"><a href="${w.note.url}">${w.note.link}</a></p></section>` : ''}
 <section><h2>계약서에 이렇게 적습니다</h2><p class="copy">${w.write.text}</p><p class="src">${w.write.from === 'form' ? `${f.form.name}의 문구를 짧게 줄였습니다.` : `${f.form.short}에는 없는 약속이라 이 사이트가 쓴 예문입니다.`} <button class="t" data-do="copy" data-text="${esc(w.write.text)}">문장 복사</button></p></section>

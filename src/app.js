@@ -39,7 +39,7 @@ if (stage && field) desk();
 function desk() {
   const words = new Map(field.words.map(w => [w.id, w]));
   const items = new Map($$('.w', stage).map(li => [li.dataset.id, li])), heard = new Map();
-  const head = $('h1', stage), state = $('.state', stage), talk = $('.talk', stage), dock = $('.dock', stage), title = head.innerHTML, idleDock = dock.innerHTML;
+  const head = $('h1', stage), state = $('.state', stage), talk = $('.talk', stage), dock = $('.dock', stage), title = head.innerHTML, idleDock = dock.innerHTML, hint = state.textContent;
   let mode = 'idle', last = '', run = 0, today = null;   // run: 견본을 새로 틀거나 그만둘 때마다 하나씩 올라간다. today: 그날 물을 말만 띄웠을 때 그날
 
   // ── 글자 크기 맞추기: 한 화면에 꼭 차는 가장 큰 크기를 찾는다 ──
@@ -77,7 +77,7 @@ function desk() {
   }
 
   function reset(next = 'idle') {
-    run++; mode = next; today = null; stage.dataset.state = next; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = '';
+    run++; mode = next; today = null; stage.dataset.state = next; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = next === 'idle' ? hint : '';
     items.forEach(li => li.hidden = false); head.innerHTML = title; if (next === 'idle') { dock.innerHTML = idleDock; shelf(); } fit();
   }
 
@@ -134,6 +134,7 @@ function desk() {
       l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure)); await wait(l.hits.length ? 1050 : 480);
     }
     if (me === run) state.textContent = `견본 상담에서 ${madi(left().length - vague().length)}가 안 나왔습니다.`;
+    await wait(4000); if (me === run) state.textContent = hint;
   }
   let audio;
   function sample() {
@@ -299,7 +300,7 @@ function desk() {
 
   let width = page.clientWidth; addEventListener('resize', () => { if (page.clientWidth !== width || matchMedia('(min-width: 900px)').matches) { width = page.clientWidth; fit(); } });
   items.forEach((li, id) => li.style.viewTransitionName = 'w-' + id);
-  pick.addEventListener('change', () => { run++; if (mode === 'idle') { [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = ''; } change(weigh); });
+  pick.addEventListener('change', () => { run++; if (mode === 'idle') { [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = hint; } change(weigh); });
   if (box) { const chosen = keep.dates(field.id); for (const i of $$('input[type=date]', box)) { i.value = chosen[i.name] || ''; i.addEventListener('change', () => dates(true)); } dates(); }
 
   // ── 열기 ─────────────────────────────────

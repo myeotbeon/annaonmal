@@ -1,4 +1,5 @@
 // 쪽의 겉틀과 여러 쪽이 함께 쓰는 조각
+import fs from 'node:fs';
 export const SITE = process.env.SITE_URL || 'https://annaonmal.vercel.app';
 export const GENRANK = 'https://www.genrank.com/ko-kr';
 export const REPO = 'https://github.com/myeotbeon/annaonmal';
@@ -9,6 +10,10 @@ export const catUrl = key => `${GENRANK}/c/${key}`;
 
 /** 데이터 옆마다 붙이는 출처: GenRank.com의 그 카테고리나 질문으로 가는 링크와 측정 주 */
 export const source = (f, tail = '') => `출처 <a href="${catUrl(f.categories[0])}">GenRank.com ${f.name}</a>, ${span(f.data.weeks)}.${tail}`;
+
+/** 꾸밈을 쪽 안에 넣는다. 파일을 한 번 더 받지 않아도 첫 화면이 그려진다. 맨 앞 설명만 남기고 나머지 설명과 빈칸은 뺀다 */
+const css = fs.readFileSync(new URL('../../src/app.css', import.meta.url), 'utf8');
+const head = css.slice(0, css.indexOf('*/') + 2), style = head + '\n' + css.slice(head.length).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim();
 
 /** 이름과 업종 메뉴 */
 export const bar = (fields, on = '') => `<header class="bar"><a class="name" href="/">안 나온 말</a><nav aria-label="상담 종류">${fields.map(f => `<a href="/${f.id}/"${f.id === on ? ' aria-current="page"' : ''}>${f.name}</a>`).join('')}</nav></header>`;
@@ -43,7 +48,9 @@ export function shell({ path, title, desc, paper, ink, og, body, data, script = 
 <meta name="theme-color" content="${paper || '#9fd0c0'}">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/app.css">
+<style>
+${style}
+</style>
 ${extra}</head>
 <body>
 ${body}

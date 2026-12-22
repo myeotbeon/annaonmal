@@ -1,11 +1,12 @@
 /* 안 나온 말
 
    색    종이색 하나와 먹 하나. 업종마다 종이색만 바뀐다(인테리어는 옛 아파트 욕실의 옥색 #9fd0c0, 먹 #0f1f1a, 대비 10:1).
-         그림자, 그러데이션 배경, 둥근 카드, 아이콘을 쓰지 않는다. 칸은 1px 금으로만 나눈다.
+         그림자, 색이 번지는 배경, 둥근 카드, 아이콘을 쓰지 않는다. 칸은 금 하나로만 나눈다.
    글자  함렛 한 벌의 굵기로 상태를 말한다. 안 나온 말 880, 비슷한 말만 들린 말 430, 나온 말 150.
          색을 못 가려도, 탁자 위에 놓고 곁눈으로 봐도 알아보게 하려고 굵기를 골랐다. 읽는 글은 IBM Plex Sans KR.
    크기  다섯 단. 고른 질문의 AI 답에 드물게 나온 말일수록 크다(--u의 14.2, 11.2, 8.1, 6.15, 5배).
-         --u는 app.js의 fit()이 화면마다 잰다. 폭 320px부터 1440px까지 첫 화면이 스크롤 없이 한 화면에 꼭 찬다.
+         --u는 app.js의 fit()이 화면마다 잰다. 390×664(주소창이 있는 폰)부터 1440×900까지 첫 화면이 스크롤 없이 한 화면에 찬다.
+         더 작은 폰에서는 글자를 11px 아래로 줄이지 않고 아래로 조금 넘긴다.
    배치  휴대폰에서는 위가 읽는 곳, 아래가 누르는 곳이다. 단추는 엄지가 닿는 아래에 붙고 높이 58px, 고르는 칸은 46px.
          900px부터는 왼쪽에 말, 오른쪽에 들린 말과 단추를 둔다.
    여백  양옆은 clamp(20px, 5vw, 72px) 하나로 통일하고, 절 사이는 56px에서 112px까지 화면 폭을 따라간다.
@@ -141,7 +142,7 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .index li { break-inside: avoid; border-top: 1px solid var(--rule); padding: 8px 0; display: flex; justify-content: space-between; gap: 10px; align-items: baseline }
 .index a { font: 700 18px/1.35 var(--big); letter-spacing: -.03em; text-decoration: none } .index span { font-size: 12.5px; color: var(--note); white-space: nowrap; font-variant-numeric: tabular-nums }
 @media (min-width: 900px) { .index { columns: 3 } .index a { font-size: 20px } }
-.index.row { columns: 1; max-width: 40em } .index.row a { white-space: nowrap }
+.index.row { columns: 1; max-width: 40em } .index.row a { word-break: keep-all }
 
 .asks { list-style: none; padding: 0; margin-top: 26px } .asks li { border-top: 1px solid var(--rule); padding: 14px 0 }
 .asks .q { font: 700 19px/1.45 var(--big); letter-spacing: -.03em; text-decoration: none; display: block } .asks .own { font-family: var(--live); letter-spacing: 0 }
@@ -170,6 +171,7 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .one { background: var(--paper); padding: 0 var(--side) clamp(36px, 6vw, 72px) }
 .one h1 { font-size: clamp(52px, 16vw, 168px); font-weight: 880; line-height: 1.08; letter-spacing: -.055em; padding-top: clamp(34px, 7vw, 90px) }
 .one .ask { font: 700 clamp(21px, 5.6vw, 34px)/1.45 var(--big); letter-spacing: -.035em; margin-top: 18px; max-width: 24em }
+.one .words .w { font-size: clamp(36px, 12.6vw, 92px) }
 .one .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px } .one .go .b { min-width: 168px }
 .three { list-style: none; padding: 0; margin-top: 20px } .three li { border-top: 1px solid var(--rule); padding: 14px 0 16px }
 .three .w { font-size: clamp(38px, 11vw, 72px); font-family: var(--big) } .three p { margin-top: 2px }

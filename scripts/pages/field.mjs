@@ -16,7 +16,7 @@ function stage(f, fields) {
   return `<section class="stage" id="stage" data-state="idle" aria-label="${f.scene}">
 <i class="level" aria-hidden="true"></i>
 ${bar(fields, f.id)}
-<div class="lead"><h1>상담받는 동안 폰을 탁자에 두세요.<br>끝나면 안 나온 말만 남습니다.</h1><p class="state" role="status"></p></div>
+<div class="lead"><h1>상담받는 동안 폰을 탁자에 두세요.<br>끝나면 안 나온 말만 남습니다.</h1><p class="state" role="status">마이크 없이도 글자를 누르면 물을 말이 뜹니다.</p></div>
 <ol class="words">
 ${f.words.map(w => `<li class="w s${size(w.share)}" data-id="${w.id}"><a href="/${f.id}/${w.id}/">${w.word}</a></li>`).join('\n')}
 </ol>
