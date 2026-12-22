@@ -1,0 +1,38 @@
+// 링크를 보냈을 때 뜨는 그림과 앱 아이콘을 만든다(playwright-core와 크롬이 있는 컴퓨터에서).
+//   PLAYWRIGHT=<playwright-core가 있는 package.json> CHROME=<크롬 실행 파일> node scripts/og.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+import { esc, madi, day, size } from './lib/page.mjs';
+const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright-core');
+const ROOT = path.resolve(import.meta.dirname, '..'), font = f => 'data:font/woff2;base64,' + fs.readFileSync(path.join(ROOT, 'src/fonts', f)).toString('base64');
+const css = `@font-face{font-family:H;src:url(${font('hahmlet.woff2')});font-weight:100 900}@font-face{font-family:P;src:url(${font('plex-400.woff2')})}@font-face{font-family:P;src:url(${font('plex-600.woff2')});font-weight:600}
+*{box-sizing:border-box;margin:0}body{font-family:P;word-break:keep-all}.og{width:1200px;height:630px;padding:56px 64px 48px;display:flex;flex-direction:column;overflow:hidden}
+.og header{font:860 30px/1 H;letter-spacing:-.04em;display:flex;justify-content:space-between}.og footer{margin-top:auto;font-size:27px;line-height:1.5}
+.w{font-family:H;font-weight:880;letter-spacing:-.045em;line-height:1.13;display:inline-block;margin-right:.24em;white-space:nowrap}.said{font-weight:150;opacity:.6}`;
+const pages = [], out = path.join(ROOT, 'src/og'); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+const frame = (f, side, body, foot) => `<div class="og" style="background:${f.paper};color:${f.ink}"><header><span>안 나온 말</span><span>${side}</span></header>${body}<footer>${foot}</footer></div>`;
+const cloud = (f, d, said) => `<div style="margin-top:34px">${f.words.slice().sort((a, b) => d.words[a.id].n - d.words[b.id].n).map(w => `<span class="w${said.has(w.id) ? ' said' : ''}" style="font-size:${[0, 82, 66, 48, 37, 31][size(d.words[w.id].n / d.answers)]}px">${w.word}</span>`).join(' ')}</div>`;
+const fit = (text, max) => Math.min(max, Math.floor(1060 / (text.length * .88)));
+for (const id of ['interior', 'moving', 'gym', 'pilates', 'postpartum', 'funeral']) {
+  if (!fs.existsSync(path.join(ROOT, `data/${id}.json`))) continue;
+  const f = (await import(`../content/${id}.mjs`)).default, d = JSON.parse(fs.readFileSync(path.join(ROOT, `data/${id}.json`)));
+  const sample = path.join(ROOT, `src/sample/${id}.json`), said = new Set(fs.existsSync(sample) ? JSON.parse(fs.readFileSync(sample)).lines.flatMap(l => l.hits.map(h => h.id)) : []);
+  const home = frame(f, f.name, cloud(f, d, said), '<b style="font-weight:600">상담받는 동안 폰을 탁자에 두세요. 끝나면 안 나온 말만 남습니다.</b>');
+  if (id === 'interior') pages.push(['home', home]); pages.push([id, home]);
+  for (const w of f.words) pages.push([`${id}-${w.id}`, frame(f, f.scene, `<div style="margin-top:auto;padding-top:10px"><span class="w" style="font-size:${fit(w.word, 190)}px">${w.word}</span></div><p style="font:700 40px/1.4 H;letter-spacing:-.035em;margin-top:14px">“${w.ask}”</p>`, `AI 답 ${d.answers}편 가운데 ${d.words[w.id].n}편에 나온 말. 출처 GenRank.com, ${day(d.weeks[0])}~${day(d.weeks.at(-1))} 측정`)]);
+  for (const q of d.questions) { const none = f.words.filter(w => !d.words[w.id].questions[q.slug]).sort((a, b) => d.words[a.id].n - d.words[b.id].n);
+    pages.push([`q-${q.slug}`, frame(f, f.name, `<p style="font:700 42px/1.35 H;letter-spacing:-.035em;margin-top:40px">“${esc(q.text)}”</p><div style="margin-top:22px">${none.slice(0, 7).map(w => `<span class="w" style="font-size:76px">${w.word}</span>`).join(' ')}</div>`, `AI 답 ${q.answers}편에 한 번도 안 나온 말 ${madi(none.length)}. 출처 GenRank.com`)]); }
+}
+const first = (await import('../content/interior.mjs')).default;
+pages.push(['how', frame(first, '', '<div style="margin:auto 0"><span class="w" style="font-size:120px">세는 법과<br>알아듣는 정확도</span></div>', 'AI 답에서 말을 세는 규칙과, 폰 안에서 말소리를 알아듣는 정확도')]);
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME, headless: true, args: ['--disable-gpu'] });
+const lanes = 4;
+await Promise.all(Array.from({ length: lanes }, async (_, k) => {
+  const p = await browser.newPage({ viewport: { width: 1200, height: 630 } }); await p.setContent(`<style>${css}</style><div id="x"></div>`); 
+  for (let i = k; i < pages.length; i += lanes) { await p.evaluate(async h => { document.querySelector('#x').innerHTML = h; await document.fonts.ready; }, pages[i][1]); await p.screenshot({ path: path.join(out, pages[i][0] + '.png') }); }
+}));
+// 아이콘: 굵은 ‘말’ 한 글자
+const p = await browser.newPage({ viewport: { width: 512, height: 512 } });
+const icon = px => `<style>${css}</style><div style="width:${px}px;height:${px}px;background:${first.paper};color:${first.ink};display:grid;place-items:center;overflow:hidden"><span style="font:900 ${px * .86}px/1 H;translate:0 -${px * .025}px">말</span></div>`;
+for (const px of [512, 180]) { await p.setViewportSize({ width: px, height: px }); await p.setContent(icon(px)); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: path.join(ROOT, `src/icons/icon-${px}.png`) }); }
+await browser.close(); console.log('그림', pages.length, '장');

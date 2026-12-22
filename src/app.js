@@ -1,0 +1,243 @@
+// 화면. 들어야 할 말을 굵은 글자로 놓고, 나온 말은 홀쭉하게 만든다.
+import { finder } from '/ear/find.js';
+import { Listener, supported } from '/listen.js';
+import { madi, clock, esc, josa } from '/ko.js';
+import * as keep from '/keep.js';
+
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const field = JSON.parse($('#field')?.textContent || 'null');
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-do=copy]'); if (b) copy(b.dataset.text, b); });
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
+// 쪽을 넘기는 움직임이 중간에 끊겨도 오류로 남기지 않는다
+for (const name of ['pageswap', 'pagereveal']) addEventListener(name, e => { for (const p of [e.viewTransition?.ready, e.viewTransition?.finished]) p?.catch(() => {}); });
+
+async function copy(text, button) {
+  const was = button.textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = '복사했습니다'; } catch { button.textContent = '복사가 막혀 있습니다'; }
+  setTimeout(() => button.textContent = was, 1600);
+}
+
+// ── 뜨는 화면 하나를 돌려 쓴다 ─────────────────
+const sheet = document.createElement('dialog'); sheet.className = 'sheet'; document.body.append(sheet);
+sheet.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) sheet.acts[b.dataset.act]?.(b); });
+sheet.addEventListener('close', () => sheet.onend?.());
+function show(title, body, buttons = [], { side = '', onend } = {}) {
+  sheet.onend = null; sheet.acts = { close: () => sheet.close() };
+  buttons.forEach(([, act], i) => sheet.acts['b' + i] = act);
+  sheet.innerHTML = `<header><b>${title}</b><span>${side}</span><button class="t" data-act="close">닫기</button></header><div class="body">${body}</div>
+<div class="acts">${buttons.map(([label], i) => `<button class="b${i === buttons.length - 1 ? ' on' : ''}" data-act="b${i}">${label}</button>`).join('')}</div>`;
+  if (!sheet.open) sheet.showModal(); sheet.onend = onend; $('.body', sheet).scrollTop = 0;
+}
+
+const stage = $('#stage');
+if (stage && field) desk();
+
+function desk() {
+  const words = new Map(field.words.map(w => [w.id, w]));
+  const items = new Map($$('.w', stage).map(li => [li.dataset.id, li])), heard = new Map();
+  const head = $('h1', stage), state = $('.state', stage), talk = $('.talk', stage), dock = $('.dock', stage), title = head.innerHTML, idleDock = dock.innerHTML;
+  let mode = 'idle', last = '', run = 0;   // run: 견본을 새로 틀거나 그만둘 때마다 하나씩 올라간다
+
+  // ── 글자 크기 맞추기: 한 화면에 꼭 차는 가장 큰 크기를 찾는다 ──
+  // 창 크기는 innerWidth로 재지 않는다. 휴대폰은 글자가 옆으로 넘치면 그 값을 늘려 버려, 재면서 점점 커진다
+  const page = document.documentElement;
+  function fit() {
+    items.forEach(li => li.style.width = '');
+    const tall = page.clientHeight; let lo = 1.6, hi = page.clientWidth / 14;
+    for (let i = 0; i < 13; i++) {
+      const u = (lo + hi) / 2; stage.style.setProperty('--u', u + 'px');
+      const wide = [...items.values()].some(li => !li.hidden && li.offsetWidth > li.parentNode.clientWidth);
+      if (stage.offsetHeight > tall + 1 || wide) hi = u; else lo = u;
+    }
+    stage.style.setProperty('--u', lo + 'px');
+    // 굵기가 바뀌어도 자리가 흔들리지 않게 폭을 붙들어 둔다
+    const thick = [...items.values()].map(li => { const was = ['said', 'maybe'].filter(c => li.classList.contains(c)); li.classList.remove('said', 'maybe'); return [li, was]; });
+    stage.classList.add('still'); thick.forEach(([li]) => li.style.width = li.offsetWidth / 1 + 'px'); thick.forEach(([li, was]) => li.classList.add(...was));
+    requestAnimationFrame(() => stage.classList.remove('still'));
+  }
+
+  /** sure가 false면 비슷한 말만 들린 것: 반쯤 홀쭉하게 두고 끝에 묻는다 */
+  function said(id, at, phrase, sure = true) {
+    const was = heard.get(id); if (was && (was.sure || !sure)) return;
+    heard.set(id, { at, phrase, sure }); items.get(id).classList.remove('maybe'); items.get(id).classList.add(sure ? 'said' : 'maybe');
+  }
+  function unsaid(id) { heard.delete(id); items.get(id).classList.remove('said', 'maybe'); }
+  const left = () => field.words.filter(w => !heard.get(w.id)?.sure), vague = () => field.words.filter(w => heard.get(w.id)?.sure === false), gone = () => field.words.length - left().length;
+
+  function line(text, hits = [], at = 0, who = '') {
+    let html = esc(text);
+    for (const h of hits) html = html.replace(esc(h.phrase), m => `<mark>${m}</mark>`);
+    const li = document.createElement('li'); li.innerHTML = `<time>${clock(at)}</time>` + (who ? `<b>${who}</b>` : '') + html; talk.append(li);
+    while (talk.scrollHeight > talk.parentNode.clientHeight * .62 && talk.children.length > 1) talk.firstChild.remove();
+  }
+
+  function reset(next = 'idle') {
+    run++; mode = next; stage.dataset.state = next; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = '';
+    items.forEach(li => li.hidden = false); head.innerHTML = title; if (next === 'idle') dock.innerHTML = idleDock; fit();
+  }
+
+  const change = f => {
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return f();
+    const move = document.startViewTransition(f); for (const p of [move.ready, move.finished]) p.catch(() => {});   // 움직이는 사이 화면 크기가 바뀌면 움직임만 건너뛴다
+  };
+  function finish(how) {
+    const n = left().length, v = vague().length; mode = 'done'; run++;
+    change(() => {
+      stage.dataset.state = 'done';
+      head.textContent = n > v ? `${madi(n - v)}가 안 나왔습니다.` : v ? `${madi(v)}만 확인하면 됩니다.` : '들어야 할 말이 다 나왔습니다.';
+      state.textContent = how; talk.replaceChildren(); if (v) state.append(` 그 밖에 ${madi(v)}는 비슷한 말만 들렸습니다. 반쯤 홀쭉한 글자를 눌러 확인하세요.`); last = how;
+      if (n) items.forEach((li, id) => li.hidden = !!heard.get(id)?.sure);
+      dock.innerHTML = n ? `<button class="b" data-do="sms">문자로 묻기</button><button class="b on" data-do="askall">하나씩 묻기</button>
+<div class="more"><button class="t" data-do="write">계약서 문장</button><button class="t" data-do="keep">적어 두기</button><button class="t" data-do="all">나온 말도</button><button class="t" data-do="reset">처음으로</button></div>`
+        : `<button class="b" data-do="keep">이 ${field.other} 적어 두기</button><button class="b on" data-do="reset">처음으로</button>`;
+      fit();
+    });
+  }
+
+  // ── 견본 ─────────────────────────────────
+  async function preview() {   // 처음 열었을 때 소리 없이 빠르게 한 번 돈다
+    if (!field.sample) return;
+    const me = ++run; state.textContent = `견본 상담 ${Math.round(field.sample.seconds)}초를 빠르게 돌립니다.`; await wait(900);
+    for (const l of field.sample.lines) {
+      if (me !== run) return;
+      line(l.text, l.hits, l.at, l.who === 'S' ? field.other : '손님'); await wait(420);
+      if (me !== run) return;
+      l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure)); await wait(l.hits.length ? 1050 : 480);
+    }
+    if (me === run) state.textContent = `견본 상담이 끝났습니다. ${madi(left().length - vague().length)}가 안 나왔습니다.`;
+  }
+  let audio;
+  function sample() {
+    reset('sample'); const me = run, { src, lines, seconds } = field.sample; let i = 0;
+    audio = new Audio(src); audio.play().catch(() => { reset(); state.textContent = '소리를 틀지 못했습니다. 다시 눌러 주세요.'; });
+    dock.innerHTML = `<button class="b" data-do="reset">그만두기</button><button class="b on" data-do="finish">상담 끝</button><div class="more"><span class="src" style="color:inherit">합성 목소리입니다. 이 듣기 엔진이 미리 받아 적은 결과를 소리에 맞춰 보여 줍니다.</span></div>`;
+    const tick = () => {
+      if (me !== run) return audio.pause();
+      state.textContent = `견본 상담 ${clock(audio.currentTime)} / ${clock(seconds)}`;
+      while (i < lines.length && lines[i].to <= audio.currentTime + .15) { const l = lines[i++]; line(l.text, l.hits, l.at, l.who === 'S' ? field.other : '손님'); l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure)); }
+      if (audio.ended) return finish('견본 상담을 다 들었습니다.');
+      requestAnimationFrame(tick);
+    }; tick();
+  }
+
+  // ── 진짜 상담 듣기 ───────────────────────────
+  let ear, began, look, quiet, late, table;
+  /** 풀어서 한 말을 알아채는 점수표. 받지 못하면 낱말 규칙만으로 찾는다 */
+  const sense = () => table ??= fetch(`/ear/sense/${field.id}.json`).then(r => r.ok ? r.json() : null).catch(() => { table = null; return null; });
+  async function listen() {
+    if (!supported()) return cannot('이 브라우저는 마이크로 듣지 못합니다', '사파리나 크롬 최신판에서 열어 주세요. 그 전에는 들은 말을 손으로 눌러 지울 수 있습니다.');
+    run++; ear ??= wire(new Listener());
+    let open = false;
+    const slow = setTimeout(() => { open = true; show('듣기 준비', `<h2>처음 한 번만 말 알아듣는 파일을 받습니다</h2><p>23MB입니다. 받아 두면 다음부터는 인터넷 없이도 바로 듣습니다.</p><div class="gauge"><i></i></div><p class="how">받는 중</p><p class="why">듣기를 시작하면 ${field.other}에 이렇게 말해 두면 됩니다. “적어 두려고 켜 둘게요. 녹음은 안 합니다.”</p>`, [], { onend: () => { open = 'closed'; } }); }, 250);
+    try { await Promise.all([ear.prepare(), sense()]); } catch (e) {
+      clearTimeout(slow); return cannot('파일을 다 받지 못했습니다', '인터넷이 끊겼거나 저장 공간이 모자랄 수 있습니다. 다시 눌러 이어 받거나, 들은 말을 손으로 눌러 지우세요.', listen);
+    }
+    clearTimeout(slow); if (open === 'closed') return; if (sheet.open) sheet.close();
+    try { await ear.start(); } catch (e) {
+      return cannot('마이크가 막혀 있습니다', e.name === 'NotAllowedError' ? '주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러 주세요.' : '다른 앱이 마이크를 쓰고 있는지 확인해 주세요.', listen);
+    }
+    reset('listen'); began = performance.now(); look = finder(field.words, await sense()); quiet = began; late = 0;
+    head.innerHTML = '적어 두려고 켜 두었습니다.<br>녹음은 하지 않습니다.';
+    dock.innerHTML = `<button class="b on" data-do="stop" style="grid-column:1/-1">상담 끝</button><div class="more"><span class="src" style="color:inherit">소리는 이 폰을 떠나지 않습니다. 화면을 켜 둔 채 두 사람 사이에 놓으세요.</span></div>`;
+    fit(); const me = run;
+    const tick = () => { if (me !== run) return; const t = (performance.now() - began) / 1000, still = (performance.now() - quiet) / 1000;
+      state.textContent = `듣는 중 ${clock(t)}` + (still > 40 ? '. 말소리가 안 들립니다. 폰을 조금 가까이 두세요.' : late > 8 ? '. 조금 늦게 따라가고 있습니다.' : ''); setTimeout(tick, 500); }; tick();
+  }
+  function wire(l) {
+    l.addEventListener('progress', ({ detail: d }) => { const bar = $('.gauge i', sheet); if (bar) { bar.style.width = `${Math.min(100, d.done / d.total * 100)}%`; $('.how', sheet).textContent = `${(d.done / 1e6).toFixed(0)}MB / ${(d.total / 1e6).toFixed(0)}MB`; } });
+    l.addEventListener('opening', () => { const how = $('.how', sheet); if (how) how.textContent = '다 받았습니다. 여는 중'; });
+    l.addEventListener('level', ({ detail }) => stage.style.setProperty('--v', detail.toFixed(3)));
+    l.addEventListener('lost', () => { if (mode === 'listen') { state.textContent = ''; stop('마이크가 끊겨 여기까지 들었습니다. 전화가 왔을 수 있습니다.'); } });
+    l.addEventListener('text', ({ detail: d }) => {
+      if (!d.text || (mode !== 'listen' && mode !== 'feed' && mode !== 'closing')) return;
+      quiet = performance.now(); late = mode === 'listen' ? (performance.now() - began) / 1000 - d.to : 0;
+      const hits = look(d.text); line(d.text, hits, d.at); hits.forEach(h => said(h.id, d.at, h.phrase, h.sure));
+    });
+    return l;
+  }
+  async function stop(why) {
+    if (mode !== 'listen') return;
+    const t = clock((performance.now() - began) / 1000); mode = 'closing'; run++; state.textContent = '마지막 말까지 알아듣는 중입니다.'; stage.style.setProperty('--v', 0);
+    await ear.stop(); finish(why || (heard.size ? `상담 ${t} 동안 ${gone() ? madi(gone()) + '가' : '한 마디도 안'} 나왔습니다.` : `${t} 동안 알아들은 말이 없습니다. 폰이 멀었다면 들은 말을 눌러 지워 주세요.`));
+  }
+  function cannot(title, text, again) {
+    reset(); show('듣기', `<h2>${title}</h2><p>${text}</p>`, [['들은 말 손으로 지우기', () => { sheet.close(); hand(); }], ...(again ? [['다시 하기', () => { sheet.close(); again(); }]] : [])]);
+  }
+  function hand() {
+    reset('hand'); state.textContent = '들은 말을 누르면 홀쭉해집니다.';
+    dock.innerHTML = `<button class="b" data-do="reset">그만두기</button><button class="b on" data-do="finish">상담 끝</button>`; fit();
+  }
+
+  // ── 받은 글 붙여 넣기 ─────────────────────────
+  function paste() {
+    show('받은 글', `<h2>견적서나 문자를 그대로 붙여 넣으세요</h2><textarea aria-label="받은 글" placeholder="안녕하세요. 견적 보내 드립니다. 총 2,150만 원이고 철거, 폐기물 포함입니다…"></textarea><p class="why">글은 이 폰 안에서만 견줍니다. 어디로도 보내지 않습니다.${field.letter ? ' <button class="t" data-fill>예문 넣어 보기</button>' : ''}</p>`,
+      [['안 나온 말 찾기', async () => {
+        const text = $('textarea', sheet).value.trim(); if (text.length < 10) return $('textarea', sheet).focus();
+        const hits = finder(field.words, await sense(), true)(text);
+        sheet.close(); reset('paste'); hits.forEach(h => said(h.id, null, h.phrase, h.sure));
+        setTimeout(() => finish(gone() ? `받은 글에 ${madi(gone())}가 있었습니다.` : '받은 글에서 찾은 말이 없습니다. 견적서의 글자가 그림이면 복사되지 않습니다.'), 900);
+      }]]);
+    $('[data-fill]', sheet)?.addEventListener('click', () => { $('textarea', sheet).value = field.letter; });
+    $('textarea', sheet).focus();
+  }
+
+  // ── 안 나온 말로 하는 일 ────────────────────────
+  const basis = w => `${w.clause ? `${field.form.short} ${w.clause.art}. ${w.clause.text} ` : w.why ? w.why + ' ' : ''}AI 답 ${field.answers}편 가운데 ${w.n}편에 나온 말입니다. <a href="/${field.id}/${w.id}/">근거 읽기</a>`;
+  const doubt = h => `<p class="heard">“<mark>${esc(h.phrase)}</mark>”${h.at != null ? ` <time>${clock(h.at)}</time>` : ''}<br>이렇게 들렸습니다. 이 말이었나요?</p>`;
+  function one(w) {
+    const h = heard.get(w.id);
+    if (h && !h.sure) show(w.word, `${doubt(h)}<p class="ask">“${w.ask}”</p><p class="why">${basis(w)}</p>`, [['그 말이었어요', () => { said(w.id, h.at, h.phrase); sheet.close(); if (mode === 'done') finish(last); }], ['아니에요, 물어볼게요', () => { unsaid(w.id); sheet.close(); if (mode === 'done') finish(last); }]]);
+    else if (h) show(w.word, `<p class="ask">${h.phrase ? `“${esc(h.phrase)}”` : '나온 말로 지워 두었습니다'}</p><p class="why">${h.at != null ? `${clock(h.at)}에 이렇게 들려서 지웠습니다. ` : ''}답을 제대로 못 들었으면 되살리세요.</p>`, [['되살리기', () => { unsaid(w.id); sheet.close(); }], ['그대로 두기', () => sheet.close()]]);
+    else show(w.word, `<p class="ask">“${w.ask}”</p><p class="why">${basis(w)}</p>`, [['답 들었어요', () => { said(w.id, null, ''); sheet.close(); if (mode === 'done') finish(last); }], ['닫기', () => sheet.close()]]);
+  }
+  function askall() {
+    const list = left(); let i = 0;
+    const step = () => { if (i >= list.length) { sheet.close(); return; }
+      const w = list[i], h = heard.get(w.id); show(w.word, `${h ? doubt(h) : ''}<p class="ask">“${w.ask}”</p><p class="why">${basis(w)}</p>`, [['답 들었어요', () => { said(w.id, null, ''); i++; step(); }], [i + 1 < list.length ? '다음 말' : '끝', () => { i++; step(); }]], { side: `${i + 1} / ${list.length}`, onend: () => finish(last) }); };
+    step();
+  }
+  function sms() {
+    const text = `안녕하세요. ${field.scene} 때 여쭙지 못한 것이 있어 문자 드립니다.\n\n${left().map((w, i) => `${i + 1}. ${w.ask}`).join('\n')}\n\n편하실 때 답 부탁드립니다.`;
+    const phone = /iPhone|iPad|Android/i.test(navigator.userAgent);
+    show('문자로 묻기', `<textarea aria-label="보낼 글">${esc(text)}</textarea><p class="why">필요 없는 줄은 지우고 보내세요.</p>`, [['복사하기', b => copy($('textarea', sheet).value, b)],
+      phone ? ['문자 앱 열기', () => location.href = `sms:?&body=${encodeURIComponent($('textarea', sheet).value)}`] : ['다른 앱으로 보내기', b => navigator.share ? navigator.share({ text: $('textarea', sheet).value }).catch(() => {}) : copy($('textarea', sheet).value, b)]]);
+  }
+  function write() {
+    const list = left(), text = list.map((w, i) => `${i + 1}. ${w.write.text}`).join('\n');
+    show('계약서에 넣을 문장', `<h2>빈칸을 채워 특약으로 적으세요</h2><ul class="lines">${list.map(w => `<li><b>${w.word}</b>${w.write.text}</li>`).join('')}</ul><p class="why">${field.form.name}의 문구를 줄이거나, 거기에 없는 것은 이 사이트가 쓴 예문입니다. 법률 상담을 대신하지 않습니다. <a href="${field.form.url}">${field.form.short} 원문</a></p>`, [['모두 복사', b => copy(text, b)]]);
+  }
+  function keepIt() {
+    show(`${field.other} 적어 두기`, `<h2>어디였나요?</h2><input aria-label="이름" placeholder="예: 사거리 2층, 목요일에 간 곳" maxlength="40"><p class="why">이 폰에만 적어 둡니다. 두 곳 이상 적으면 어디서도 안 나온 말을 골라 드립니다.</p>`, [['적어 두기', () => {
+      const name = $('input', sheet).value.trim() || `${field.other} ${keep.visits(field.id).length + 1}`;
+      const ok = keep.add({ field: field.id, name, said: [...heard].filter(([, h]) => h.sure).map(([id]) => id), left: left().map(w => w.id) }); sheet.close(); mine();
+      state.textContent = ok ? `‘${name}’ 상담을 적어 두었습니다.` : '이 브라우저가 저장을 막아 적어 두지 못했습니다.'; if (ok) $('#mine')?.scrollIntoView();
+    }]]);
+    $('input', sheet).focus();
+  }
+  function mine() {
+    const list = keep.visits(field.id); $('#mine')?.remove(); if (!list.length) return;
+    const never = field.words.filter(w => list.every(v => v.left.includes(w.id)));
+    const s = document.createElement('section'); s.id = 'mine';
+    s.innerHTML = `<h2>${list.length > 1 ? `${list.length}곳 모두에서 안 나온 말 ${never.length ? madi(never.length) : '은 없습니다'}` : `적어 둔 ${field.other}`}</h2>${list.length > 1 && never.length ? `<ol class="words mine">${never.map(w => `<li class="w s3"><a href="/${field.id}/${w.id}/">${w.word}</a></li>`).join(' ')}</ol>` : ''}
+<ul class="asks">${list.map(v => `<li><span class="q own">${esc(v.name)}</span><p>안 나온 말 ${v.left.length ? madi(v.left.length) : '없음'}: ${v.left.slice(0, 7).map(id => words.get(id)?.word).filter(Boolean).join(', ')}${v.left.length > 7 ? ' …' : ''}</p><p class="src">${v.date} <button class="t" data-forget="${v.id}">지우기</button></p></li>`).join('')}</ul>`;
+    s.addEventListener('click', e => { const id = e.target.dataset?.forget; if (id) { keep.remove(id); mine(); } });
+    $('main').prepend(s);
+  }
+
+  const acts = { listen, sample, paste, sms, askall, write, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode === 'hand' ? `손으로 ${madi(heard.size || 0)}를 지웠습니다.` : '견본 상담을 여기까지 들었습니다.'); }, reset: () => { audio?.pause(); reset(); },
+    all: () => change(() => { items.forEach(li => li.hidden = false); fit(); }) };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-do]'); if (b && acts[b.dataset.do]) { if (b.dataset.do === 'paste') scrollTo({ top: 0 }); return acts[b.dataset.do](); }
+    const li = e.target.closest('.stage .w'); if (!li || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); const w = words.get(li.dataset.id);
+    if (mode === 'hand') return heard.has(w.id) ? unsaid(w.id) : said(w.id, null, '');
+    if (mode === 'idle') run++;
+    one(w);
+  });
+
+  let width = page.clientWidth; addEventListener('resize', () => { if (page.clientWidth !== width || matchMedia('(min-width: 900px)').matches) { width = page.clientWidth; fit(); } });
+  items.forEach((li, id) => li.style.viewTransitionName = 'w-' + id);
+  mine(); (document.fonts?.ready || Promise.resolve()).then(() => { fit(); stage.classList.add('up'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { field.sample?.lines.forEach(l => l.hits.forEach(h => said(h.id, l.to, h.phrase, h.sure))); } else preview(); });
+}

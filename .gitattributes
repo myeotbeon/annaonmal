@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.woff2 binary
+*.mp3 binary
+*.png binary
+*.wasm binary
+vendor/** -text linguist-vendored
+src/ear/sense/*.json -diff linguist-generated

@@ -1,0 +1,33 @@
+// 만든 쪽을 모두 열어 약속을 확인한다. 먼저 node scripts/build.mjs로 쪽을 만들어 둔다.
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
+const ROOT = path.resolve(import.meta.dirname, '..'), OUT = path.join(ROOT, 'public');
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : path.join(d, e.name));
+const ready = fs.existsSync(OUT), pages = ready ? walk(OUT).filter(f => f.endsWith('.html')).map(f => ({ at: '/' + path.relative(OUT, f).replace(/\\/g, '/').replace(/index\.html$/, ''), html: fs.readFileSync(f, 'utf8') })) : [];
+const skip = !ready && '쪽을 아직 만들지 않았습니다';
+const bare = html => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+test('쪽마다 제목, 설명, 공유 그림이 있고 서로 다르다', { skip }, () => {
+  const seen = { title: new Set(), description: new Set() };
+  for (const { at, html } of pages) {
+    const title = /<title>([^<]+)<\/title>/.exec(html)?.[1], desc = /<meta name="description" content="([^"]+)"/.exec(html)?.[1], og = /<meta property="og:image" content="https:\/\/[^/]+(\/og\/[^"]+)"/.exec(html)?.[1];
+    assert.ok(title && desc && og, at); assert.ok(fs.existsSync(path.join(OUT, og)), `${at} 공유 그림 ${og}`);
+    for (const [k, v] of [['title', title], ['description', desc]]) { assert.ok(!seen[k].has(v), `${at} ${k}이 겹칩니다: ${v}`); seen[k].add(v); }
+    assert.ok(/<h1/.test(html), at);
+  }
+});
+test('수를 적은 쪽에는 GenRank.com 링크와 측정 주가 있다', { skip }, () => {
+  for (const { at, html } of pages) if (/답 \d+편/.test(bare(html))) { assert.ok(/href="https:\/\/www\.genrank\.com\/ko-kr\/[qc]\//.test(html), at); assert.ok(/\d+월 \d+일[^.]{0,20}(측정|까지)/.test(bare(html)), at); }
+});
+test('안쪽 링크가 모두 열린다', { skip }, () => {
+  for (const { at, html } of pages) for (const [, to] of html.matchAll(/(?:href|src)="(\/[^"#?]*)"/g)) { const f = path.join(OUT, to); assert.ok(fs.existsSync(f) && (fs.statSync(f).isFile() || fs.existsSync(path.join(f, 'index.html'))), `${at} → ${to}`); }
+});
+test('빈말과 순위 표현을 쓰지 않는다', { skip }, () => {
+  for (const { at, html } of pages) { const text = bare(html).replace(/“[^”]*”/g, ''); const bad = /AI 기반|한눈에|인사이트|스마트한|혁신|undefined|NaN|\[object/.exec(text); assert.ok(!bad, `${at} ${bad?.[0]}`); }
+});
+test('브라우저 코드가 바깥 주소를 부르지 않는다', () => {
+  for (const f of walk(path.join(ROOT, 'src')).filter(f => f.endsWith('.js'))) assert.ok(!/https?:\/\/(?!localhost)/.test(fs.readFileSync(f, 'utf8')), f);
+  const csp = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value; assert.match(csp, /connect-src 'self';/);
+});
+test('저장소에 키가 없다', () => {
+  for (const f of walk(ROOT).filter(f => !/node_modules|[\\/]\.cache|[\\/]model[\\/]|[\\/]vendor[\\/]|[\\/]public[\\/]|\.(png|woff2|mp3)$/.test(f))) assert.ok(!/(gr|genrank|sk)[-_](live|test|key|api)?[-_]?[A-Za-z0-9]{24,}/i.test(fs.readFileSync(f, 'utf8')), f);
+});

@@ -1,0 +1,62 @@
+// 쪽의 겉틀과 여러 쪽이 함께 쓰는 조각
+export const SITE = process.env.SITE_URL || 'https://annaonmal.vercel.app';
+export const GENRANK = 'https://www.genrank.com/ko-kr';
+export const REPO = 'https://github.com/myeotbeon/annaonmal';
+import { esc, madi } from '../../src/ko.js';
+export { esc, madi };
+
+export const day = (w, year = false) => { const [y, m, d] = w.split('-').map(Number); return `${year ? y + '년 ' : ''}${m}월 ${d}일`; };
+export const span = weeks => weeks.length > 1 ? `${day(weeks[0], true)}~${day(weeks.at(-1), weeks[0].slice(0, 4) !== weeks.at(-1).slice(0, 4))} 측정` : `${day(weeks[0], true)} 측정`;
+export const askUrl = slug => `${GENRANK}/q/${slug}`;
+export const catUrl = key => `${GENRANK}/c/${key}`;
+
+/** 글자 크기: AI 답에 드물게 나온 말일수록 크다 */
+export const size = share => share <= .01 ? 1 : share <= .04 ? 2 : share <= .12 ? 3 : share <= .3 ? 4 : 5;
+
+/** 답 한 편이 금 하나. 그 말을 한 답은 길고 진하게. 줄은 측정 주 */
+export function tally(data, word) {
+  const said = new Set(data.words[word].marks), widest = Math.max(...Object.values(data.byWeek));
+  let i = 0;
+  return `<div class="tally" role="img" aria-label="측정 주마다 답 한 편을 금 하나로 그렸습니다. 이 말을 한 답은 ${said.size}편입니다.">` + data.weeks.map(week => {
+    let o = '', x = '';
+    for (let k = 0; k < data.byWeek[week]; k++, i++) if (said.has(i)) x += `M${k * 5 + 1} 0h2.6v14h-2.6z`; else o += `M${k * 5 + 1} 8h1.4v6h-1.4z`;
+    return `<span>${day(week)}</span><svg viewBox="0 0 ${widest * 5} 14" preserveAspectRatio="none" aria-hidden="true"><path class="o" d="${o}"/><path class="x" d="${x}"/></svg>`;
+  }).join('') + '</div>';
+}
+
+export const quotes = (list, data) => `<ul class="quotes">${list.map(q => `<li>“${esc(q.text)}”<span class="by">${esc(q.ai)}, ${day(q.week)} 측정. 물은 말: <a href="${askUrl(q.slug)}">${esc(data.questions.find(x => x.slug === q.slug).text)}</a></span></li>`).join('')}</ul>`;
+
+export function shell({ path, title, desc, paper, ink, og, body, data, script = true, extra = '' }) {
+  const url = SITE + path;
+  return `<!doctype html>
+<html lang="ko"${paper ? ` style="--paper:${paper};--ink:${ink}"` : ''}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="안 나온 말"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/og/${og}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="${paper || '#9fd0c0'}">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app.css">
+${extra}</head>
+<body>
+${body}
+${data ? `<script type="application/json" id="field">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n` : ''}${script ? '<script type="module" src="/app.js"></script>\n' : ''}</body>
+</html>
+`;
+}
+
+export function foot(fields) {
+  return `<footer class="foot">
+<p><b>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></b> — AI에게 업체를 물은 답의 원문과 측정 주를 GenRank.com API v2로 받아 세었습니다. 편수는 AI가 그 말을 했는지를 센 것이고, 업체의 품질이나 순위와는 관계가 없습니다.</p>
+<p>조항은 공정거래위원회가 공개한 표준계약서와 표준약관에서 옮겼습니다. 이 사이트는 법률 상담을 대신하지 않습니다.</p>
+<p>말소리 알아듣기: Powered by Moonshine AI. 말소리 구간 찾기: Silero VAD. 글꼴: 함렛, IBM Plex Sans KR.</p>
+<p>${fields.map(f => `<a href="/${f.id}/">${f.name}</a>`).join(' &nbsp; ')} &nbsp; <a href="/how/">세는 법과 알아듣는 정확도</a> &nbsp; <a href="${REPO}">코드</a></p>
+</footer>`;
+}

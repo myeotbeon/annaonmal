@@ -1,0 +1,100 @@
+// 받아 적은 글에서 어떤 말이 나왔는지 찾는다. 브라우저, 검사 스크립트, 붙여 넣은 글이 모두 이 파일을 쓴다.
+//
+// 규칙은 세 가지다. 'A|B'는 이 가운데 하나, ['A|B', 'C|D']는 가까이 함께, 정규식은 띄어쓰기를 뺀 글에서 그대로 찾기.
+// 띄어쓰기는 무시하고, 네 글자가 넘는 표현은 자모 몇 개가 틀려도 같은 말로 본다(잘못 받아 적는 일이 잦아서).
+const NEAR = 34;  // '가까이'의 폭(띄어쓰기를 뺀 글자 수)
+
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+export function jamo(text) {
+  let out = '';
+  for (const ch of text) {
+    const n = ch.charCodeAt(0) - 0xAC00;
+    out += n < 0 || n > 11171 ? ch : CHO[Math.floor(n / 588)] + JUNG[Math.floor(n % 588 / 28)] + JONG[n % 28].trim();
+  }
+  return out;
+}
+
+const bare = text => text.toLowerCase().replace(/[^가-힣0-9a-z]/g, '');
+
+/** 띄어쓰기와 문장 부호를 빼고, 뺀 글자마다 원래 자리를 적어 둔다 */
+function squeeze(text) {
+  let s = ''; const at = [];
+  [...text.toLowerCase()].forEach((ch, i) => { if (/[가-힣0-9a-z]/.test(ch)) { s += ch; at.push(i); } });
+  return { s, at, source: [...text] };
+}
+
+/** exact: 글로 쓴 것을 볼 때는 어림 찾기를 끈다 */
+export function compile(words, exact = false) {
+  return words.map(w => ({
+    id: w.id,
+    rules: w.say.map(rule => rule instanceof RegExp || rule.re ? { re: new RegExp(rule.source || rule.re, 'g') }
+      : { groups: [rule].flat().map(group => group.split('|').map(t => term(t, exact))) })
+  }));
+}
+function term(t, exact) {
+  const s = bare(t);
+  return { s, j: jamo(s), slack: exact ? 0 : s.length >= 5 ? 2 : s.length === 4 ? 1 : 0 };
+}
+
+/** 표현 하나가 나온 자리 [[처음, 끝], …] */
+function find(text, letters, term) {
+  const out = [];
+  for (let i = text.indexOf(term.s); i >= 0; i = text.indexOf(term.s, i + 1)) out.push([i, i + term.s.length]);
+  if (out.length || !term.slack) return out;
+  // 자모 단위 어림 찾기: 글 어디에서 시작해도 되는 편집 거리
+  const { j, slack } = term, { seq, owner } = letters;
+  let prev = Array.from({ length: j.length + 1 }, (_, k) => k), from = Array(j.length + 1).fill(0);
+  for (let i = 1; i <= seq.length; i++) {
+    const row = [0], src = [i];
+    for (let k = 1; k <= j.length; k++) {
+      const swap = prev[k - 1] + (seq[i - 1] === j[k - 1] ? 0 : 1), drop = prev[k] + 1, add = row[k - 1] + 1;
+      const best = Math.min(swap, drop, add); row.push(best);
+      src.push(best === swap ? (k === 1 ? i - 1 : from[k - 1]) : best === drop ? from[k] : src[k - 1]);
+    }
+    if (row[j.length] <= slack) out.push([owner[Math.min(src[j.length], seq.length - 1)], owner[i - 1] + 1]);
+    prev = row; from = src;
+  }
+  return out.slice(0, 3);
+}
+
+/** 글에서 나온 말을 모두 찾는다 → [{id, phrase}] */
+export function scan(text, compiled) {
+  const { s, at, source } = squeeze(text);
+  if (!s) return [];
+  const letters = { seq: '', owner: [] };
+  [...s].forEach((ch, i) => { for (const j of jamo(ch)) { letters.seq += j; letters.owner.push(i); } });
+  const found = [];
+  for (const { id, rules } of compiled) {
+    let hit = null;
+    for (const { re, groups } of rules) {
+      if (re) { re.lastIndex = 0; const m = re.exec(s); if (m) hit = [m.index, m.index + m[0].length]; }
+      else {
+        const spots = groups.map(g => g.flatMap(t => find(s, letters, t)));
+        if (spots.every(x => x.length)) hit = spots.length === 1 ? spots[0].sort((a, b) => a[0] - b[0])[0] : together(spots);
+      }
+      if (hit) break;
+    }
+    if (hit) found.push({ id, phrase: quote(source, at[hit[0]], at[hit[1] - 1] + 1), at: hit[0] });
+  }
+  return found.sort((a, b) => a.at - b.at);
+}
+
+function together(spots) {
+  let best = null;
+  const walk = (i, lo, hi) => {
+    if (hi - lo > NEAR) return;
+    if (i === spots.length) { if (!best || hi - lo < best[1] - best[0]) best = [lo, hi]; return; }
+    for (const [a, b] of spots[i]) walk(i + 1, Math.min(lo, a), Math.max(hi, b));
+  };
+  for (const [a, b] of spots[0]) walk(1, a, b);
+  return best;
+}
+
+/** 걸린 자리의 앞뒤 어절까지 붙여 짧게 옮긴다 */
+function quote(source, from, to) {
+  while (from > 0 && !/[\s.?!,]/.test(source[from - 1])) from--;
+  while (to < source.length && !/[\s.?!,]/.test(source[to])) to++;
+  let words = 0;
+  while (to < source.length && words < 1 && !/[.?!]/.test(source[to])) { if (/\s/.test(source[to]) && to + 1 < source.length) words++; to++; while (words < 1 && to < source.length && !/\s/.test(source[to]) && !/[.?!]/.test(source[to])) to++; }
+  return source.slice(from, to).join('').trim().replace(/[,\s]+$/, '');
+}

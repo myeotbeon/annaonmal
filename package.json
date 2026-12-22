@@ -1,0 +1,14 @@
+{
+  "name": "annaonmal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "안 나온 말 — 상담받는 동안 폰을 탁자에 두면, 끝났을 때 안 나온 말만 남습니다. GenRank.com API로 만들었습니다.",
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
