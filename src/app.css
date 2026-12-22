@@ -65,6 +65,7 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 .w.maybe { font-weight: 430; letter-spacing: -.035em }
 .w.now { font-weight: 880; color: var(--ink) }
 .still .w { transition: none }
+.cut { font: 600 13px/1.5 var(--read); border-top: 1px solid var(--ink); padding: 5px 0 3px } .w + .cut { margin-top: 9px }   /* 상담이 끝난 뒤 말을 둘로 가르는 금 */
 .key { font-size: 12.5px; line-height: 1.6; padding: 8px 0 0 }
 [data-state=done] .fresh { display: none }
 .key p { max-width: 78ch } .key .t { font-size: 12.5px; padding: 0 }

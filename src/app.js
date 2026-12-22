@@ -79,17 +79,31 @@ function desk() {
 
   function reset(next = 'idle') {
     run++; mode = next; today = null; stage.dataset.state = next; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = next === 'idle' ? hint : '';
-    items.forEach(li => li.hidden = false); head.innerHTML = title; if (next === 'idle') { dock.innerHTML = idleDock; shelf(); } fit();
+    items.forEach(li => li.hidden = false); lay([['', [...field.words].sort(rarest)]]); head.innerHTML = title; if (next === 'idle') { dock.innerHTML = idleDock; shelf(); } fit();
   }
 
   const change = f => {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return f();
     const move = document.startViewTransition(f); for (const p of [move.ready, move.finished]) p.catch(() => {});   // 움직이는 사이 화면 크기가 바뀌면 움직임만 건너뛴다
   };
-  /** 안 나온 말 가운데 무엇부터 물을지는 GenRank.com의 답이 정한다. AI에게 물어도 가장 듣기 어려운 말이 먼저다 */
+  /** 말을 차례로 놓는다. groups는 [이름, 말들]의 목록이고, 이름이 있으면 그 앞에 금을 긋고 적는다 */
+  function lay(groups) {
+    const box = $('.words', stage); $$('.cut', box).forEach(li => li.remove());
+    for (const [name, list] of groups) {
+      if (name && list.length) { const li = document.createElement('li'); li.className = 'cut'; li.textContent = `${name} ${madi(list.length)}`; box.append(li); }
+      box.append(...list.map(w => items.get(w.id)));
+    }
+  }
+  const total = () => (field.questions[pick.value] || field).answers, rarest = (a, b) => a.now - b.now || a.n - b.n, few = w => size(w.now / total()) < 3;
+  /** 상담의 결과는 GenRank.com의 답이 둘로 가른다: AI에게 물어도 듣기 어려운 말, AI는 말해 주는데 여기서는 안 한 말 */
+  function sort(all) {
+    const rest = left().sort(rarest), out = field.words.filter(w => !rest.includes(w));
+    lay([['AI에게 물어도 듣기 어려운 말', rest.filter(few)], [`AI 답에는 나오는데 이 ${josa(field.other, '은', '는')} 안 한 말`, rest.filter(w => !few(w))], [all ? '상담에서 나온 말' : '', out]]);
+  }
+  /** 무엇부터 물을지도 답이 정한다. AI 답에 가장 드문 말이 먼저다 */
   function first() {
-    const q = field.questions[pick.value], [w] = left().filter(w => !heard.has(w.id)).sort((a, b) => a.now - b.now || a.n - b.n); if (!w) return '';
-    return ` ‘${w.word}’부터 물으세요. AI 답 ${q ? q.answers : field.answers}편 가운데 ${w.now ? `${w.now}편에만 나온` : '한 편도 하지 않은'} 말입니다.`;
+    const [w] = left().filter(w => !heard.has(w.id)).sort(rarest);
+    return w ? ` ‘${w.word}’부터 물으세요. AI 답 ${total()}편 가운데 ${w.now ? `${w.now}편에만 나온` : '한 편도 하지 않은'} 말입니다.` : '';
   }
   function finish(how) {
     const n = left().length, v = vague().length; mode = 'done'; run++;
@@ -97,7 +111,7 @@ function desk() {
       stage.dataset.state = 'done';
       head.textContent = n > v ? `${madi(n - v)}가 안 나왔습니다.` : v ? `${madi(v)}만 확인하면 됩니다.` : '들어야 할 말이 다 나왔습니다.';
       state.textContent = how + first(); talk.replaceChildren(); if (v) state.append(` 그 밖에 ${madi(v)}는 비슷한 말만 들렸습니다. 반쯤 홀쭉한 글자를 눌러 확인하세요.`); last = how;
-      if (n) items.forEach((li, id) => li.hidden = !!heard.get(id)?.sure);
+      sort(false); if (n) items.forEach((li, id) => li.hidden = !!heard.get(id)?.sure);
       dock.innerHTML = n ? `<button class="b" data-do="sms">문자로 묻기</button><button class="b on" data-do="askall">하나씩 묻기</button>
 <div class="more"><button class="t" data-do="keep"><b>이 ${field.other} 적어 두기</b></button><button class="t" data-do="days">물을 날 달력에 넣기</button><button class="t" data-do="write">계약서 문장</button><button class="t" data-do="card">그림으로 보내기</button><button class="t" data-do="all">나온 말도</button><button class="t" data-do="reset">처음으로</button></div>`
         : `<button class="b" data-do="keep">이 ${field.other} 적어 두기</button><button class="b on" data-do="reset">처음으로</button>`;
@@ -114,12 +128,12 @@ function desk() {
   function weigh() {
     const q = field.questions[pick.value], answers = q ? q.answers : field.answers, from = $('.from', stage);
     for (const w of field.words) { w.now = q ? q.words[w.id] : w.n; const li = items.get(w.id), s = size(w.now / answers); li.classList.remove('s1', 's2', 's3', 's4', 's5'); li.classList.add('s' + s); }
-    const order = [...field.words].sort((a, b) => a.now - b.now || a.n - b.n), none = order.filter(w => !w.now);
-    if (mode === 'idle') $('.words', stage).append(...order.map(w => items.get(w.id)));
+    const order = [...field.words].sort(rarest), none = order.filter(w => !w.now);
+    if (mode === 'idle') lay([['', order]]);
     $('#of').textContent = answers; $('#ends').textContent = none.length > 1 ? `한 번도 안 나온 말이 ${madi(none.length)}입니다` : ends(order.map(w => ({ word: w.word, n: w.now })));
     $('.pick span', stage).textContent = pick.selectedOptions[0].textContent; $('#how').textContent = q ? '라고 물은' : '의';
     from.href = q ? askUrl(pick.value) : from.dataset.all; from.textContent = q ? 'GenRank.com의 이 질문' : from.dataset.name; $('.weeks', stage).textContent = span(field.weeks);
-    fit();
+    if (mode === 'done') finish(last); else fit();
   }
   const ask = () => fresh(field, {
     say(text, again) { const el = $('.fresh', stage); el.textContent = text; if (again) { const b = document.createElement('button'); b.className = 't'; b.dataset.do = 'fresh'; b.textContent = '다시 묻기'; el.append(' ', b); } if (mode === 'idle') fit(); },
@@ -308,7 +322,7 @@ function desk() {
   }
   /** 함께 결정할 사람에게 보낼 그림. 창을 먼저 띄워 두고 [보내기]를 누르면 보내기 창이 열린다(사파리는 누른 직후에만 열어 준다) */
   async function card() {
-    const n = left().length, hue = getComputedStyle(page), order = [...field.words].sort((a, b) => a.now - b.now || a.n - b.n);
+    const n = left().length, hue = getComputedStyle(page), order = [...field.words].sort(rarest);
     const blob = await draw({ paper: hue.getPropertyValue('--paper').trim(), ink: hue.getPropertyValue('--ink').trim(), title: [`${field.scene}에서`, `${madi(n)}가 안 나왔습니다.`],
       words: order.map(w => ({ word: w.word, size: size(w.now / (field.questions[pick.value]?.answers || field.answers)), said: !!heard.get(w.id)?.sure })), foot: ['굵은 글자가 상담에서 안 나온 말입니다. AI 답에 드문 말일수록 큽니다.', `${location.host}   출처 GenRank.com ${field.name}, ${span(field.weeks)}`] });
     show('그림으로 보내기', `<img class="card" alt="안 나온 말 ${madi(n)}를 굵게 적은 그림" src="${URL.createObjectURL(blob)}"><p class="why">함께 결정할 사람에게 보내 보세요. 들린 말이나 업체 이름은 들어 있지 않습니다.</p>`, [['보내기', () => send(blob, `안나온말-${field.name}.png`)]], { onend: () => URL.revokeObjectURL($('.card', sheet)?.src) });
@@ -332,7 +346,7 @@ function desk() {
   }
 
   const acts = { listen, sample, after, call, halt: () => { mode = 'halt'; state.textContent = '마지막 말까지 알아듣는 중입니다.'; }, paste, sms, askall, write, card, keep: keepIt, stop: () => stop(), finish: () => { audio?.pause(); finish(mode === 'hand' ? `손으로 ${madi(heard.size || 0)}를 지웠습니다.` : '견본 상담을 여기까지 들었습니다.'); }, reset: () => { audio?.pause(); reset(); },
-    all: () => change(() => { items.forEach(li => li.hidden = false); fit(); }), fresh: ask, calendar,
+    all: () => change(() => { sort(true); items.forEach(li => li.hidden = false); fit(); }), fresh: ask, calendar,
     days: () => box?.scrollIntoView(), shelf: () => ($('#mine') || box).scrollIntoView() };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-do]'); if (b && acts[b.dataset.do]) { if (b.dataset.do === 'paste' || b.dataset.do === 'call') scrollTo({ top: 0 }); return acts[b.dataset.do](); }
