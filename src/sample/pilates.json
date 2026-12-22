@@ -9,8 +9,8 @@
    "hits": [
     {
      "id": "health",
-     "phrase": "허리가 안 좋아서",
-     "sure": true
+     "sure": false,
+     "phrase": "허리가 안 좋아서"
     }
    ]
   },
@@ -29,8 +29,8 @@
    "hits": [
     {
      "id": "size",
-     "phrase": "그룹은 한 반에 여섯 명까지예요",
-     "sure": true
+     "sure": true,
+     "phrase": "그룹은 한 반에 여섯 명까지예요"
     }
    ]
   },
@@ -49,8 +49,8 @@
    "hits": [
     {
      "id": "expire",
-     "phrase": "달 안에 다 쓰셔야",
-     "sure": true
+     "sure": true,
+     "phrase": "달 안에 다 쓰셔야"
     }
    ]
   },
@@ -69,8 +69,8 @@
    "hits": [
     {
      "id": "noshow",
-     "phrase": "시간 전까지 취소하시면",
-     "sure": true
+     "sure": true,
+     "phrase": "시간 전까지 취소하시면"
     }
    ]
   },
@@ -82,8 +82,8 @@
    "hits": [
     {
      "id": "booking",
-     "phrase": "예약이 잘 돼요",
-     "sure": true
+     "sure": true,
+     "phrase": "예약이 잘 돼요"
     }
    ]
   },
@@ -102,8 +102,8 @@
    "hits": [
     {
      "id": "trial",
-     "phrase": "등록하기 전에 한번 받아볼",
-     "sure": true
+     "sure": true,
+     "phrase": "등록하기 전에 한번 받아볼"
     }
    ]
   },
@@ -122,8 +122,8 @@
    "hits": [
     {
      "id": "extra",
-     "phrase": "양말은 따로 사야",
-     "sure": true
+     "sure": true,
+     "phrase": "양말은 따로 사야"
     }
    ]
   },

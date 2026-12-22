@@ -16,8 +16,8 @@
    "hits": [
     {
      "id": "crew",
-     "phrase": "오톤차",
-     "sure": true
+     "sure": true,
+     "phrase": "오톤차"
     }
    ]
   },
@@ -43,8 +43,8 @@
    "hits": [
     {
      "id": "ladder",
-     "phrase": "사다리",
-     "sure": true
+     "sure": true,
+     "phrase": "사다리"
     }
    ]
   },
@@ -63,8 +63,8 @@
    "hits": [
     {
      "id": "aircon",
-     "phrase": "에어컨도 떼어주세요",
-     "sure": true
+     "sure": true,
+     "phrase": "에어컨도 떼어주세요"
     }
    ]
   },
@@ -83,8 +83,8 @@
    "hits": [
     {
      "id": "broken",
-     "phrase": "깨지면 어떻게",
-     "sure": true
+     "sure": true,
+     "phrase": "깨지면 어떻게"
     }
    ]
   },
@@ -96,8 +96,8 @@
    "hits": [
     {
      "id": "insurance",
-     "phrase": "보험을",
-     "sure": true
+     "sure": true,
+     "phrase": "보험을"
     }
    ]
   },
@@ -109,8 +109,8 @@
    "hits": [
     {
      "id": "scope",
-     "phrase": "정리까지",
-     "sure": true
+     "sure": true,
+     "phrase": "정리까지"
     }
    ]
   },
@@ -122,8 +122,8 @@
    "hits": [
     {
      "id": "deposit",
-     "phrase": "계약금 10만 원",
-     "sure": true
+     "sure": true,
+     "phrase": "계약금 10만 원"
     }
    ]
   },

@@ -23,8 +23,8 @@
    "hits": [
     {
      "id": "car",
-     "phrase": "모셔오는 차를",
-     "sure": true
+     "sure": true,
+     "phrase": "모셔오는 차를"
     }
    ]
   },
@@ -43,8 +43,8 @@
    "hits": [
     {
      "id": "total",
-     "phrase": "1200만 원",
-     "sure": true
+     "sure": true,
+     "phrase": "1200만 원"
     }
    ]
   },
@@ -56,8 +56,8 @@
    "hits": [
     {
      "id": "meals",
-     "phrase": "몇 인분부터",
-     "sure": true
+     "sure": true,
+     "phrase": "몇 인분부터"
     }
    ]
   },
@@ -73,20 +73,20 @@
    "to": 29.82,
    "who": "C",
    "text": "음식 나르는 분도 계신가요?",
-   "hits": []
+   "hits": [
+    {
+     "id": "helper",
+     "sure": true,
+     "phrase": "음식 나르는"
+    }
+   ]
   },
   {
    "at": 30.24,
    "to": 35.94,
    "who": "S",
    "text": "음식 나르는 도우미 두 분이 오시고 한 분의 하루 12만 원입니다",
-   "hits": [
-    {
-     "id": "helper",
-     "phrase": "도우미 두 분이",
-     "sure": true
-    }
-   ]
+   "hits": []
   },
   {
    "at": 36.32,
@@ -96,8 +96,8 @@
    "hits": [
     {
      "id": "cremation",
-     "phrase": "화장장 예약은",
-     "sure": true
+     "sure": true,
+     "phrase": "화장장 예약은"
     }
    ]
   },

@@ -4,6 +4,8 @@ import { madi, span, catUrl } from '../lib/page.mjs';
 
 /** 업종마다 한 줄: 그만두는 말 하나, 그 말을 한 답의 수(말이 둘이면 겹치는 답은 한 번만) */
 export const quits = fields => fields.map(f => ({ f, w: f.words.find(w => w.id === f.quit[0]), n: new Set(f.quit.flatMap(id => f.data.words[id].marks)).size, answers: f.data.answers })).sort((a, b) => a.n / a.answers - b.n / b.answers);
+/** 같은 답에서 가장 많이 나온 말 */
+const most = f => f.words.map(w => ({ word: w.word, n: f.data.words[w.id].n })).sort((a, b) => b.n - a.n)[0];
 const all = (list, key) => list.reduce((n, x) => n + key(x), 0);
 
 export function six(fields) {
@@ -12,7 +14,7 @@ export function six(fields) {
 <p>${madi(fields.length).replace(' 마디', '')} 업종의 AI 답 ${answers}편을 모두 뒤졌습니다. 환불이나 위약금, 취소를 한 번이라도 입에 올린 답은 ${n}편입니다.</p>
 <p>공정거래위원회는 여섯 업종 모두에 표준약관이나 표준계약서를 만들어 두었습니다. 그 이름을 댄 답은 ${named}편${mute.length ? `이고, ${mute.map(f => f.name).join(', ')} 답에는 한 편도 없었습니다` : '입니다'}.</p>
 <ol class="six">
-${rows.map(({ f, w, n, answers }) => `<li style="--paper:${f.paper};--ink:${f.ink}"><a class="w" href="/${f.id}/${w.id}/">${w.word}</a><div><p><b>${f.name}</b> AI 답 ${answers}편 가운데 <b>${n}편</b></p><p>${w.harm ? `${f.harm.text} 가운데 ${w.harm}` : w.why}</p></div></li>`).join('\n')}
+${rows.map(({ f, w, n, answers }) => `<li style="--paper:${f.paper};--ink:${f.ink}"><a class="w" href="/${f.id}/${w.id}/">${w.word}</a><div><p><b>${f.name}</b> AI 답 ${answers}편 가운데 <b>${n}편</b>. 가장 많이 나온 말은 ‘${most(f).word}’ ${most(f).n}편입니다.</p><p>${w.harm ? `${f.harm.text} 가운데 ${w.harm}` : w.why}</p></div></li>`).join('\n')}
 </ol>
 <p class="src">출처 ${fields.map(f => `<a href="${catUrl(f.categories[0])}">GenRank.com ${f.name}</a> ${span(f.data.weeks)}`).join(', ')}. 피해 통계의 원문은 업종마다 붙여 두었습니다.</p></section>`;
 }

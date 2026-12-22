@@ -16,8 +16,8 @@
    "hits": [
     {
      "id": "ptday",
-     "phrase": "PT 없는 날에도 헬스장은 그냥 쓰시면",
-     "sure": true
+     "sure": true,
+     "phrase": "PT 없는 날에도 헬스장은 그냥 쓰시면"
     }
    ]
   },
@@ -29,8 +29,8 @@
    "hits": [
     {
      "id": "extra",
-     "phrase": "운동복이랑 사물함도 들어 있어요",
-     "sure": true
+     "sure": true,
+     "phrase": "운동복이랑 사물함도 들어 있어요"
     }
    ]
   },
@@ -49,8 +49,8 @@
    "hits": [
     {
      "id": "expire",
-     "phrase": "언제까지 다 써야",
-     "sure": true
+     "sure": true,
+     "phrase": "언제까지 다 써야"
     }
    ]
   },
@@ -76,8 +76,13 @@
    "hits": [
     {
      "id": "noshow",
-     "phrase": "취소하시면 한 번 빠져요",
-     "sure": true
+     "sure": true,
+     "phrase": "취소하시면 한 번 빠져요"
+    },
+    {
+     "id": "autopay",
+     "sure": false,
+     "phrase": "말씀해 주시면 괜찮고 당일에 취소하시면 한 번 빠져요"
     }
    ]
   },
@@ -89,8 +94,8 @@
    "hits": [
     {
      "id": "cert",
-     "phrase": "선생님은 자격증",
-     "sure": true
+     "sure": true,
+     "phrase": "선생님은 자격증"
     }
    ]
   },
@@ -106,20 +111,20 @@
    "to": 43.26,
    "who": "C",
    "text": "새벽에도 열어요?",
-   "hits": []
+   "hits": [
+    {
+     "id": "night",
+     "sure": true,
+     "phrase": "새벽에도 열어요"
+    }
+   ]
   },
   {
    "at": 43.58,
    "to": 47.81,
    "who": "S",
    "text": "네. 24시간이에요. 새벽에는 직원이 없고요.",
-   "hits": [
-    {
-     "id": "night",
-     "phrase": "24시간이에요. 새벽에는 직원이 없고요",
-     "sure": true
-    }
-   ]
+   "hits": []
   },
   {
    "at": 48.16,
