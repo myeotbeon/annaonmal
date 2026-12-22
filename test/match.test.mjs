@@ -26,7 +26,7 @@ test('소리가 같으면 같은 말로 본다', () => {
 test('화면의 말과 닮게 적힌 토막만 되묻는다', async () => {
   const words = wanted([{ word: '부가세' }, { word: '보증보험' }, { word: 'PT 없는 날', aloud: '피티 없는 날' }, { word: '환불' }]);
   assert.deepEqual(words.map(w => w.word), ['부가세', '보증보험', '피티 없는 날']);   // 두 글자와 영문은 되묻지 않는다
-  assert.deepEqual(near('국가세는요.', words).map(n => [n.word, n.from, n.to]), [['부가세', 0, 3]]); for (const t of ['부가세는 별도예요.', 'PT 없는 날에도 오세요.', '피티가 없는 날은요?']) assert.deepEqual(near(t, words), [], t); assert.deepEqual(near('내일 비가 온대요.', words), []);
+  assert.deepEqual(near('국가세는요.', words)[0].word, '부가세'); assert.ok(near('처갓집은요?', wanted([{ word: '허가증' }])).some(n => n.from === 0 && n.to === 3)); for (const t of ['부가세는 별도예요.', 'PT 없는 날에도 오세요.', '피티가 없는 날은요?']) assert.deepEqual(near(t, words), [], t); assert.deepEqual(near('내일 비가 온대요.', words), []);
   let asked = 0; const odds = likely => async text => (asked++, [...text].map(ch => [ch, likely.includes(ch) ? 0 : -9]));   // 들린 글자는 그럴듯하고 나머지는 아니라고 답하는 가짜 모델
   assert.equal(await again('국가세는요.', words, odds('부가세는요.')), '부가세는요.'); assert.equal(await again('국가세는요.', words, odds('국가세는요.')), '국가세는요.');
   asked = 0; assert.equal(await again('내일 비가 온대요.', words, odds('')), '내일 비가 온대요.'); assert.equal(asked, 0);

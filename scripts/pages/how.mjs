@@ -8,7 +8,7 @@ function heard({ text, voice, read }) {
   return `<p>여섯 업종의 상담 대본 ${sum(all(text), 'talks')}편(${sum(all(text), 'lines').toLocaleString('ko-KR')}줄)을 가르칠 때 빼 두었다가 들려주었습니다. 그 가운데 ${sum(all(voice), 'talks')}편은 목소리로 만들어 ${Math.round(+sum(all(voice), 'minutes').toFixed(1))}분 동안 틀었습니다.</p>
 <table class="heard-table"><thead><tr><th scope="col">들려준 방법</th><th scope="col">나온 말</th><th scope="col">안 나온 말</th></tr></thead><tbody>
 ${[row('대본 글자를 그대로 넣기', all(text)), row('조용한 자리에서 듣기', all(voice).map(v => v.calm)), row('옆자리에서 다른 상담이 들리는 자리', all(voice).map(v => v.busy))].join('\n')}</tbody></table>
-<p>화면의 굵은 말을 그대로 읽어도 알아듣습니다. “유효 기간은요?”처럼 ${read.words}마디를 기계 목소리로 하나씩 읽혔더니 ${read.ask[0]}마디를 지웠고, ${read.ask[1]}마디는 비슷하게 들린 말로 적었습니다.</p>
+<p>화면의 굵은 말을 그대로 읽어도 알아듣습니다. “유효 기간은요?”처럼 ${read.words}마디를 사람에 가까운 합성 목소리로 하나씩 읽혔더니 ${read.person.ask[0]}마디를 지웠습니다. 기계음이 섞인 옛 목소리로는 ${read.robot.ask[0]}마디를 지웠습니다.</p>
 <p>실제 손님을 녹음한 것이 아니라 대본을 합성한 목소리로 읽힌 것입니다. “운전은 네가 해, 나 장롱면허잖아”처럼 낱말만 스치는 잡담을 일부러 섞었습니다. 규칙을 다듬는 동안 이 대본에서 틀린 줄을 읽어 보았으니, 처음 듣는 상담에서는 이보다 더 틀릴 수 있습니다. 폰이 멀거나 여럿이 한꺼번에 말할 때도 그렇습니다. 끝나고 남은 글자를 한 번 훑어보세요. 업종마다 잰 값은 <a href="${REPO}/blob/main/docs/hearing.md">저장소</a>에 있습니다.</p>`;
 }
 
