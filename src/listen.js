@@ -3,7 +3,7 @@
 export const engine = () => !!(window.Worker && window.DecompressionStream && window.WebAssembly) && !/OS 16_4|Version\/16\.4/.test(navigator.userAgent);
 export const supported = () => engine() && !!(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
 
-/** 마이크 허락을 받는다. 듣기 파일을 받는 동안에도 열어 두어, 허락 창이 [상담 듣기]를 누른 바로 그때 뜨게 한다 */
+/** 마이크 허락을 받는다. 듣기 파일을 받는 동안에도 열어 두어, 허락 창이 [마이크 켜기]를 누른 바로 그때 뜨게 한다 */
 export const microphone = () => { light(); return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } }); };
 
 /** 화면이 꺼지지 않게 잡아 둔다. 사파리는 방금 두드린 때에만 들어주므로(두드린 지 5초), 허락 창과 파일 받기보다 먼저 단추를 누른 그 자리에서 부른다 */

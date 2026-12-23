@@ -3,38 +3,50 @@
   "interior": {
    "talks": 8,
    "lines": 511,
-   "said": [73, 76],
-   "not": [4, 116]
+   "said": [72, 76],
+   "not": [4, 116],
+   "clean": 4,
+   "most": 1
   },
   "moving": {
    "talks": 4,
    "lines": 131,
    "said": [26, 29],
-   "not": [3, 59]
+   "not": [2, 59],
+   "clean": 2,
+   "most": 1
   },
   "gym": {
    "talks": 4,
    "lines": 131,
-   "said": [32, 32],
-   "not": [0, 56]
+   "said": [31, 31],
+   "not": [0, 57],
+   "clean": 4,
+   "most": 0
   },
   "pilates": {
    "talks": 4,
    "lines": 134,
-   "said": [31, 31],
-   "not": [3, 57]
+   "said": [29, 29],
+   "not": [1, 59],
+   "clean": 3,
+   "most": 1
   },
   "postpartum": {
    "talks": 4,
    "lines": 134,
    "said": [29, 31],
-   "not": [3, 57]
+   "not": [3, 57],
+   "clean": 1,
+   "most": 1
   },
   "funeral": {
    "talks": 4,
    "lines": 131,
    "said": [28, 29],
-   "not": [2, 59]
+   "not": [2, 59],
+   "clean": 2,
+   "most": 1
   }
  },
  "voice": {
@@ -44,11 +56,15 @@
    "minutes": 29.4,
    "calm": {
     "said": [50, 59],
-    "not": [1, 85]
+    "not": [1, 85],
+    "clean": 5,
+    "most": 1
    },
    "busy": {
-    "said": [47, 59],
-    "not": [1, 85]
+    "said": [46, 59],
+    "not": [1, 85],
+    "clean": 5,
+    "most": 1
    }
   },
   "moving": {
@@ -57,11 +73,15 @@
    "minutes": 2.8,
    "calm": {
     "said": [5, 7],
-    "not": [1, 15]
+    "not": [1, 15],
+    "clean": 0,
+    "most": 1
    },
    "busy": {
     "said": [5, 7],
-    "not": [0, 15]
+    "not": [0, 15],
+    "clean": 1,
+    "most": 0
    }
   },
   "gym": {
@@ -69,12 +89,16 @@
    "lines": 131,
    "minutes": 11,
    "calm": {
-    "said": [31, 32],
-    "not": [1, 56]
+    "said": [30, 31],
+    "not": [1, 57],
+    "clean": 3,
+    "most": 1
    },
    "busy": {
-    "said": [30, 32],
-    "not": [0, 56]
+    "said": [29, 31],
+    "not": [0, 57],
+    "clean": 4,
+    "most": 0
    }
   },
   "pilates": {
@@ -83,11 +107,15 @@
    "minutes": 2.8,
    "calm": {
     "said": [7, 7],
-    "not": [1, 15]
+    "not": [0, 15],
+    "clean": 1,
+    "most": 0
    },
    "busy": {
     "said": [7, 7],
-    "not": [1, 15]
+    "not": [0, 15],
+    "clean": 1,
+    "most": 0
    }
   },
   "postpartum": {
@@ -96,11 +124,15 @@
    "minutes": 2.9,
    "calm": {
     "said": [7, 8],
-    "not": [1, 14]
+    "not": [1, 14],
+    "clean": 0,
+    "most": 1
    },
    "busy": {
     "said": [5, 8],
-    "not": [1, 14]
+    "not": [1, 14],
+    "clean": 0,
+    "most": 1
    }
   },
   "funeral": {
@@ -109,41 +141,45 @@
    "minutes": 2.6,
    "calm": {
     "said": [6, 7],
-    "not": [0, 15]
+    "not": [0, 15],
+    "clean": 1,
+    "most": 0
    },
    "busy": {
     "said": [5, 7],
-    "not": [0, 15]
+    "not": [0, 15],
+    "clean": 1,
+    "most": 0
    }
   }
  },
  "read": {
   "words": 134,
   "person": {
-   "ask": [131, 3],
-   "bare": [133, 1]
+   "ask": [130, 4],
+   "bare": [132, 1]
   },
   "robot": {
-   "ask": [123, 3],
-   "bare": [117, 8]
+   "ask": [127, 4],
+   "bare": [123, 2]
   }
  },
  "line": {
   "lines": 270,
   "said": 228,
   "text": {
-   "said": 202,
-   "near": 10,
+   "said": 201,
+   "near": 11,
    "wrong": 4
   },
   "person": {
-   "said": 189,
-   "near": 10,
+   "said": 186,
+   "near": 14,
    "wrong": 0
   },
   "robot": {
-   "said": 157,
-   "near": 14,
+   "said": 153,
+   "near": 16,
    "wrong": 3
   }
  }

@@ -17,7 +17,7 @@ export class Moonshine {
     return new Moonshine(ort, await open(files.encoder), await open(files.decoder), files.vocab);
   }
 
-  /** words: 되물을 말(again.js의 wanted). 비우면 처음 적은 글을 그대로 돌려준다 */
+  /** words: 되물어 볼 말(again.js의 wanted). 비우면 처음 적은 글을 그대로 돌려준다 */
   async write(pcm, words = []) {
     const { ort } = this, int = n => new ort.Tensor('int64', [BigInt(n)], [1, 1]), past = this.fresh();
     const { last_hidden_state: heard } = await this.encoder.run({ input_values: new ort.Tensor('float32', pcm, [1, pcm.length]) });

@@ -14,6 +14,7 @@
  "answers": 479,
  "asked": 66,
  "named": 2,
+ "ftcNamed": 0,
  "fees": [],
  "byWeek": {
   "2026-11-15": 97,
@@ -121,6 +122,13 @@
    "quotes": []
   },
   "bonus": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
+  "card": {
    "n": 0,
    "marks": [],
    "weeks": {},
@@ -338,51 +346,6 @@
     }
    ]
   },
-  "card": {
-   "n": 9,
-   "marks": [7,32,182,202,299,363,388,424,449],
-   "weeks": {
-    "2026-11-15": 2,
-    "2026-11-22": 1,
-    "2026-11-29": 1,
-    "2026-12-06": 1,
-    "2026-12-13": 2,
-    "2026-12-20": 2
-   },
-   "questions": {
-    "gym-chains-overall-ko": 3,
-    "fitness-gyms-best-personal-training": 1,
-    "personal-training-studios-offer-value-sessions-ko": 1,
-    "gyms-offer-value-memberships-ko": 2,
-    "fitness-gyms-transactional-twenty-four-hours": 2
-   },
-   "quotes": [
-    {
-     "text": "헬스장 계약 시에는 계약서에 양도 조건 등을 명시하고, 현금 결제 시 폐업 시 환급이 어려울 수 있으니 유의해야 합니다",
-     "ai": "Naver AI Briefing",
-     "week": "2026-11-29",
-     "slug": "gym-chains-overall-ko"
-    },
-    {
-     "text": "추가 비용 여부: 회원권 가격 외에 운동복·개인 라커 대여료, 부가세 포함 여부, 카드 결제 시 조건 변동을 꼭 확인하세요",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-13",
-     "slug": "gyms-offer-value-memberships-ko"
-    },
-    {
-     "text": "일부 헬스장은 장기 회원권 카드 할부 시 할부 개월 수를 회원권 기간과 맞추는 것이 유리할 수 있습니다",
-     "ai": "Naver AI Briefing",
-     "week": "2026-11-29",
-     "slug": "gym-chains-overall-ko"
-    },
-    {
-     "text": "다만, 헬스장이 갑자기 폐업할 경우를 대비해 가급적 6개월 이상 장기 등록 시에는 신용카드 할부를 이용하는 것이 안전합니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-20",
-     "slug": "gyms-offer-value-memberships-ko"
-    }
-   ]
-  },
   "close": {
    "n": 11,
    "marks": [7,32,36,106,202,299,301,362,410,424,449],
@@ -403,6 +366,12 @@
    },
    "quotes": [
     {
+     "text": "헬스장 계약 시에는 계약서에 양도 조건 등을 명시하고, 현금 결제 시 폐업 시 환급이 어려울 수 있으니 유의해야 합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-11-29",
+     "slug": "gym-chains-overall-ko"
+    },
+    {
      "text": "단, 너무 파격적인 선결제 유도 후 폐업하는 곳이 있으니 개업한 지 오래되었거나 후기가 안정적인 곳을 골라야 합니다",
      "ai": "Gemini 3.5 Flash-Lite",
      "week": "2026-12-13",
@@ -418,12 +387,6 @@
      "text": "헬스장 계약 시에는 계약서를 소비자에게 건네줄 의무가 있으며, 현금 결제보다 카드 결제가 폐업 시 환불에 유리할 수 있습니다",
      "ai": "Naver AI Briefing",
      "week": "2026-11-15",
-     "slug": "gym-chains-overall-ko"
-    },
-    {
-     "text": "계약 시 유의사항: 계약서에 PT 환불 규정이나 양도 조건 등이 명시되어 있는지 확인하고, 현금 결제 시 폐업 시 환급이 어려울 수 있으니 유의해야 합니다",
-     "ai": "Naver AI Briefing",
-     "week": "2026-12-06",
      "slug": "gym-chains-overall-ko"
     }
    ]
@@ -684,12 +647,6 @@
    },
    "quotes": [
     {
-     "text": "등록 전에는 체험 수업을 받아보고, 트레이너 경력, 환불 규정, 위생과 시설 상태를 직접 확인하는 것이 좋습니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-06",
-     "slug": "fitness-pt-best-facility-type-2"
-    },
-    {
      "text": "운동 시설을 결정할 때는 실제 이용객들의 생생한 후기를 통해 시설의 청결도나 기구 상태를 확인하는 것이 도움이 돼요",
      "ai": "Naver AI Tab",
      "week": "2026-11-15",
@@ -706,6 +663,12 @@
      "ai": "Naver AI Tab",
      "week": "2026-11-29",
      "slug": "gym-chains-overall-ko"
+    },
+    {
+     "text": "등록 전에 일일권 체험이나 무료 상담을 활용해 기구 상태와 혼잡도를 직접 확인해 보세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "slug": "gyms-offer-value-memberships-ko"
     }
    ]
   },
@@ -759,27 +722,27 @@
    ]
   },
   "refund": {
-   "n": 96,
-   "marks": [6,7,9,11,17,23,25,31,32,33,38,52,54,56,62,72,74,95,97,98,106,109,110,118,122,123,128,131,133,135,136,139,151,153,156,166,168,170,174,179,181,186,188,193,200,201,202,203,206,207,218,226,228,230,237,249,251,257,266,277,281,287,291,296,297,299,301,309,311,319,333,339,347,357,372,377,378,382,388,392,413,418,419,420,425,434,438,443,448,452,454,461,463,471,472,473],
+   "n": 92,
+   "marks": [6,9,11,17,23,25,31,32,33,38,52,54,56,62,72,74,95,97,98,106,109,110,118,122,123,128,131,133,135,136,139,151,153,156,166,168,170,174,179,181,186,188,193,200,201,203,206,207,218,226,228,230,237,249,251,257,266,277,281,291,296,297,299,301,309,311,319,333,339,347,357,372,377,378,382,392,413,418,419,420,425,434,438,443,448,452,454,461,463,471,472,473],
    "weeks": {
-    "2026-11-15": 18,
+    "2026-11-15": 17,
     "2026-11-22": 26,
-    "2026-11-29": 19,
+    "2026-11-29": 17,
     "2026-12-06": 10,
-    "2026-12-13": 8,
+    "2026-12-13": 7,
     "2026-12-20": 15
    },
    "questions": {
-    "gym-chains-overall-ko": 14,
+    "gym-chains-overall-ko": 12,
     "gyms-offer-value-memberships-ko": 10,
     "fitness-gyms-best-facilities-2": 2,
     "fitness-gyms-best-female-only": 9,
     "fitness-gyms-best-personal-training": 15,
-    "fitness-gyms-transactional-twenty-four-hours": 3,
+    "fitness-gyms-transactional-twenty-four-hours": 2,
     "fitness-pt-best-facility-type": 10,
     "fitness-pt-best-facility-type-2": 3,
     "fitness-pt-best-facility-type-3": 9,
-    "personal-training-studios-weight-loss-goals-ko": 6,
+    "personal-training-studios-weight-loss-goals-ko": 5,
     "fitness-gyms-best-twenty-four-hours": 5,
     "fitness-pt-best-rehabilitation-2": 3,
     "personal-training-studios-offer-value-sessions-ko": 7
@@ -856,10 +819,10 @@
      "slug": "fitness-gyms-transactional-twenty-four-hours"
     },
     {
-     "text": "저렴한 월 회비 외에 가입비, 운동복·개인 락커 대여료, 샤워실 수건 제공 여부 등이 별도 청구되는지 등록 전 꼭 확인하세요",
+     "text": "추가 비용 여부: 회원권 가격 외에 운동복·개인 라커 대여료, 부가세 포함 여부, 카드 결제 시 조건 변동을 꼭 확인하세요",
      "ai": "Google AI Overviews",
-     "week": "2026-11-29",
-     "slug": "fitness-gyms-transactional-twenty-four-hours"
+     "week": "2026-12-13",
+     "slug": "gyms-offer-value-memberships-ko"
     }
    ]
   },

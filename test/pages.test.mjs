@@ -39,16 +39,26 @@ test('업종마다 질문 고르기와 질문 쪽이 짝이 맞는다', { skip }
   }
 });
 test('첫 화면에 말로 적은 피해의 몫이 업종마다 적어 둔 통계와 맞는다', { skip }, async () => {
-  const num = t => +/([\d,만 ]+)건/.exec(t)[1].replace(/만\s?/, m => m && '').replace(/[, ]/g, ''), text = bare(pages.find(p => p.at === '/').html);
-  const part = async (id, word) => { const f = (await import(`../content/${id}.mjs`)).default; return num(f.words.find(w => w.id === word).harm.replace(/.*%, /, '')) / num(f.harm.text); };
-  assert.match(text, /필라테스는 열 건 가운데 아홉 건이, 산후조리원은 절반이 넘게 계약을 끝내다 생긴 일이었습니다\. 헬스장은 절반이 PT 계약을 끝내다/);
-  const [pilates, postpartum, gym] = [await part('pilates', 'refund'), await part('postpartum', 'cancel'), await part('gym', 'refund')];
-  assert.ok(pilates >= .9 && pilates < .95, `필라테스 ${pilates}`); assert.ok(postpartum > .5 && postpartum < .6, `산후조리원 ${postpartum}`); assert.ok(Math.abs(gym - .5) < .01, `헬스장 ${gym}`);
+  const nums = t => [...t.matchAll(/((?:\d+만 )?[\d,]+)건/g)].map(m => { const [a, b] = m[1].includes('만') ? m[1].split('만 ') : [0, m[1]]; return a * 10000 + +b.replace(/,/g, ''); }), text = bare(pages.find(p => p.at === '/').html);
+  const load = async id => (await import(`../content/${id}.mjs`)).default, harm = (f, id) => f.words.find(w => w.id === id).harm;
+  const [pilates, gym, postpartum, interior] = await Promise.all(['pilates', 'gym', 'postpartum', 'interior'].map(load)), [pt, quit] = nums(harm(gym, 'refund'));
+  assert.match(text, /필라테스 피해는 대개 그만둘 때 났습니다\. 한국소비자원에 들어온 피해구제 신청 열 건 가운데 아홉 건이 계약을 끝내다 생긴 일이었습니다\. 헬스장 PT로 들어온 신청도 열 건에 아홉 건이 그랬습니다\. 산후조리원은 절반이 조금 넘고, 인테리어는 열 건에 한 건 남짓입니다/);
+  const near = (name, share, from, to) => assert.ok(share >= from && share < to, `${name} ${share}`);
+  near('필라테스', nums(harm(pilates, 'refund'))[0] / nums(pilates.harm.text)[0], .9, .95); near('헬스장 PT', quit / pt, .9, .95);
+  near('산후조리원', nums(harm(postpartum, 'cancel'))[0] / nums(postpartum.harm.text)[0], .5, .6); near('인테리어', nums(harm(interior, 'cancel'))[0] / nums(interior.harm.text)[0], .1, .15);
+  // 괄호에 적은 몫(%)은 앞의 건수를 분모로 나눈 값과 같다
+  for (const f of await Promise.all(data.map(d => load(d.field)))) for (const w of f.words) { const m = /([\d,]+)건\(([\d.]+)%\)/.exec(w.harm || ''); if (!m) continue; const list = nums(f.harm.text), of = f.id === 'gym' ? pt : list[list.length - 1]; near(`${f.id} ${w.id}`, +m[1].replace(/,/g, '') / of * 100, +m[2] - .06, +m[2] + .06); }
+});
+test('첫 화면이 견준 하자보수와 덮기 전 사진의 편수가 자료와 같고, 드물지 않게 되면 그 절을 싣지 않는다', { skip }, async () => {
+  const { pair } = await import('../scripts/pages/pair.mjs'), f = (await import('../content/interior.mjs')).default, d = data.find(d => d.field === 'interior'), text = bare(pages.find(p => p.at === '/').html);
+  const n = id => d.words[id].n, words = f.words.map(w => ({ ...w, n: n(w.id), share: n(w.id) / d.answers })), at = (id, share) => pair({ ...f, data: d, words: words.map(w => w.id === id ? { ...w, share } : w) });
+  assert.ok(text.includes(`하자보수는 ${n('warranty')}편이 말하는데 덮기 전 사진은 ${n('hidden')}편뿐입니다`)); for (const id of ['warranty', 'hidden', 'holdback']) assert.ok(text.includes(`AI 답 ${d.answers}편 가운데 ${n(id)}편에 이런 말이 나옵니다`), id);
+  assert.ok(at('warranty', .9)); assert.equal(at('holdback', .2), ''); assert.equal(at('warranty', .3), ''); assert.equal(pair({ ...f, pair: undefined }), '');
 });
 test('첫 화면의 여섯 업종 띠에 적은 편수가 자료와 같다', { skip }, async () => {
   const text = bare(pages.find(p => p.at === '/').html); let all = 0, quit = 0;
   for (const d of data) { const f = (await import(`../content/${d.field}.mjs`)).default, n = new Set(f.quit.flatMap(id => d.words[id].marks)).size; assert.ok(text.includes(`${f.name} AI 답 ${d.answers}편 가운데 ${n}편`), f.name); all += d.answers; quit += n; }
-  assert.ok(text.includes(`AI 답 ${all.toLocaleString('ko-KR')}편을 모두 뒤졌습니다`)); assert.ok(text.includes(`한 번이라도 말한 답은 ${quit}편`)); const fees = data.reduce((n, d) => n + d.fees.length, 0); assert.ok(text.includes(`위약금이 얼마인지 말한 답은 ${fees ? `${fees}편뿐입니다` : '한 편도 없습니다'}`)); assert.ok(text.includes(`이름을 댄 답은 ${data.reduce((n, d) => n + d.named, 0)}편`));
+  assert.ok(text.includes(`AI 답 ${all.toLocaleString('ko-KR')}편을 모두 뒤졌습니다`)); assert.ok(text.includes(`한 번이라도 말한 답은 ${quit}편`)); const fees = data.reduce((n, d) => n + d.fees.length, 0); assert.ok(text.includes(`위약금으로 얼마를 떼는지 말한 답은 ${fees ? `${fees}편뿐입니다` : '한 편도 없습니다'}`)); assert.ok(text.includes(`이라는 말이 나온 답은 ${data.reduce((n, d) => n + d.named, 0)}편이고, 공정거래위원회 것이라고까지 말한 답은 ${data.reduce((n, d) => n + d.ftcNamed, 0)}편`));
 });
 test('약관과 견준 문장은 거기 적은 말이 지금도 드물 때만 쓴다', async () => {
   const { fieldBody } = await import('../scripts/pages/field.mjs'), { FIELDS } = await import('../scripts/lib/fields.mjs');
@@ -60,21 +70,21 @@ test('약관과 견준 문장은 거기 적은 말이 지금도 드물 때만 �
     f.words.find(w => w.id === f.found.of[0]).share = .2; assert.equal(says(f), '아래에 적은 말은', f.id);
   }
 });
-test('글로 적은 견본 결과가 견본의 받아쓰기, 자료의 편수와 같고, 꼭 물을 말마다 물을 문장과 계약서 문장이 있다', { skip }, async () => {
-  const { madi, size, esc } = await import('../src/ko.js');
+test('글로 적은 예시 결과가 예시의 받아쓰기, 자료의 편수와 같고, 먼저 물어볼 말마다 질문과 계약서 문장이 있다', { skip }, async () => {
+  const { gaji, size, esc } = await import('../src/ko.js');
   for (const d of data) {
     const f = (await import(`../content/${d.field}.mjs`)).default, s = JSON.parse(fs.readFileSync(path.join(ROOT, `src/sample/${d.field}.json`), 'utf8')), hits = s.lines.flatMap(l => l.hits);
     const sure = new Set(hits.filter(h => h.sure).map(h => h.id)), heard = new Set(hits.map(h => h.id)), rest = f.words.filter(w => !heard.has(w.id)), must = rest.filter(w => size(d.words[w.id].n / d.answers) < 3).sort((a, b) => d.words[a.id].n - d.words[b.id].n);
     for (const at of d.field === 'interior' ? ['/', '/interior/'] : [`/${d.field}/`]) {
       const html = /<section id="left">[\s\S]*?<\/section>/.exec(pages.find(p => p.at === at).html)[0], text = bare(html);
-      assert.ok(text.includes(`${madi(f.words.length)} 가운데 ${madi(sure.size)}가 나오고 ${madi(rest.length)}가 안 나왔습니다`), at); assert.equal(sure.size + rest.length + (heard.size - sure.size), f.words.length, at);
-      assert.ok(text.includes(`꼭 물을 말 ${madi(must.length)}`), at); assert.ok(html.includes('data-do="result"'), at);
-      for (const w of must.slice(0, 5)) { assert.ok(html.includes(`“${esc(w.ask)}”`) && html.includes(w.write.text), `${at} ${w.word}`); assert.ok(text.includes(`${w.word} AI 답 ${d.answers} 편 가운데 ${d.words[w.id].n}편`), `${at} ${w.word} 편수`); }
+      assert.ok(text.includes(`${gaji(f.words.length)} 가운데 ${gaji(sure.size)}가 나오고 ${gaji(rest.length)}가 안 나왔습니다`), at); assert.equal(sure.size + rest.length + (heard.size - sure.size), f.words.length, at);
+      assert.ok(text.includes(`먼저 물어볼 말 ${gaji(must.length)}`), at); assert.ok(html.includes('data-do="result"'), at);
+      for (const w of must.slice(0, 5)) { assert.ok(html.includes(`“${esc(w.ask)}”`) && html.replace(/\u00a0/g, ' ').includes(w.write.text), `${at} ${w.word}`); assert.ok(text.includes(`${w.word} AI 답 ${d.answers} 편 가운데 ${d.words[w.id].n}편`), `${at} ${w.word} 편수`); }
       for (const w of f.words) assert.ok(html.includes(`/${d.field}/${w.id}/`), `${at} ${w.word}`);
     }
   }
 });
-test('견본 상담에서 걸린 말이 모두 말 목록에 있고, 줄이 시간 차례다', async () => {
+test('예시 상담에서 걸린 말이 모두 말 목록에 있고, 줄이 시간 차례다', async () => {
   for (const d of data) { const s = JSON.parse(fs.readFileSync(path.join(ROOT, `src/sample/${d.field}.json`), 'utf8')); let at = -1;
     for (const l of s.lines) { assert.ok(l.at > at && l.to <= s.seconds + 1, d.field); at = l.at; for (const h of l.hits) assert.ok(d.words[h.id], h.id); } assert.ok(s.lines.some(l => l.hits.length), d.field); }
 });

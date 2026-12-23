@@ -12,9 +12,9 @@ const LONG = 2.2;   // 긴 말 속에는 닮은 토막이 많다. 두 글자 낱
 const ALONE = 6;    // 그 말만 짧게 했으면 더 봐준다. 화면의 말을 읽고 있기 쉽다. 상담 녹음의 다른 짧은 대답은 모두 23 넘게 낮았다
 
 const bare = text => text.toLowerCase().replace(/[^가-힣0-9a-z]/g, '');
-/** 되물을 말: 화면의 말 [{word, aloud}]과 이 업종 상담에서 자주 쓰는 낱말(글자 그대로) */
+/** 되물어 볼 말: 화면의 말 [{word, aloud}]과 이 업종 상담에서 자주 쓰는 낱말(글자 그대로) */
 export const asks = field => [...field.words.map(({ word, aloud }) => ({ word, aloud })), ...(field.often?.split('|') || [])];
-/** 되물을 말을 풀어 둔다. 화면의 말은 한글로만 된 세 글자부터(두 글자는 닮은 말이 너무 많다).
+/** 되물어 볼 말을 풀어 둔다. 화면의 말은 한글로만 된 세 글자부터(두 글자는 닮은 말이 너무 많다).
  *  said: 그 말을 적는 꼴마다 낱말로 나눈 것. 글에 이 낱말이 모두 있으면 이미 나온 말이다(‘PT 없는 날’, ‘선생님은 자격증’) */
 export const wanted = words => words.flatMap(w => {
   if (typeof w === 'string') { const s = bare(w), j = jamo(s); return [{ word: w, said: [[s]], s, j, slack: Math.floor(j.length * OFTEN), often: true }]; }

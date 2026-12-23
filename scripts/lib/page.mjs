@@ -3,13 +3,16 @@ import fs from 'node:fs';
 export const SITE = process.env.SITE_URL || 'https://annaonmal.vercel.app';
 export const GENRANK = 'https://www.genrank.com/ko-kr';
 export const REPO = 'https://github.com/myeotbeon/annaonmal';
-import { esc, madi, clock, josa, day, size, ends, span, askUrl } from '../../src/ko.js';
-export { esc, madi, clock, josa, day, size, ends, span, askUrl };
+import { esc, gaji, clock, josa, day, size, ends, span, askUrl } from '../../src/ko.js';
+export { esc, gaji, clock, josa, day, size, ends, span, askUrl };
 
 export const catUrl = key => `${GENRANK}/c/${key}`;
 
 /** 데이터 옆마다 붙이는 출처: GenRank.com의 그 카테고리나 질문으로 가는 링크와 측정 주 */
 export const source = (f, tail = '') => `출처 <a href="${catUrl(f.categories[0])}">GenRank.com ${f.name}</a>, ${span(f.data.weeks)}.${tail}`;
+
+/** 피해 통계: 원문으로 가는 링크와 그 가운데 이 말에 닿는 몫. 다른 자료에서 온 수는 말에 harmUrl을 따로 적는다 */
+export const hurt = (f, w) => `<a href="${w.harmUrl || f.harm.url}">${f.harm.text}</a> 가운데 ${w.harm}`;
 
 /** 꾸밈을 쪽 안에 넣는다. 파일을 한 번 더 받지 않아도 첫 화면이 그려진다. 맨 앞 설명만 남기고 나머지 설명과 빈칸은 뺀다 */
 const css = fs.readFileSync(new URL('../../src/app.css', import.meta.url), 'utf8');
@@ -21,11 +24,11 @@ const parts = new Set(); (function add(at) { parts.add(at); for (const [, to] of
 /** 이름과 업종 메뉴 */
 export const bar = (fields, on = '') => `<header class="bar"><a class="name" href="/">안 나온 말</a><nav aria-label="상담 종류">${fields.map(f => `<a href="/${f.id}/"${f.id === on ? ' aria-current="page"' : ''}>${f.name}</a>`).join('')}</nav></header>`;
 
-/** 답 한 편이 금 하나. 그 말을 한 답은 길고 진하게. 줄은 측정 주 */
+/** 답 한 편이 세로줄 하나. 그 말을 한 답은 길고 진하게. 줄은 측정 주 */
 export function tally(data, word) {
   const said = new Set(data.words[word].marks), widest = Math.max(...Object.values(data.byWeek));
   let i = 0;
-  return `<div class="tally" role="img" aria-label="측정 주마다 답 한 편을 금 하나로 그렸습니다. 이 말을 한 답은 ${said.size}편입니다.">` + data.weeks.map(week => {
+  return `<div class="tally" role="img" aria-label="측정 주마다 답 한 편을 세로줄 하나로 그렸습니다. 이런 말이 나온 답은 ${said.size}편입니다.">` + data.weeks.map(week => {
     let o = '', x = '';
     for (let k = 0; k < data.byWeek[week]; k++, i++) if (said.has(i)) x += `M${k * 5 + 1} 0h2.6v14h-2.6z`; else o += `M${k * 5 + 1} 8h1.4v6h-1.4z`;
     return `<span>${day(week)}</span><svg viewBox="0 0 ${widest * 5} 14" preserveAspectRatio="none" aria-hidden="true"><path class="o" d="${o}"/><path class="x" d="${x}"/></svg>`;

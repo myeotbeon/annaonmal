@@ -23,7 +23,7 @@ export function wav(file) {
 }
 const file = f => fs.readFileSync(path.join(ROOT, 'model', f));
 let ready;
-/** words: 되물을 말(again.js의 asks). 주면 사이트처럼 닮은 토막을 되묻는다 */
+/** words: 되물어 볼 말(again.js의 asks). 주면 사이트처럼 닮은 토막을 되묻는다 */
 export async function hear(pcm, words = []) {
   ready ??= (async () => ({
     ear: await Moonshine.load(ort, { encoder: file('encoder.onnx'), decoder: file('decoder.onnx'), vocab: JSON.parse(file('vocab.json')) }),
@@ -35,7 +35,7 @@ export async function hear(pcm, words = []) {
   for (const p of parts) out.push({ at: +p.at.toFixed(2), to: +p.to.toFixed(2), text: await ear.write(p.pcm, ask) });
   return out;
 }
-if (import.meta.main) {
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const t = Date.now(), pcm = wav(process.argv[2]), out = await hear(pcm);
   for (const s of out) console.log(`${s.at.toFixed(1).padStart(6)}~${s.to.toFixed(1).padStart(5)}  ${s.text}`);
   console.log(`${(pcm.length / RATE).toFixed(1)}초 소리를 ${((Date.now() - t) / 1000).toFixed(1)}초에`);

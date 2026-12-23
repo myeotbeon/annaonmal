@@ -1,8 +1,8 @@
 # 함께 쓰는 것들
 
-저장소의 코드와 말 목록은 MIT 허락서를 따릅니다. 아래 것들은 저마다의 허락서를 따릅니다.
+저장소의 코드와 말 목록은 MIT 라이선스를 따릅니다. 아래 것들은 저마다의 라이선스를 따릅니다.
 
-| 무엇 | 어디에 쓰나 | 허락서 |
+| 무엇 | 어디에 쓰나 | 라이선스 |
 | --- | --- | --- |
 | Moonshine tiny-ko (8비트 ONNX) | 말소리를 글자로 | Moonshine AI Community License |
 | Silero VAD v5 (8비트 ONNX) | 말소리 구간 찾기 | MIT |
@@ -14,4 +14,4 @@
 
 This Moonshine AI Model is licensed under the Moonshine AI Community License, Copyright © Moonshine AI Ltd. All Rights Reserved.
 
-Powered by Moonshine AI. 계약서 전문은 https://moonshine.ai/community-license 에 있습니다. 모델 파일은 저장소에 넣지 않고 `node scripts/model.mjs`가 원래 자리에서 받아 옵니다.
+Powered by Moonshine AI. 라이선스 전문은 https://moonshine.ai/community-license 에 있습니다. 모델 파일은 저장소에 넣지 않고 `node scripts/model.mjs`가 원래 자리에서 받아 옵니다.

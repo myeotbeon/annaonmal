@@ -6,7 +6,7 @@
 //   /how/                      세는 법과 정확도    scripts/pages/how.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { shell, bar, josa, madi, SITE } from './lib/page.mjs';
+import { shell, bar, josa, gaji, SITE } from './lib/page.mjs';
 import { FIELDS } from './lib/fields.mjs';
 import { fieldBody, client } from './pages/field.mjs';
 import { quits } from './pages/six.mjs';
@@ -24,7 +24,8 @@ const fields = [];
 for (const id of FIELDS) {
   const f = (await import(`../content/${id}.mjs`)).default, d = json(`data/${id}.json`);
   f.data = d;
-  f.words = f.words.map(w => ({ ...w, n: d.words[w.id].n, share: d.words[w.id].n / d.answers })).sort((a, b) => a.n - b.n);
+  const whole = text => text.replace(/\( +\)/g, m => m.replace(/ /g, '\u00a0'));   // 채워 넣을 빈칸의 괄호가 줄 사이에서 갈라지지 않게 한다
+  f.words = f.words.map(w => ({ ...w, write: { ...w.write, text: whole(w.write.text) }, n: d.words[w.id].n, share: d.words[w.id].n / d.answers })).sort((a, b) => a.n - b.n);
   f.sample = fs.existsSync(path.join(ROOT, `src/sample/${id}.json`)) ? json(`src/sample/${id}.json`) : null;
   fields.push(f);
 }
@@ -38,7 +39,7 @@ const ld = f => `<script type="application/ld+json">${JSON.stringify({ '@context
 const main = fields[0], picture = `업종마다 그만두는 말 하나와 그 말을 한 AI 답의 수를 적은 그림. ${quits(fields).map(({ f, w, n, answers }) => `${f.name} ‘${w.word}’ ${answers}편 가운데 ${n}편`).join(', ')}`;
 put('/', shell({ path: '/', og: 'home', alt: picture, paper: main.paper, ink: main.ink, extra: ld(main), title: '안 나온 말: 상담에서 안 나온 말을 찾아 줍니다', desc: `견적서를 앞에 두고 업체와 마주 앉았을 때 폰을 탁자에 켜 두면, 끝까지 안 나온 말만 남습니다. ${fields.map(f => f.name).join(', ')} 상담에서 들어야 할 말을 AI 답 원문과 공정위 표준약관에서 골랐습니다.`, data: client(main), body: fieldBody(main, fields, proof, true) }));
 for (const f of fields) {
-  put(`/${f.id}/`, shell({ path: `/${f.id}/`, og: f.id, alt: `${f.scene}에서 들어야 할 말 ${madi(f.words.length)}를 적은 그림. 견본 상담에서 나온 말은 홀쭉하고 안 나온 말은 굵다`, paper: f.paper, ink: f.ink, title: `${f.scene}에서 안 나온 말 찾기 | 안 나온 말`, desc: `${f.scene} 자리에 폰을 두면 ${f.words.slice(0, 3).map(w => `‘${w.word}’`).join(', ')}처럼 끝까지 안 나온 말만 남습니다. AI 답 ${f.data.answers}편과 ${josa(f.form.short, '을', '를')} 견주었습니다.`, data: client(f), body: fieldBody(f, fields, proof) }));
+  put(`/${f.id}/`, shell({ path: `/${f.id}/`, og: f.id, alt: `${f.scene}에서 들어야 할 말 ${gaji(f.words.length)}를 적은 그림. 예시 상담에서 나온 말은 홀쭉하고 안 나온 말은 굵다`, paper: f.paper, ink: f.ink, title: `${f.scene}에서 안 나온 말 찾기 | 안 나온 말`, desc: `${f.scene} 자리에 폰을 두면 ${f.words.slice(0, 3).map(w => `‘${w.word}’`).join(', ')}처럼 끝까지 안 나온 말만 남습니다. AI 답 ${f.data.answers}편과 ${josa(f.form.short, '을', '를')} 견주었습니다.`, data: client(f), body: fieldBody(f, fields, proof) }));
   for (const w of f.words) put(`/${f.id}/${w.id}/`, wordPage(f, w, fields));
   for (const q of f.data.questions) put(`/q/${q.slug}/`, questionPage(f, q, fields));
 }

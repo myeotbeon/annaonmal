@@ -14,6 +14,7 @@
  "answers": 169,
  "asked": 39,
  "named": 1,
+ "ftcNamed": 1,
  "fees": [],
  "byWeek": {
   "2026-11-15": 35,
@@ -95,6 +96,13 @@
    "questions": {},
    "quotes": []
   },
+  "card": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
+  },
   "insure": {
    "n": 0,
    "marks": [],
@@ -135,32 +143,6 @@
      "ai": "Google AI Overviews",
      "week": "2026-12-20",
      "slug": "yoga-pilates-studios-affordable-ko"
-    }
-   ]
-  },
-  "card": {
-   "n": 2,
-   "marks": [12,59],
-   "weeks": {
-    "2026-11-15": 1,
-    "2026-11-22": 1
-   },
-   "questions": {
-    "fitness-yoga-best-personal-training": 1,
-    "yoga-pilates-studios-affordable-ko": 1
-   },
-   "quotes": [
-    {
-     "text": "장기 등록 시 환불 규정 꼼꼼히 보기: 월 단가가 낮아진다고 무조건 6개월~1년치를 선결제하기보다는, 카드 할부 및 중도 해지 위약금 규정을 꼭 확인하셔야 낭패를 줄일 수 있습니다",
-     "ai": "Google AI Mode",
-     "week": "2026-11-22",
-     "slug": "yoga-pilates-studios-affordable-ko"
-    },
-    {
-     "text": "결제 방식 / 지역화폐·간편결제·카드 결제 지원 여부",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-15",
-     "slug": "fitness-yoga-best-personal-training"
     }
    ]
   },
@@ -235,6 +217,39 @@
     }
    ]
   },
+  "extra": {
+   "n": 4,
+   "marks": [12,57,61,140],
+   "weeks": {
+    "2026-11-15": 1,
+    "2026-11-22": 2,
+    "2026-12-13": 1
+   },
+   "questions": {
+    "fitness-yoga-best-personal-training": 1,
+    "yoga-pilates-studios-affordable-ko": 3
+   },
+   "quotes": [
+    {
+     "text": "숨은 비용: 입회비, 락커·샤워 이용료, 매트 대여비를 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "text": "계약 전에는 수업료 외에 추가 비용과 환불 조건을 서면으로 받아보고, 가능하다면 체험 수업에서 강사의 호흡·자세 교정·운동 강도 조절 방식을 직접 비교하는 것이 안전합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "fitness-yoga-best-personal-training"
+    },
+    {
+     "text": "추가 비용 / 교구 대여·운동복·샤워 이용료",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "yoga-pilates-studios-affordable-ko"
+    }
+   ]
+  },
   "pause": {
    "n": 6,
    "marks": [2,56,63,121,151,167],
@@ -291,52 +306,6 @@
      "ai": "GPT-6 Luna",
      "week": "2026-11-15",
      "slug": "fitness-yoga-best-apparatus-pilates"
-    }
-   ]
-  },
-  "extra": {
-   "n": 6,
-   "marks": [12,47,57,61,97,140],
-   "weeks": {
-    "2026-11-15": 1,
-    "2026-11-22": 3,
-    "2026-11-29": 1,
-    "2026-12-13": 1
-   },
-   "questions": {
-    "fitness-yoga-best-personal-training": 2,
-    "yoga-pilates-studios-affordable-ko": 4
-   },
-   "quotes": [
-    {
-     "text": "공개된 가격은 과거 이벤트성 자료일 수 있으므로, 현재 회차와 총액 및 유효기간을 상담 단계에서 다시 확인하는 편이 안전합니다",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-22",
-     "slug": "fitness-yoga-best-personal-training"
-    },
-    {
-     "text": "검색 자료에는 ‘회당 5천 원대’라는 표현이 있지만, 실제 총액과 수업 횟수가 확인되지 않았어요",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-22",
-     "slug": "yoga-pilates-studios-affordable-ko"
-    },
-    {
-     "text": "숨은 비용: 입회비, 락커·샤워 이용료, 매트 대여비를 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-13",
-     "slug": "yoga-pilates-studios-affordable-ko"
-    },
-    {
-     "text": "계약 전에는 수업료 외에 추가 비용과 환불 조건을 서면으로 받아보고, 가능하다면 체험 수업에서 강사의 호흡·자세 교정·운동 강도 조절 방식을 직접 비교하는 것이 안전합니다",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-15",
-     "slug": "fitness-yoga-best-personal-training"
-    },
-    {
-     "text": "추가 비용 / 교구 대여·운동복·샤워 이용료",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-22",
-     "slug": "yoga-pilates-studios-affordable-ko"
     }
    ]
   },
@@ -418,6 +387,12 @@
      "slug": "yoga-pilates-studios-affordable-ko"
     },
     {
+     "text": "공개된 가격은 과거 이벤트성 자료일 수 있으므로, 현재 회차와 총액 및 유효기간을 상담 단계에서 다시 확인하는 편이 안전합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "fitness-yoga-best-personal-training"
+    },
+    {
      "text": "예약 시스템 : 그룹 수업의 경우 예약과 취소가 유연한지 확인해야 횟수를 소멸시키지 않습니다",
      "ai": "Google AI Overviews",
      "week": "2026-11-15",
@@ -427,12 +402,6 @@
      "text": "결제 전에는 환불 규정과 수강 기간 조건을 꼭 확인하세요",
      "ai": "Claude Haiku 5.5",
      "week": "2026-12-13",
-     "slug": "yoga-pilates-studios-overall-ko"
-    },
-    {
-     "text": "수업 인원(그룹/소그룹/1:1), 기구 유무(리포머 등), 등록 기간과 환불 규정을 미리 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-11-29",
      "slug": "yoga-pilates-studios-overall-ko"
     }
    ]
@@ -572,21 +541,21 @@
    ]
   },
   "refund": {
-   "n": 26,
-   "marks": [2,12,19,21,24,47,56,59,61,63,90,93,97,99,111,127,140,141,144,150,151,157,162,163,165,167],
+   "n": 24,
+   "marks": [2,12,19,24,47,56,59,61,63,90,93,97,99,111,127,140,144,150,151,157,162,163,165,167],
    "weeks": {
-    "2026-11-15": 5,
+    "2026-11-15": 4,
     "2026-11-22": 5,
     "2026-11-29": 4,
     "2026-12-06": 1,
-    "2026-12-13": 4,
+    "2026-12-13": 3,
     "2026-12-20": 7
    },
    "questions": {
     "fitness-yoga-best-apparatus-pilates": 4,
     "fitness-yoga-best-personal-training": 3,
     "fitness-yoga-best-rehab-posture": 3,
-    "yoga-pilates-studios-affordable-ko": 11,
+    "yoga-pilates-studios-affordable-ko": 9,
     "yoga-pilates-studios-overall-ko": 5
    },
    "quotes": [

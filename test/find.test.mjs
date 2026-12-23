@@ -3,7 +3,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 for (const id of fs.readdirSync(path.join(ROOT, 'src/ear/sense')).map(f => f.replace('.json', ''))) {
   const field = (await import(`../content/${id}.mjs`)).default, table = JSON.parse(fs.readFileSync(path.join(ROOT, `src/ear/sense/${id}.json`)));
   test(`${field.name}: 점수표의 말과 말 목록이 같다`, () => assert.deepEqual([...table.ids].sort(), field.words.map(w => w.id).sort()));
-  test(`${field.name}: 물을 말을 그대로 들려주면 그 말을 알아챈다`, () => { for (const w of field.words) assert.ok(finder(field.words, table)(w.ask).some(h => h.id === w.id), w.ask); });
+  test(`${field.name}: 물어볼 말을 그대로 들려주면 그 말을 알아챈다`, () => { for (const w of field.words) assert.ok(finder(field.words, table)(w.ask).some(h => h.id === w.id), w.ask); });
   // 처음 써 보는 사람은 화면의 굵은 말을 그대로 읽는다
   test(`${field.name}: 화면의 말을 그대로 읽으면 지운다`, () => { for (const w of field.words) for (const t of [w.word + '.', josa(w.word, '은', '는') + '요?', josa(w.word, '은', '는') + ' 어떻게 돼요?', w.word + ' 알려 주세요.']) assert.ok(finder(field.words, table)(t).some(h => h.id === w.id && h.sure), t); });
   test(`${field.name}: 점수표를 못 받아도 낱말로 찾는다`, () => assert.ok(field.words.filter(w => finder(field.words)(w.ask).some(h => h.id === w.id)).length >= field.words.length * .6));
@@ -11,11 +11,11 @@ for (const id of fs.readdirSync(path.join(ROOT, 'src/ear/sense')).map(f => f.rep
 const field = (await import('../content/interior.mjs')).default, table = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ear/sense/interior.json')));
 test('읽은 말은 그 말뿐인 짧은 토막에서만 찾는다', async () => {
   const read = reader((await import('../content/gym.mjs')).default.words), ids = t => read(t).map(h => (h.sure ? '' : '?') + h.id);
-  assert.deepEqual(ids('유효 기간은요?'), ['expire']); assert.deepEqual(ids('사은품 값 유효 기간 표준약관'), ['gift', 'expire', 'stdform']); assert.deepEqual(ids('여권 유효기간이 다 돼서 구청에 들렀다 왔어요.'), []); assert.deepEqual(ids('네, 알겠습니다.'), []);
+  assert.deepEqual(ids('유효 기간은요?'), ['expire']); assert.deepEqual(ids('사은품 돌려주기 유효 기간 표준약관'), ['gift', 'expire', 'stdform']); assert.deepEqual(ids('여권 유효기간이 다 돼서 구청에 들렀다 왔어요.'), []); assert.deepEqual(ids('네, 알겠습니다.'), []);
 });
-test('한 번에 두 마디를 물으면 하나가 뭉개져도 둘 다 찾는다', async () => {
+test('한 번에 둘을 물으면 하나가 뭉개져도 둘 다 찾는다', async () => {
   const read = reader((await import('../content/pilates.mjs')).default.words), ids = t => read(t).map(h => h.id).sort();
-  assert.deepEqual(ids('보강 수업이랑 따로 내는 돈은요?'), ['extra', 'makeup']); assert.deepEqual(ids('보강 수업은 이 없다로 내는 돈은요.'), ['extra', 'makeup']); assert.deepEqual(ids('보강 수업을 언제 하는지 물어봤더니 다음 주에 한다고 하더라고요'), []);
+  assert.deepEqual(ids('빠진 수업 보강이랑 따로 내는 돈은요?'), ['extra', 'makeup']); assert.deepEqual(ids('빠진 수업 보강은 이 없다로 내는 돈은요.'), ['extra', 'makeup']); assert.deepEqual(ids('빠진 수업 보강을 언제 하는지 물어봤더니 다음 주에 한다고 하더라고요'), []);
 });
 test('글자가 달라도 뜻이 같으면 같은 묶음이다', () => assert.deepEqual(gist('물건 상하면 갚아 줍니까'), gist('파손되면 배상하시나요')));
 test('풀어서 한 말도 알아챈다', () => { const look = finder(field.words, table); assert.ok(look('뜯어낸 거 갖다 버리는 값은 누가 냅니까?').some(h => h.id === 'demolish')); });
@@ -25,7 +25,7 @@ test('소리만 같은 흔한 말은 지우지 않는다', () => {
   for (const t of ['요즘 인건비가 세서 그래요.', '엄마 데리고 한 번 더 올게요.', '제가 어디까지 얘기했죠?', '어제 보고 왔어요.', '계약금 때문에 왔어요.', '물이 세게 나와요?', '이 지경으로 해 놨어요.']) assert.deepEqual(finder(field.words, table)(t).filter(h => h.sure), [], t);
   assert.deepEqual(finder(field.words, table, true)('안녕하세요. 문의하신 욕실 공사비 세부 내역입니다.\n타일 180만 원\n설비 90만 원\n세면대 교체 30만 원\n합계 300만 원').filter(h => h.id === 'leak'), []);
 });
-// ‘직영’은 [지경]으로 소리 난다. 아이폰이 견본 상담을 듣고 실제로 이렇게 적었다
+// ‘직영’은 [지경]으로 소리 난다. 아이폰이 예시 상담을 듣고 실제로 이렇게 적었다
 test('직영팀을 지경팀으로 받아 적어도 알아챈다', () => {
   const says = t => { const look = finder(field.words, table); for (const x of ['벽을 뜯어보고 배관이 낡았으면 추가 비용이 조금 나와요.', '그건 그때 말씀드릴게요.', '네, 알겠습니다.', '주차는 지하에 하시면 돼요.', '커피 드릴까요?', '네, 고맙습니다.', '아이가 둘이에요.', '그럼 다음 주에 뵐게요.', '살다가 문제가 생기면요.']) look(x); return look(t).filter(h => h.sure && h.id === 'manager').length; };
   assert.equal(says('저희 지경팀이 하니까 걱정 안 하셔도 돼요.'), 1); for (const t of ['어쩌다 집이 이 지경이 됐는지 저희도 몰라요.', '누수 때문에 미칠 지경이라 공사하려고요.']) assert.equal(says(t), 0, t);

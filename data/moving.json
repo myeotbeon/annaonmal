@@ -14,6 +14,7 @@
  "answers": 280,
  "asked": 14,
  "named": 6,
+ "ftcNamed": 2,
  "fees": [],
  "byWeek": {
   "2026-11-15": 56,
@@ -83,6 +84,58 @@
   }
  ],
  "words": {
+  "theycancel": {
+   "n": 2,
+   "marks": [169,260],
+   "weeks": {
+    "2026-12-06": 1,
+    "2026-12-20": 1
+   },
+   "questions": {
+    "logistics-moving-best-packing-moving": 1,
+    "logistics-moving-transactional-packing-moving": 1
+   },
+   "quotes": [
+    {
+     "text": "정부 생활법령 안내도 허가받은 사업자인지 확인하고, 손해 보상이나 계약 불이행에 대비해 서면 계약서를 작성하라고 안내합니다",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-20",
+     "slug": "logistics-moving-transactional-packing-moving"
+    },
+    {
+     "text": "관허 허가 업체인지 확인하기: 정식 허가를 받은 이삿짐센터여야 계약 불이행이나 물품 파손 시 피해보상(적재물 배상책임보험 등)을 제대로 받을 수 있습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-06",
+     "slug": "logistics-moving-best-packing-moving"
+    }
+   ]
+  },
+  "balance": {
+   "n": 2,
+   "marks": [62,142],
+   "weeks": {
+    "2026-11-22": 1,
+    "2026-11-29": 1
+   },
+   "questions": {
+    "logistics-moving-best-packing-moving": 1,
+    "logistics-moving-transactional-packing-moving": 1
+   },
+   "quotes": [
+    {
+     "text": "결제 조건 / 계약금·잔금 액수와 지급 시점 / 선금 비율과 잔금 지급 조건 비교",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-29",
+     "slug": "logistics-moving-transactional-packing-moving"
+    },
+    {
+     "text": "결제 / 잔금 지급 시점, 취소·변경 수수료, 결제 수단",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "logistics-moving-best-packing-moving"
+    }
+   ]
+  },
   "deposit": {
    "n": 2,
    "marks": [55,142],
@@ -106,6 +159,37 @@
      "ai": "Naver AI Tab",
      "week": "2026-11-29",
      "slug": "logistics-moving-transactional-packing-moving"
+    }
+   ]
+  },
+  "late": {
+   "n": 3,
+   "marks": [105,239,241],
+   "weeks": {
+    "2026-11-22": 1,
+    "2026-12-13": 2
+   },
+   "questions": {
+    "moving-services-long-distance-moves-ko": 3
+   },
+   "quotes": [
+    {
+     "text": "이 경우 짐 분실이나 배송 지연이 발생할 수 있으므로, 단독 차량인지 합짐인지 꼭 물어보셔야 합니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-13",
+     "slug": "moving-services-long-distance-moves-ko"
+    },
+    {
+     "text": "장거리 이동 중 파손·분실 위험과 일정 지연이 생길 수 있기 때문에 정식 허가 여부와 배상책임보험 가입 여부를 꼭 따져봐야 합니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-13",
+     "slug": "moving-services-long-distance-moves-ko"
+    },
+    {
+     "text": "합리적인 추가 요금 정책: 장거리는 기름값, 톨게이트 비용 외에 현지 도착 시간이 늦어질 경우 발생하는 숙박비나 식대 등을 요구하는 경우가 있습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-11-22",
+     "slug": "moving-services-long-distance-moves-ko"
     }
    ]
   },
@@ -142,140 +226,20 @@
     }
    ]
   },
-  "late": {
-   "n": 4,
-   "marks": [105,166,239,241],
-   "weeks": {
-    "2026-11-22": 1,
-    "2026-11-29": 1,
-    "2026-12-13": 2
-   },
-   "questions": {
-    "moving-services-long-distance-moves-ko": 4
-   },
-   "quotes": [
-    {
-     "text": "이 경우 짐 분실이나 배송 지연이 발생할 수 있으므로, 단독 차량인지 합짐인지 꼭 물어보셔야 합니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-13",
-     "slug": "moving-services-long-distance-moves-ko"
-    },
-    {
-     "text": "장거리 이동 중 파손·분실 위험과 일정 지연이 생길 수 있기 때문에 정식 허가 여부와 배상책임보험 가입 여부를 꼭 따져봐야 합니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-13",
-     "slug": "moving-services-long-distance-moves-ko"
-    },
-    {
-     "text": "합리적인 추가 요금 정책: 장거리는 기름값, 톨게이트 비용 외에 현지 도착 시간이 늦어질 경우 발생하는 숙박비나 식대 등을 요구하는 경우가 있습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-11-22",
-     "slug": "moving-services-long-distance-moves-ko"
-    },
-    {
-     "text": "작업 완료 / 정리 지연·철수 지연 / 예상 작업 시간과 연락 담당자",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-29",
-     "slug": "moving-services-long-distance-moves-ko"
-    }
-   ]
-  },
-  "theycancel": {
-   "n": 4,
-   "marks": [42,164,169,260],
-   "weeks": {
-    "2026-11-15": 1,
-    "2026-11-29": 1,
-    "2026-12-06": 1,
-    "2026-12-20": 1
-   },
-   "questions": {
-    "moving-companies-trusted-ko": 1,
-    "moving-services-long-distance-moves-ko": 1,
-    "logistics-moving-best-packing-moving": 1,
-    "logistics-moving-transactional-packing-moving": 1
-   },
-   "quotes": [
-    {
-     "text": "정부 생활법령 안내도 허가받은 사업자인지 확인하고, 손해 보상이나 계약 불이행에 대비해 서면 계약서를 작성하라고 안내합니다",
-     "ai": "GPT-6 Luna",
-     "week": "2026-12-20",
-     "slug": "logistics-moving-transactional-packing-moving"
-    },
-    {
-     "text": "관허 허가 업체인지 확인하기: 정식 허가를 받은 이삿짐센터여야 계약 불이행이나 물품 파손 시 피해보상(적재물 배상책임보험 등)을 제대로 받을 수 있습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-06",
-     "slug": "logistics-moving-best-packing-moving"
-    },
-    {
-     "text": "정식 허가를 받은 관허업체여야 이중계약이나 물품 파손 시 화물자동차 운송주선사업 허가증 및 적재물 배상보험을 통해 보상을 제대로 받을 수 있습니다",
-     "ai": "Google AI Mode",
-     "week": "2026-11-29",
-     "slug": "moving-services-long-distance-moves-ko"
-    },
-    {
-     "text": "최근 해당 지점 후기에 파손·추가요금·연락 두절 같은 문제가 반복되는지",
-     "ai": "GPT-6 Luna",
-     "week": "2026-11-15",
-     "slug": "moving-companies-trusted-ko"
-    }
-   ]
-  },
-  "balance": {
-   "n": 4,
-   "marks": [38,62,94,142],
-   "weeks": {
-    "2026-11-15": 1,
-    "2026-11-22": 2,
-    "2026-11-29": 1
-   },
-   "questions": {
-    "logistics-moving-transactional-small-moving": 2,
-    "logistics-moving-best-packing-moving": 1,
-    "logistics-moving-transactional-packing-moving": 1
-   },
-   "quotes": [
-    {
-     "text": "카드 결제는 가능하다고 안내되지만 주요 결제 방식은 기사에게 직접 현금이나 계좌로 지급하는 것으로 소개돼 있어, 주문 단계에서 결제 조건을 확인하는 편이 좋아요",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-22",
-     "slug": "logistics-moving-transactional-small-moving"
-    },
-    {
-     "text": "결제 조건 / 현금·계좌이체 또는 카드 결제 / 부가세와 증빙 서류 발행 여부",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-15",
-     "slug": "logistics-moving-transactional-small-moving"
-    },
-    {
-     "text": "결제 / 잔금 지급 시점, 취소·변경 수수료, 결제 수단",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-22",
-     "slug": "logistics-moving-best-packing-moving"
-    },
-    {
-     "text": "결제 조건 / 계약금·잔금 액수와 지급 시점 / 선금 비율과 잔금 지급 조건 비교",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-29",
-     "slug": "logistics-moving-transactional-packing-moving"
-    }
-   ]
-  },
   "stdform": {
-   "n": 7,
-   "marks": [10,48,77,133,140,258,275],
+   "n": 6,
+   "marks": [10,48,77,133,140,275],
    "weeks": {
     "2026-11-15": 2,
     "2026-11-22": 1,
     "2026-11-29": 2,
-    "2026-12-20": 2
+    "2026-12-20": 1
    },
    "questions": {
     "logistics-moving-best-packing-moving-3": 1,
     "moving-services-long-distance-moves-ko": 2,
     "logistics-moving-best-storage-moving": 2,
-    "logistics-moving-transactional-packing-moving": 2
+    "logistics-moving-transactional-packing-moving": 1
    },
    "quotes": [
     {
@@ -289,12 +253,6 @@
      "ai": "Claude Haiku 5.5",
      "week": "2026-12-20",
      "slug": "moving-services-long-distance-moves-ko"
-    },
-    {
-     "text": "자사 홍보 글이므로 계약 전 약관으로 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "logistics-moving-transactional-packing-moving"
     },
     {
      "text": "A/S 보증 여부와 파손 시 배상 책임을 명시한 표준계약서를 작성해야 안전합니다",
@@ -364,6 +322,52 @@
     }
    ]
   },
+  "icancel": {
+   "n": 15,
+   "marks": [38,55,62,70,72,99,142,158,167,216,225,255,258,260,275],
+   "weeks": {
+    "2026-11-15": 2,
+    "2026-11-22": 4,
+    "2026-11-29": 3,
+    "2026-12-13": 2,
+    "2026-12-20": 4
+   },
+   "questions": {
+    "logistics-moving-transactional-small-moving": 1,
+    "moving-services-long-distance-moves-ko": 3,
+    "logistics-moving-best-packing-moving": 1,
+    "logistics-moving-best-packing-moving-3": 1,
+    "logistics-moving-best-storage-moving": 3,
+    "moving-companies-trusted-ko": 2,
+    "logistics-moving-transactional-packing-moving": 4
+   },
+   "quotes": [
+    {
+     "text": "계약 전에는 파손 시 보상 조건이나 취소 수수료 등 계약서의 세부 내용을 반드시 확인하여 분쟁을 예방해야 합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-11-29",
+     "slug": "moving-services-long-distance-moves-ko"
+    },
+    {
+     "text": "계약서: 구두 약속보다 총 비용·포함 항목, 파손 보상 기준, 취소 시 위약금 조건이 계약서에 명시되어 있는지 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "logistics-moving-transactional-packing-moving"
+    },
+    {
+     "text": "계약 전에는 최종 금액과 함께 추가 요금이 발생하는 경우, 일정 변경이나 계약 취소 시의 조건 등을 반드시 계약서에 명시하도록 요청해야 합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-13",
+     "slug": "logistics-moving-transactional-packing-moving"
+    },
+    {
+     "text": "따라서 미국 내 이사라면 한국 업체 순위를 적용하지 말고, 서면 견적 3곳 이상, 운송업체의 보험 증명서, 파손·분실 보상 한도, 추가요금 조건, 계약 취소 규정을 확인하세요",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "slug": "moving-companies-trusted-ko"
+    }
+   ]
+  },
   "notice": {
    "n": 16,
    "marks": [0,1,6,22,49,58,62,105,110,115,142,152,211,235,241,243],
@@ -406,52 +410,6 @@
      "ai": "Claude Haiku 5.5",
      "week": "2026-12-20",
      "slug": "logistics-moving-best-packing-moving"
-    }
-   ]
-  },
-  "icancel": {
-   "n": 18,
-   "marks": [22,38,55,62,70,72,74,99,130,142,158,167,216,225,255,258,260,275],
-   "weeks": {
-    "2026-11-15": 3,
-    "2026-11-22": 5,
-    "2026-11-29": 4,
-    "2026-12-13": 2,
-    "2026-12-20": 4
-   },
-   "questions": {
-    "logistics-moving-best-storage-moving": 6,
-    "logistics-moving-transactional-small-moving": 1,
-    "moving-services-long-distance-moves-ko": 3,
-    "logistics-moving-best-packing-moving": 1,
-    "logistics-moving-best-packing-moving-3": 1,
-    "moving-companies-trusted-ko": 2,
-    "logistics-moving-transactional-packing-moving": 4
-   },
-   "quotes": [
-    {
-     "text": "계약 전에는 파손 시 보상 조건이나 취소 수수료 등 계약서의 세부 내용을 반드시 확인하여 분쟁을 예방해야 합니다",
-     "ai": "Naver AI Briefing",
-     "week": "2026-11-29",
-     "slug": "moving-services-long-distance-moves-ko"
-    },
-    {
-     "text": "계약서: 구두 약속보다 총 비용·포함 항목, 파손 보상 기준, 취소 시 위약금 조건이 계약서에 명시되어 있는지 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "logistics-moving-transactional-packing-moving"
-    },
-    {
-     "text": "계약 전에는 최종 금액과 함께 추가 요금이 발생하는 경우, 일정 변경이나 계약 취소 시의 조건 등을 반드시 계약서에 명시하도록 요청해야 합니다",
-     "ai": "Naver AI Briefing",
-     "week": "2026-12-13",
-     "slug": "logistics-moving-transactional-packing-moving"
-    },
-    {
-     "text": "보관 기간 변경 조건과 추가 비용 발생 조건을 서면으로 받아두는 것이 안전합니다",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-15",
-     "slug": "logistics-moving-best-storage-moving"
     }
    ]
   },

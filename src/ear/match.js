@@ -1,6 +1,6 @@
 // 받아 적은 글에서 어떤 말이 나왔는지 찾는다. 브라우저, 검사 스크립트, 붙여 넣은 글이 모두 이 파일을 쓴다.
 //
-// 규칙은 세 가지다. 'A|B'는 이 가운데 하나, ['A|B', 'C|D']는 가까이 함께, 정규식은 띄어쓰기를 뺀 글에서 그대로 찾기.
+// 규칙은 세 가지다. 'A|B'는 이 가운데 하나, ['A|B', 'C|D']는 가까이 함께(그 가운데 한 칸은 정규식이어도 된다), 정규식은 띄어쓰기를 뺀 글에서 그대로 찾기.
 // 말마다 규칙을 두 칸에 적는다. must는 그 말밖에 될 수 없는 표현(‘위약금’)이라 걸리면 끝이고, say는 점수표(sense.js)와 함께 본다.
 // 띄어쓰기는 무시하고, 네 글자가 넘는 표현은 자모 몇 개가 틀려도 같은 말로 본다(잘못 받아 적는 일이 잦아서).
 const NEAR = 34;  // '가까이'의 폭(띄어쓰기를 뺀 글자 수)
@@ -42,7 +42,7 @@ export function compile(words, miss) {
   return words.map(w => ({
     id: w.id,
     rules: [...(w.must || []), ...w.say].map((rule, i) => ({ must: i < (w.must?.length || 0), ...(rule instanceof RegExp || rule.re ? { re: regex(rule.source || rule.re) }
-      : { groups: [rule].flat().map(group => group.split('|').map(t => term(t, miss))) }) }))
+      : { groups: [rule].flat().map(group => group.split ? group.split('|').map(t => term(t, miss)) : [{ re: regex(group.source || group.re) }]) }) }))
   }));
 }
 /** 뒤돌아보기(?<!)를 모르는 옛 브라우저에서는 그 규칙만 건너뛴다 */
@@ -54,6 +54,7 @@ function term(t, miss) {
 
 /** 표현 하나가 나온 자리 [[처음, 끝], …] */
 function find(text, letters, term) {
+  if (term.re) return [...text.matchAll(term.re)].map(m => [m.index, m.index + m[0].length]);
   const out = [];
   for (let i = text.indexOf(term.s); i >= 0; i = text.indexOf(term.s, i + 1)) out.push([i, i + term.s.length]);
   if (!out.length && term.heard) for (let i = letters.heard.seq.indexOf(term.heard); i >= 0; i = letters.heard.seq.indexOf(term.heard, i + 1)) { const at = whole(letters.heard, i, i + term.heard.length); if (at) out.push(at); }

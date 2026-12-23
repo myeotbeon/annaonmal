@@ -71,10 +71,10 @@ def choose(per):   # 100줄에 per개까지만 잘못 지우는 가장 낮은 �
     bad = np.sort(TOP[~WANT])[::-1]; cut = round(float(bad[int(per * total / 100)]) + .05, 1); return cut, (TOP[WANT] > cut).mean(), (TOP[~WANT] > cut).mean()
 print('줄', len(rows), '조각', len(names), '| 대본', len(talks), '편', total, '줄 |', ' | '.join('100줄에 {}: 찾음 {:.1%} 잘못 {:.1%} @{}'.format(p, *[choose(p)[i] for i in (1, 2, 0)]) for p in (.3, .5, .7, 1, 2, 3)))
 (cut, found, bad), (maybe, some, vague) = choose(WRONG), choose(VAGUE)   # maybe 위는 '비슷한 말이 들렸다'
-NONE = np.array([r['src'] == 'none' for r in rows]); chat = lambda c: (T[NONE].max(1) > c).mean()   # 대본이 아닌 잡담 한 마디가 혼자서 문턱을 넘는 비율
-print('잡담', NONE.sum(), '마디 가운데 나옴 {:.1%}, 비슷 {:.1%}'.format(chat(cut), chat(maybe)))
-SAY = np.array([r['src'] == 'said' for r in rows]); hear = {w: T[SAY & Y[:, k], k] for k, w in enumerate(ids)}   # 처음 듣는 말투 한 마디만으로 알아채는 비율
-print('말투 한 마디로', ' '.join('@{} {:.1%}'.format(c, np.mean(np.concatenate(list(hear.values())) > c)) for c in sorted({cut, choose(.5)[0], choose(.7)[0]})), '| 약한 말:', ' '.join('{} {:.0%}'.format(w, (v > cut).mean()) for w, v in sorted(hear.items(), key=lambda x: (x[1] > cut).mean())[:int(num('weak', 6))]))
+NONE = np.array([r['src'] == 'none' for r in rows]); chat = lambda c: (T[NONE].max(1) > c).mean()   # 대본이 아닌 잡담 한 줄이 혼자서 문턱을 넘는 비율
+print('잡담', NONE.sum(), '줄 가운데 나옴 {:.1%}, 비슷 {:.1%}'.format(chat(cut), chat(maybe)))
+SAY = np.array([r['src'] == 'said' for r in rows]); hear = {w: T[SAY & Y[:, k], k] for k, w in enumerate(ids)}   # 처음 듣는 말투 한 줄만으로 알아채는 비율
+print('말투 한 줄로', ' '.join('@{} {:.1%}'.format(c, np.mean(np.concatenate(list(hear.values())) > c)) for c in sorted({cut, choose(.5)[0], choose(.7)[0]})), '| 약한 말:', ' '.join('{} {:.0%}'.format(w, (v > cut).mean()) for w, v in sorted(hear.items(), key=lambda x: (x[1] > cut).mean())[:int(num('weak', 6))]))
 SHORT = np.array([r['group'] == 'short' for r in rows])   # 짧게 묻고 답한 말 한 줄을 혼자 들었을 때
 if SHORT.any():
     M = np.where(np.array([[w in r['must'] for w in ids] for r in rows]), np.maximum(T, cut + .1), T)[SHORT]; y, almost = Y[SHORT], ALMOST[SHORT]

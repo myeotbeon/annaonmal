@@ -14,6 +14,7 @@
  "answers": 113,
  "asked": 13,
  "named": 1,
+ "ftcNamed": 0,
  "fees": [],
  "byWeek": {
   "2026-11-15": 22,
@@ -63,14 +64,14 @@
   }
  ],
  "words": {
-  "leftover": {
+  "valuables": {
    "n": 0,
    "marks": [],
    "weeks": {},
    "questions": {},
    "quotes": []
   },
-  "valuables": {
+  "leftover": {
    "n": 0,
    "marks": [],
    "weeks": {},
@@ -437,33 +438,21 @@
    ]
   },
   "cancel": {
-   "n": 15,
-   "marks": [12,17,20,21,24,31,34,36,37,56,58,61,62,76,107],
+   "n": 13,
+   "marks": [12,17,20,21,24,31,36,56,58,61,62,76,107],
    "weeks": {
     "2026-11-15": 4,
-    "2026-11-22": 5,
+    "2026-11-22": 3,
     "2026-11-29": 4,
     "2026-12-06": 1,
     "2026-12-20": 1
    },
    "questions": {
-    "care-funeral-transactional-general": 4,
-    "care-funeral-transactional-simple-funeral": 10,
+    "care-funeral-transactional-general": 3,
+    "care-funeral-transactional-simple-funeral": 9,
     "care-funeral-best-general": 1
    },
    "quotes": [
-    {
-     "text": "계약 조건 확인: 해지 시 환불 규정, 후불제인지 선불제인지, 상조 회사의 등록 여부를 확인하시기 바랍니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-11-29",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
-    {
-     "text": "상조 계약 방식: 선납형인지 후불제인지, 중도 해지나 환급 조건이 어떤지 계약 전에 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "care-funeral-transactional-simple-funeral"
-    },
     {
      "text": "총액만 듣기보다 빈소·장례품·음식·운구·부가 서비스를 분리한 견적서를 요청하고, 계약 전 취소 규정과 추가 요금을 확인하는 편이 안전해요",
      "ai": "Naver AI Tab",
@@ -473,6 +462,18 @@
     {
      "text": "따라서 후불제라는 설명만 믿기보다 계약서의 취소·환급 조건을 확인하는 편이 좋아요",
      "ai": "Naver AI Tab",
+     "week": "2026-11-15",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "후불제인지, 선불제라면 해지 시 환급 규정이 어떻게 되는지 꼭 물어보세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "slug": "care-funeral-transactional-simple-funeral"
+    },
+    {
+     "text": "합리적 선택 기준: 계약 시 서비스 제공 범위가 숫자로 명시되어 있는지, 중도 해지 시 100% 환급 조건이 있는지, 공정위 선불식 할부거래 등록 여부를 확인해야 합니다",
+     "ai": "Naver AI Briefing",
      "week": "2026-11-15",
      "slug": "care-funeral-transactional-simple-funeral"
     }

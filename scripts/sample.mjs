@@ -1,5 +1,5 @@
-// 견본 상담의 시간표를 만든다: 사이트와 같은 듣기 엔진으로 받아 적고, 걸린 말을 붙인다.
-//   node scripts/sample.mjs <업종> <견본 폴더>     폴더에는 00_C.mp3처럼 줄마다 한 파일과 이어 붙인 sample16.wav가 있다
+// 예시 상담의 시간표를 만든다: 사이트와 같은 듣기 엔진으로 받아 적고, 걸린 말을 붙인다.
+//   node scripts/sample.mjs <업종> <예시 폴더>     폴더에는 00_C.mp3처럼 줄마다 한 파일과 이어 붙인 sample16.wav가 있다
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync, spawnSync } from 'node:child_process';
 import { hear, wav } from './eval/hear.mjs'; import { finder } from '../src/ear/find.js'; import { asks } from '../src/ear/again.js';
 const [id, dir] = process.argv.slice(2), ROOT = path.resolve(import.meta.dirname, '..'), GAP = .6;

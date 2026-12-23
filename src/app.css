@@ -1,13 +1,13 @@
 /* 안 나온 말
 
-   색    종이색 하나와 먹 하나. 업종마다 종이색만 바뀐다(인테리어는 옛 아파트 욕실의 옥색 #9fd0c0, 먹 #0f1f1a, 대비 10:1).
+   색    종이색 하나와 먹 하나. 업종마다 종이색과 거기 맞춘 먹이 함께 바뀐다(인테리어는 옛 아파트 욕실의 옥색 #9fd0c0, 먹 #0f1f1a, 대비 10:1).
          그림자, 색이 번지는 배경, 둥근 카드, 아이콘을 쓰지 않는다. 칸은 금 하나로만 나눈다.
    글자  함렛 한 벌의 굵기로 상태를 말한다. 안 나온 말 880, 비슷한 말만 들린 말 430, 나온 말 150.
          색을 못 가려도, 탁자 위에 놓고 곁눈으로 봐도 알아보게 하려고 굵기를 골랐다. 읽는 글은 IBM Plex Sans KR.
    크기  다섯 단. 고른 질문의 AI 답에 드물게 나온 말일수록 크다(--u의 14.2, 11.2, 8.1, 6.15, 5배).
          --u는 app.js의 fit()이 화면마다 잰다. 390×664(주소창이 있는 폰)부터 1440×900까지 첫 화면이 스크롤 없이 한 화면에 찬다.
          한 번도 안 나온 말이 많아 다 큰 글자가 되면 다섯 단의 차이(--k)를 줄여 맞춘다. 가장 작은 글자도 11px 아래로 줄이지 않는다.
-   배치  휴대폰에서는 위가 읽는 곳, 아래가 누르는 곳이다. 으뜸 단추 [상담 듣기]는 엄지가 닿는 아래에 붙고 높이 58px, 나머지도 손끝이 닿는 자리는 44px.
+   배치  휴대폰에서는 위가 읽는 곳, 아래가 누르는 곳이다. 으뜸 단추 [마이크 켜기]는 엄지가 닿는 아래에 붙고 높이 58px, 나머지도 손끝이 닿는 자리는 44px.
          첫 화면에서 고를 것은 둘뿐이다. 듣거나, 이미 끝났거나. 다른 길은 [상담이 벌써 끝났나요?] 뒤에 모았다.
          900px부터는 왼쪽에 말, 오른쪽에 단추와 들린 말을 둔다.
    여백  양옆은 clamp(20px, 5vw, 72px) 하나로 통일하고, 절 사이는 56px에서 112px까지 화면 폭을 따라간다.
@@ -50,13 +50,13 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 .bar nav a[aria-current] { opacity: 1; font-weight: 600; position: relative }
 .bar nav a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink) }   /* 그림자로 그리면 화면 배율에 따라 양옆에 실금이 생긴다 */
 /* 휴대폰에서는 업종 이름 여섯을 이름 아래 한 줄에 채운다. 스물두 글자라 320px 폰에서도 넘치지 않는다 */
-@media (max-width: 899px) { .bar { flex-direction: column; gap: 4px; padding-top: 14px } .bar nav { align-self: stretch; justify-content: space-between; gap: 0; font-size: min(15.5px, 3.8vw); border-bottom: 1px solid var(--rule) } .bar nav a { padding: calc((44px - 1.7em) / 2) 0 } .bar nav a[aria-current]::after { bottom: -1px; height: 3px } }
+@media (max-width: 899px) { .bar { flex-direction: column; gap: 4px; padding-top: 14px } .bar nav { align-self: stretch; justify-content: space-between; gap: 0 .35em; overflow-x: auto; scrollbar-width: none; font-size: min(15.5px, 3.8vw); border-bottom: 1px solid var(--rule) } .bar nav a { padding: calc((44px - 1.7em) / 2) 0 } .bar nav a[aria-current]::after { height: 3px } }
 
 .lead { padding: 10px 0 10px }
 .lead h1 { font-size: clamp(20px, 5.2vw, 23px); line-height: 1.42 }
 .lead p { font-size: 14.5px; line-height: 1.6; margin-top: 5px; max-width: 38em }
 .lead .state { min-height: 1.6em; font-variant-numeric: tabular-nums }
-[data-state=idle] .state { min-height: 3.2em; max-height: 3.2em; overflow: hidden }   /* 처음 열면 이 두 줄에 견본 상담이 지나간다. 줄 수가 바뀌어도 아래 말이 움직이지 않는다 */
+[data-state=idle] .state { min-height: 3.2em; min-height: 2lh; max-height: 3.2em; max-height: 2lh; overflow: hidden }   /* 처음 열면 이 두 줄에 예시 상담이 지나간다. 줄 수가 바뀌어도 아래 말이 움직이지 않는다 */
 
 .words { list-style: none; padding: 0; font-family: var(--big); align-self: start; margin-left: -.02em }
 .w { display: inline-block; vertical-align: baseline; margin-right: .46em; word-spacing: -.05em; font-weight: 880; letter-spacing: -.045em; line-height: 1.13; white-space: nowrap; position: relative; transition: font-weight .9s cubic-bezier(.3, 0, .1, 1), color .9s, opacity .5s }
@@ -66,7 +66,9 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 .s4 { font-size: calc((5 + 1.15 * var(--k)) * var(--u)) } .s5 { font-size: calc(5 * var(--u)) }
 .w.said { font-weight: 150; color: var(--thin) }   /* 폭은 굵을 때로 붙들어 두므로 자간은 그대로 둔다. 넓히면 옆 말에 붙는다 */
 .w.maybe { font-weight: 430 }
+.w.no { font-size: calc(5 * var(--u)); font-weight: 430; color: inherit }   /* 물었는데 불리한 답을 들은 말. 더 물을 말이 아니므로 가장 작은 글자로 줄인다 */
 .w.now { font-weight: 880; color: var(--ink) }
+.whole .w.said:not(.no) { font-size: 21px; font-weight: 400; color: inherit }   /* 나온 말을 확인하려고 펼쳤을 때는 읽을 수 있는 크기로 */
 .still .w { transition: none }
 /* 말과 출처는 글꼴이 오고 크기를 맞춘 뒤 한 번에 보인다. 먼저 보이면 큰 글자가 확 줄어든다. 스크립트가 안 돌면 3초 뒤에 그대로 보인다 */
 .stage:not(.up) :is(.words, .key) { animation: wait 3s step-end } @keyframes wait { from { visibility: hidden } }
@@ -75,28 +77,28 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 .rule { display: none } .rule + .near { margin-top: 9px }
 @media (max-width: 899px) { .rule { display: block; padding: 0 } .rule + .near { display: inline-block; border: 0; margin: 0; padding: 6px .7em 0 0 } }   /* 폰에서는 확인할 말을 이름과 한 줄에 둔다 */
 .key { font-size: 12.5px; line-height: 1.6; padding: 8px 0 0 }
-[data-state=done] .fresh { display: none }
+[data-state=done] .fresh, .tight .fresh:not(.stay), .tight .key .also, .tight .state .few, .tight[data-state=done] .key .rarer { display: none }
 [data-state=done] .key .also { display: none }   /* 끝난 화면의 수는 상담에서 안 나온 말만 센다 */
 [data-state=listen] .bar nav, [data-state=closing] .bar nav, [data-state=feed] .bar nav { display: none }   /* 듣는 동안 잘못 건드려 상담을 잃지 않게 */
-@media (max-width: 899px) { .state .wide { display: none } }
-.key p { max-width: 78ch } .key .t { font-size: 12.5px; padding: 0 }
+@media (max-width: 899px) { .state .wide { display: none } .state .back { display: inline-block } } @media (max-width: 359px) { .state .back { display: none } .dock .more { column-gap: 14px } }
+.key p { max-width: 78ch; text-wrap: wrap } .key .t { font-size: 12.5px; padding: 0 } .key a { position: relative }   /* 아래 고르는 칸이 비쳐 보이게 덮여도 출처 링크가 그 위에서 눌린다 */
 /* AI에게 물은 말은 문장 속에서 바로 바꾼다. 보이는 글자 위에 고르는 칸을 비쳐 보이게 덮어, 누를 자리는 44px다 */
 .pick { position: relative; display: inline-block; max-width: 100%; vertical-align: bottom }
-.pick span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; padding-right: 13px;
-  background: linear-gradient(var(--ink), var(--ink)) bottom / 100% 1px no-repeat, linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - 5px) 55% / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) calc(100% - 1px) 55% / 5px 5px no-repeat }
-.pick select { position: absolute; inset: -12px 0; width: 100%; height: calc(100% + 24px); opacity: 0; font-size: 16px; cursor: pointer }
+.pick span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; padding-right: 13px; box-shadow: inset 0 -1px var(--ink) }
+.pick::after { content: ''; position: absolute; right: 1px; top: 50%; margin-top: -2px; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; pointer-events: none }
+.pick select { position: absolute; inset: -13px 0; width: 100%; height: calc(100% + 26px); opacity: 0; font-size: 16px; cursor: pointer }
 .pick:focus-within span { outline: 3px solid var(--ink); outline-offset: 2px }
 .pick option { background: var(--sheet); color: var(--ink) }
 
 .talk { height: 5.4em; padding: 10px 0 0; font: 400 15px/1.55 var(--live); align-self: end; list-style: none; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden }
 .talk li b { font-weight: 700; margin-right: .5em }
 .talk time { font-size: 12px; margin-right: .7em; font-variant-numeric: tabular-nums; opacity: .7 }
-.talk li mark, .heard mark { color: inherit; background: linear-gradient(transparent 62%, color-mix(in oklab, var(--ink) 20%, transparent) 62%) }
+.talk li mark, .heard mark { color: inherit; background: none; text-decoration: underline .42em color-mix(in oklab, var(--ink) 20%, transparent); text-underline-offset: -.3em; text-decoration-skip-ink: none }
 .talk li:not(:last-child) { display: none }
 @media (max-width: 899px) { [data-state=idle] .talk, [data-state=day] .talk, [data-state=done] .talk { display: none } }
-.state time { display: none } .state b { margin-right: .5em } .state mark { background: none; color: inherit; font-weight: 700 }
+.state time { display: none } .state b { margin-right: .5em } .state .tag { font-style: normal; font-size: 12px; line-height: 1.35; border: 1px solid; border-radius: 3px; padding: 0 .45em; margin-right: .6em } .state .t { padding: 0; font-size: inherit; min-height: 0 } .state mark { background: none; color: inherit; font-weight: 700 }
 
-.dock { order: 1; position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--paper) 14px); z-index: 2 }
+.dock { order: 1; position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--paper); z-index: 2 }
 .b { min-height: 58px; padding: 8px 14px; border: 2px solid var(--ink); background: none; font: 600 17px/1.25 var(--read); text-align: center; text-decoration: none; display: grid; place-content: center; border-radius: 3px }
 .b small { font-weight: 400; font-size: 12.5px }
 .dock > .b:only-child, .dock > .b:first-child:has(+ .more) { grid-column: 1 / -1 }   /* 단추가 하나뿐이면 줄을 다 쓴다 */
@@ -121,7 +123,7 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
   .talk li:not(:last-child) { display: block } .talk li { padding: 7px 0; border-top: 1px solid var(--rule) }
   .dock { grid-column: 2; grid-row: 2; align-self: start; padding: 26px 0 0; position: static }
   .key { grid-column: 1; padding-bottom: 26px } .key, .key .t { font-size: 15px } .key p { max-width: none } .cut { font-size: 17px }
-  .stage .w, .one .words .w { margin-right: .6em }   /* 말 속 띄어쓰기보다 훨씬 넓게. 어디까지가 한 마디인지 보여야 한다 */
+  .stage .w, .one .words .w { margin-right: .6em }   /* 말 속 띄어쓰기보다 훨씬 넓게. 어디까지가 말 하나인지 보여야 한다 */
   .talk:not(:empty)::before { content: '받아 적은 그대로라 틀린 글자도 있습니다.'; display: block; font: 400 13px/1.6 var(--read); padding-bottom: 7px }
 }
 @media (hover: hover) { .stage .w a:hover { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .12em } }
@@ -133,8 +135,8 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 @media (max-width: 379px) { [data-state=done] .cut { line-height: 1.35; padding-block: 4px 2px } [data-state=done] .w + .cut { margin-top: 6px } [data-state=done] .key { padding-top: 5px; line-height: 1.5 } }   /* 작은 폰에서도 끝난 화면이 한 화면에 든다 */
 [data-state=done] .lead h1 { font-size: clamp(27px, 7.4vw, 44px); font-weight: 860 }
 /* 사파리의 띠 둘이 다 보이는 아이폰 SE는 쓸 수 있는 높이가 547px뿐이다. 여백과 줄 사이만 줄여 출처 줄까지 한 화면에 넣는다 */
-@media (max-width: 899px) and (max-height: 600px) {
-  .lead { padding: 6px 0 4px } [data-state=done] .lead h1 { font-size: 25px } .words { line-height: 1.4 } .key { padding-top: 4px }
+@media (max-width: 899px) and (max-height: 645px) {
+  .lead { padding: 6px 0 4px } [data-state=done] .lead { padding: 4px 0 3px } [data-state=done] .lead h1 { font-size: 25px; line-height: 1.35 } [data-state=done] .lead p { font-size: 14px; line-height: 1.45; margin-top: 3px } .words { line-height: 1.4 } .key { padding-top: 4px; line-height: 1.45 } [data-state=done] .key { line-height: 1.42 } .state .few, [data-state=done] .key .rarer { display: none }
   [data-state=done] .cut { padding-block: 3px 0 } [data-state=done] .w + .cut { margin-top: 4px } [data-state=done] .rule + .near { margin-top: 0 }
   .dock { padding: 10px 0 8px } .dock .b { min-height: 52px; padding: 6px 12px }
 }
@@ -164,13 +166,14 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .found > li { border-top: 2px solid var(--ink); padding: 18px 0 34px; display: grid; gap: 6px 40px }
 .found h3 { font-size: clamp(28px, 7.6vw, 54px); font-weight: 860; line-height: 1.12 }
 .found h3 a { text-decoration: none }
+.found .ask { font: 700 clamp(19px, 5.1vw, 23px)/1.5 var(--big); letter-spacing: -.03em; margin: 12px 0 10px }
 .found .n { font: 760 clamp(17px, 4.4vw, 21px)/1.5 var(--big); letter-spacing: -.02em }
 @media (min-width: 900px) { .found > li { grid-template-columns: 5fr 6fr } .found .left { grid-row: span 4 } }
 
 /* 여섯 업종을 가로질러 본 절: 업종마다 제 종이색으로 띠를 두른다 */
 .six { list-style: none; padding: 0; margin: clamp(26px, 4vw, 48px) calc(var(--side) * -1) 14px }
 .six li { background: var(--paper); color: var(--ink); padding: 16px var(--side) 20px; font-size: 15px; line-height: 1.6; display: grid; gap: 6px 40px }
-.six .w { font: 880 clamp(44px, 13.4vw, 104px)/1.12 var(--big); letter-spacing: -.055em; text-decoration: none; justify-self: start; margin: 0 }
+.six .w { font: 880 clamp(38px, 12.4vw, 104px)/1.12 var(--big); letter-spacing: -.055em; text-decoration: none; justify-self: start; margin: 0 }
 .six b { font-weight: 600 }
 @media (min-width: 900px) { .lead p { max-width: none } .six .w { font-size: min(104px, 7.2vw) } .six li { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; font-size: 17px; padding-bottom: 26px } }
 
@@ -189,7 +192,7 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .put { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px } .put .b { min-width: 200px } .put .b:disabled { opacity: .35; cursor: default }
 @media (min-width: 900px) { .days > li { grid-template-columns: 3fr 8fr } }
 
-/* 답 한 편이 금 하나. 그 말을 한 답만 길게 긋는다 */
+/* 답 한 편이 세로줄 하나. 그 말을 한 답만 길게 긋는다 */
 .tally { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; align-items: end; margin-top: 12px; font-size: 11.5px; line-height: 14px; color: var(--note); font-variant-numeric: tabular-nums }
 .tally svg { width: 100%; height: 14px; display: block; overflow: visible } .tally .o { fill: color-mix(in oklab, var(--ink) 24%, transparent) } .tally .x { fill: var(--ink) }
 
@@ -209,33 +212,45 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .foot { padding: 34px var(--side) 60px; background: var(--ink); color: color-mix(in oklab, var(--paper) 40%, white); font-size: 14px; line-height: 1.75 }
 .foot p { max-width: 52em } .foot p + p { margin-top: 10px }
 
-/* ── 한 마디 화면(말마다 한 쪽, 누르면 뜨는 화면) ───────── */
+/* ── 말 하나를 크게 띄운 화면(말마다 한 쪽, 누르면 뜨는 창) ───────── */
 .sheet { border: 0; padding: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--ink); color: var(--paper) }
 .sheet[open] { display: grid; grid-template-rows: auto 1fr auto; padding: 16px var(--side) calc(16px + env(safe-area-inset-bottom)); animation: up .28s cubic-bezier(.2, 0, 0, 1) }
 @keyframes up { from { translate: 0 28px; opacity: 0 } }
 .sheet::backdrop { background: var(--ink) }
 /* 새 아이폰은 화면을 덮은 창도 아래 띠 위까지만 그리고, 띠 밑으로는 뒤의 쪽이 비친다. 창이 떠 있는 동안 뒤의 쪽을 감추고 바탕을 창의 색으로 둔다 */
 html:has(.sheet[open]), html:has(.sheet[open]) body { background: var(--ink) } html:has(.sheet[open]) body > :not(.sheet) { visibility: hidden }
-.sheet.up .body { padding: 6px 0 10px } .sheet.up h2 { font-size: 21px; margin-bottom: 8px } .sheet.up textarea { min-height: 128px } .sheet.up .why { margin-top: 12px } .sheet.up .acts { padding-top: 8px }   /* 자판이 올라와 창이 짧을 때 */
+.sheet.up .body { padding: 6px 0 10px } .sheet.up h2 { font-size: 21px; margin-bottom: 8px } .sheet.up .body > textarea { min-height: 128px } .sheet.up .why { margin-top: 12px } .sheet.up .acts { padding-top: 8px }   /* 자판이 올라와 창이 짧을 때 */
 .sheet header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px }
-.sheet header b { font: 760 17px/1.2 var(--big) }
+.sheet header b { font: 760 17px/1.2 var(--big) } .sheet header .t, .sheet .body .t, #mine .t { min-height: 44px }
 .sheet .body { overflow-y: auto; align-content: safe center; padding: 18px 0 }   /* safe: 내용이 넘치면 위에서 시작한다. 사파리는 이 말이 없으면 긴 창을 한가운데부터 연다 */
 .sheet .ask { font: 820 clamp(31px, 9vw, 66px)/1.3 var(--big); letter-spacing: -.045em; max-width: 17em; text-wrap: balance }
 .sheet .why { margin-top: 24px; font-size: 15px; max-width: 36em; opacity: .9 }
 .sheet .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 640px }
-.sheet .acts .b:only-child { grid-column: 1 / -1 }
+.sheet .acts .b.on:first-child { grid-column: 1 / -1 } .sheet .acts .t { grid-column: 1 / -1; min-height: 44px; margin-bottom: -10px } .sheet .note { font-size: 15px; margin-bottom: 18px }
 .sheet .b { border-color: var(--paper) } .sheet .b.on { background: var(--paper); color: var(--ink) }
-.sheet textarea, .sheet input { width: 100%; max-width: 760px; background: color-mix(in oklab, var(--paper) 14%, var(--ink)); color: #fff; border: 0; border-bottom: 2px solid var(--paper); border-radius: 0; padding: 14px; font: 400 16px/1.65 var(--live); resize: vertical }
-.sheet textarea { min-height: 42dvh } .sheet h2 { font-size: clamp(25px, 7vw, 40px); margin-bottom: 14px } .sheet p + p { margin-top: 10px }
+.sheet textarea, .sheet input { width: 100%; max-width: 760px; background: color-mix(in oklab, var(--paper) 14%, var(--ink)); color: var(--paper); border: 0; border-bottom: 2px solid var(--paper); border-radius: 0; padding: 14px; font: 400 16px/1.65 var(--live); resize: none }
+.sheet .body:has(textarea) { display: flex; flex-direction: column; justify-content: safe center } .sheet .body:has(textarea) > * { flex: none } .sheet .body > textarea { flex: 0 1 auto; min-height: 42dvh }   /* 글 칸은 글만큼 커지되, 밑의 안내와 단추가 보이는 데까지만 */
+.sheet textarea + .why { margin-top: 12px } .sheet .why + .more { margin-top: 0 } .sheet h2 { font-size: clamp(25px, 7vw, 40px); margin-bottom: 14px } .sheet p + p { margin-top: 10px }
 .sheet .card { display: block; height: min(58dvh, 620px); aspect-ratio: 4 / 5; outline: 1px solid color-mix(in oklab, var(--paper) 50%, transparent) }
 .gauge { height: 10px; border: 2px solid var(--paper); margin: 22px 0 8px; max-width: 640px } .gauge i { display: block; height: 100%; width: 0; background: var(--paper) }
-.lines { list-style: none; padding: 0; max-width: 760px } .lines li { border-top: 1px solid color-mix(in oklab, var(--paper) 40%, transparent); padding: 12px 0; font-size: 16px } .lines b { display: block; font: 760 15px/1.5 var(--big) }
+.lines { list-style: none; padding: 0; max-width: 760px } .lines li { border-top: 1px solid color-mix(in oklab, var(--paper) 40%, transparent); font-size: 16px } .lines b { display: block; font: 760 15px/1.5 var(--big) }
+.lines label { display: grid; grid-template-columns: 24px 1fr; gap: 0 14px; padding: 13px 0; cursor: pointer } .lines small { display: block; margin-top: 3px; font-size: 13px; opacity: .75; white-space: normal }   /* 줄 어디를 눌러도 골라진다 */
+.sheet .lines input { appearance: none; width: 24px; height: 24px; padding: 0; margin-top: 3px; border: 2px solid var(--paper); border-radius: 3px; background: none; cursor: pointer } .sheet .lines input:checked { background: var(--paper); display: grid; place-content: center } .sheet .lines input:checked::after { content: ''; width: 12px; height: 6px; border: solid var(--ink); border-width: 0 0 2.5px 2.5px; transform: translateY(-2px) rotate(-45deg) }
+.sheet:has(.lines) .acts { padding-top: 10px; border-top: 1px solid color-mix(in oklab, var(--paper) 40%, transparent) }   /* 고를 문장이 단추 뒤로 이어진다는 것이 보이게 금을 긋는다 */
+.heard { display: block; margin: 6px 0 8px; font-family: var(--live) } .sheet .heard mark { text-decoration-color: color-mix(in oklab, var(--paper) 36%, transparent) } #mine [data-forget] { float: right }   /* 되돌릴 수 없는 단추는 줄 끝으로 떼어 놓는다 */
+.sheet h3 { font-size: 19px; margin: 30px 0 8px } .sheet h3 + .lines li:first-child { border-top-width: 2px; border-color: var(--paper) } .sheet .acts .b:disabled { opacity: .5; cursor: default }
+/* 낮은 폰에서는 창의 여백과 글자를 줄여, 물을 문장과 단추가 스크롤 없이 든다 */
+@media (max-width: 899px) and (max-height: 600px) {
+  .sheet[open] { padding-top: 8px; padding-bottom: calc(10px + env(safe-area-inset-bottom)) } .sheet .body { padding: 6px 0 } .sheet .ask { font-size: clamp(23px, 7vw, 27px); line-height: 1.28 }
+  .sheet .why { margin-top: 12px; line-height: 1.5 } .sheet .acts { gap: 8px } .sheet .acts .b { min-height: 50px; padding-block: 5px }
+}
+@media (max-width: 339px) { .sheet .acts .b { font-size: 15.5px; padding-inline: 6px; letter-spacing: -.02em } }
 
 .one { background: var(--paper); padding: 0 var(--side) clamp(36px, 6vw, 72px) }
-.one h1 { font-size: clamp(52px, 16vw, 168px); font-weight: 880; line-height: 1.08; letter-spacing: -.055em; padding-top: clamp(34px, 7vw, 90px) }
+.one h1 { font-size: clamp(52px, 16vw, 168px); font-weight: 880; line-height: 1.08; letter-spacing: -.055em; padding-top: clamp(34px, 7vw, 90px); text-wrap: balance }
 .one .ask { font: 700 clamp(21px, 5.6vw, 34px)/1.45 var(--big); letter-spacing: -.035em; margin-top: 18px; max-width: 24em }
-.one .words .w { font-size: clamp(36px, 12.6vw, 92px) }
-.one .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px } .one .go .b { min-width: 168px }
+.one .words .w { font-size: clamp(32px, 10.6vw, 92px) }
+.one .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px } .one .go .b { min-width: 168px } @media (max-width: 560px) { .one .go { display: grid } }
 .three { list-style: none; padding: 0; margin-top: 20px } .three li { border-top: 1px solid var(--rule); padding: 14px 0 16px }
 .three .w { font-size: clamp(38px, 11vw, 72px); font-family: var(--big) } .three p { margin-top: 2px }
 .copy, .lines li { white-space: pre-wrap }   /* 계약서 문장의 빈칸 너비를 그대로 */

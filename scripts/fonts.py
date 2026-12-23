@@ -10,7 +10,7 @@ for f in glob.glob(ROOT + '/public/**/*.html', recursive=True) + glob.glob(ROOT 
     used |= set(open(f, encoding='utf-8').read())
 # AI 답 인용은 주마다 바뀌므로 본문 글꼴에는 완성형 2,350자를 모두 넣는다
 ksx = {bytes([a, b]).decode('euc-kr') for a in range(0xB0, 0xC9) for b in range(0xA1, 0xFF)}
-marks = set(map(chr, range(32, 127))) | set('·…‘’“”–—×→←↑↓㎡℃%~「」『』①②③④⑤⑥⑦⑧⑨⑩')
+marks = set(map(chr, range(32, 127))) | set('○·…‘’“”–—×→←↑↓㎡℃%~「」『』①②③④⑤⑥⑦⑧⑨⑩')
 
 def cut(src, out, chars, axes=None):
     font = TTFont(os.path.join(sys.argv[1], src))

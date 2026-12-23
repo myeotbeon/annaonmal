@@ -13,21 +13,21 @@
 
 | 주소 | 쪽 | 만드는 코드 |
 | --- | --- | --- |
-| [`/`](https://annaonmal.vercel.app/) | 상담 듣는 화면(인테리어), 견본 상담이 끝난 뒤의 결과, 여섯 업종을 가로질러 센 절 | [`pages/field.mjs`](../scripts/pages/field.mjs), [`pages/left.mjs`](../scripts/pages/left.mjs), [`pages/six.mjs`](../scripts/pages/six.mjs) |
+| [`/`](https://annaonmal.vercel.app/) | 상담 듣는 화면(인테리어), 예시 상담이 끝난 뒤의 결과, 답마다 나오는 말과 드문 말을 견준 절, 여섯 업종을 가로질러 센 절 | [`pages/field.mjs`](../scripts/pages/field.mjs), [`pages/left.mjs`](../scripts/pages/left.mjs), [`pages/pair.mjs`](../scripts/pages/pair.mjs), [`pages/six.mjs`](../scripts/pages/six.mjs) |
 | [`/q/`](https://annaonmal.vercel.app/q/) | AI에게 물은 질문 모두 | [`pages/question.mjs`](../scripts/pages/question.mjs) |
 | [`/how/`](https://annaonmal.vercel.app/how/) | 세는 법과 알아듣는 정확도 | [`pages/how.mjs`](../scripts/pages/how.mjs) |
 | `/gym/?q=<질문>` | 그 질문의 답으로 글자 크기를 정한 첫 화면 | [`app.js`](../src/app.js) |
-| `/moving/?day=start` | 그날 물을 말만 띄운 화면. 달력 알림이 여는 주소 | [`app.js`](../src/app.js), [`days.js`](../src/days.js) |
+| `/moving/?day=start` | 그날 물어볼 말만 띄운 화면. 달력 알림이 여는 주소 | [`app.js`](../src/app.js), [`days.js`](../src/days.js) |
 
-## 물을 말이 따로 있는 날
+## 물어볼 말이 따로 있는 날
 
 | 업종 | 날 |
 | --- | --- |
-| 인테리어 | 계약서 쓰는 날, 공사 시작 전날, 잔금 치르기 전날, 무상 수리가 끝나기 한 달 전 |
-| 이사 | 계약하는 날, 이사 전날, 흠집 알릴 기한이 끝나기 닷새 전 |
-| 헬스장 | 등록하는 날, 할부를 물릴 수 있는 기간이 끝나기 하루 전, 회원권이 끝나기 3주 전 |
-| 필라테스 | 계약하는 날, 할부를 물릴 수 있는 기간이 끝나기 하루 전, 회원권이 끝나기 3주 전 |
-| 산후조리원 | 계약하는 날, 계약금을 모두 돌려받는 마지막 날, 입실 전날 |
+| 인테리어 | 계약서 쓰는 날, 공사 시작 전날, 공사 끝나기 전날, 집 안 하자를 찾아보는 날 |
+| 이사 | 계약하는 날, 이사 전날, 짐에 난 흠집을 찾아보는 날 |
+| 헬스장 | 등록하는 날, 할부를 취소할지 정하는 날, 회원권이 끝나기 3주 전 |
+| 필라테스 | 계약하는 날, 할부를 취소할지 정하는 날, 회원권이 끝나기 3주 전 |
+| 산후조리원 | 계약하는 날, 계약을 그대로 둘지 정하는 날, 입실 예정일 전날 |
 | 장례식장 | 빈소를 정하기 전, 발인 전날 |
 
 적어 둔 상담과 고른 날짜는 그 폰의 저장 공간에만 있습니다([`keep.js`](../src/keep.js)). 회원 가입이 없고, 서버로 보내지 않습니다.
@@ -36,7 +36,7 @@
 
 | 폴더 | 내용 |
 | --- | --- |
-| `content/` | 업종별 말 목록: 물을 말, 조항, 계약서 문장, 세는 규칙, 알아듣는 표현 |
+| `content/` | 업종별 말 목록: 물어볼 말, 조항, 계약서 문장, 세는 규칙, 알아듣는 표현 |
 | `data/` | GenRank.com 답을 센 값과 인용(스크립트가 만든다) |
 | `src/` | 브라우저에서 도는 코드. `src/ear/`가 듣기 |
 | `api/` | 배포 서버에서 도는 코드. 새로 잰 주를 GenRank.com에 묻는다 |

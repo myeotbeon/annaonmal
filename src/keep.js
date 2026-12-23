@@ -1,4 +1,4 @@
-// 상담과 물을 날을 이 폰에만 적어 둔다(localStorage). 서버로 보내지 않는다.
+// 상담과 물어볼 날을 이 폰에만 적어 둔다(localStorage). 서버로 보내지 않는다.
 const KEY = 'annaonmal.visits';
 const all = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 const put = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch { return false; } };

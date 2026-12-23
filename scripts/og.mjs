@@ -1,7 +1,7 @@
 // 링크를 보냈을 때 뜨는 그림과 앱 아이콘을 만든다(playwright-core와 크롬이 있는 컴퓨터에서).
 //   PLAYWRIGHT=<playwright-core가 있는 package.json> CHROME=<크롬 실행 파일> node scripts/og.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
-import { esc, madi, span, size } from './lib/page.mjs'; import { quits } from './pages/six.mjs'; import { FIELDS } from './lib/fields.mjs';
+import { esc, gaji, span, size } from './lib/page.mjs'; import { quits } from './pages/six.mjs'; import { FIELDS } from './lib/fields.mjs';
 const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright-core');
 const ROOT = path.resolve(import.meta.dirname, '..'), font = f => 'data:font/woff2;base64,' + fs.readFileSync(path.join(ROOT, 'src/fonts', f)).toString('base64');
 const css = `@font-face{font-family:H;src:url(${font('hahmlet.woff2')});font-weight:100 900}@font-face{font-family:P;src:url(${font('plex-400.woff2')})}@font-face{font-family:P;src:url(${font('plex-600.woff2')});font-weight:600}
@@ -16,12 +16,12 @@ const all = [];
 const fit = (text, max) => Math.min(max, Math.floor(1060 / (text.length * .88)));
 for (const id of FIELDS) {
   const f = (await import(`../content/${id}.mjs`)).default, d = JSON.parse(fs.readFileSync(path.join(ROOT, `data/${id}.json`)));
-  const sample = path.join(ROOT, `src/sample/${id}.json`), said = new Set(fs.existsSync(sample) ? JSON.parse(fs.readFileSync(sample)).lines.flatMap(l => l.hits.map(h => h.id)) : []);
+  const sample = path.join(ROOT, `src/sample/${id}.json`), said = new Set(fs.existsSync(sample) ? JSON.parse(fs.readFileSync(sample)).lines.flatMap(l => l.hits.filter(h => h.sure).map(h => h.id)) : []);   // 비슷하게만 들린 말은 화면처럼 굵게 둔다
   const home = frame(f, f.name, cloud(f, d, said), `<b style="font:760 42px/1.2 H;letter-spacing:-.04em">${f.scene}에서 안 나온 말을 찾아 줍니다</b><span style="align-self:flex-end">출처 GenRank.com</span>`);
   all.push({ ...f, data: d }); pages.push([id, home]);
-  for (const w of f.words) pages.push([`${id}-${w.id}`, frame(f, f.scene, `<div style="margin-top:auto;padding-top:10px"><span class="w" style="font-size:${fit(w.word, 190)}px">${w.word}</span></div><p style="font:700 40px/1.4 H;letter-spacing:-.035em;margin-top:14px">“${w.ask}”</p>`, `AI 답 ${d.answers}편 가운데 ${d.words[w.id].n}편에 나온 말. 출처 GenRank.com, ${span(d.weeks)}`)]);
+  for (const w of f.words) pages.push([`${id}-${w.id}`, frame(f, f.scene, `<div style="margin-top:auto;padding-top:10px"><span class="w" style="font-size:${fit(w.word, 190)}px">${w.word}</span></div><p style="font:700 40px/1.4 H;letter-spacing:-.035em;margin-top:14px">“${w.ask}”</p>`, `AI 답 ${d.answers}편 가운데 ${d.words[w.id].n || '한 '}편에${d.words[w.id].n ? ' 나온' : '도 안 나온'} 말. 출처 GenRank.com, ${span(d.weeks)}`)]);
   for (const q of d.questions) { const none = f.words.filter(w => !d.words[w.id].questions[q.slug]).sort((a, b) => d.words[a.id].n - d.words[b.id].n);
-    pages.push([`q-${q.slug}`, frame(f, f.name, `<p style="font:700 42px/1.35 H;letter-spacing:-.035em;margin-top:40px">“${esc(q.text)}”</p><div class="fit">${none.slice(0, 7).map(w => `<span class="w" style="--px:76">${w.word}</span>`).join('')}</div>`, `AI 답 ${q.answers}편에 한 번도 안 나온 말 ${madi(none.length)}. 출처 GenRank.com, ${span(d.weeks)}`)]); }
+    pages.push([`q-${q.slug}`, frame(f, f.name, `<p style="font:700 42px/1.35 H;letter-spacing:-.035em;margin-top:40px">“${esc(q.text)}”</p><div class="fit">${none.slice(0, 7).map(w => `<span class="w" style="--px:76">${w.word}</span>`).join('')}</div>`, `AI 답 ${q.answers}편에 한 번도 안 나온 말 ${gaji(none.length)}. 출처 GenRank.com, ${span(d.weeks)}`)]); }
 }
 const first = (await import('../content/interior.mjs')).default;
 // 첫 화면의 그림: 업종마다 제 색 띠에 그만두는 말을 적는다

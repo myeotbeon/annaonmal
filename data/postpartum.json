@@ -14,6 +14,7 @@
  "answers": 226,
  "asked": 26,
  "named": 0,
+ "ftcNamed": 0,
  "fees": [],
  "byWeek": {
   "2026-11-15": 44,
@@ -92,30 +93,19 @@
    "questions": {},
    "quotes": []
   },
-  "stdform": {
+  "infect": {
    "n": 0,
    "marks": [],
    "weeks": {},
    "questions": {},
    "quotes": []
   },
-  "infect": {
-   "n": 1,
-   "marks": [72],
-   "weeks": {
-    "2026-11-22": 1
-   },
-   "questions": {
-    "care-postpartum-best-general-4": 1
-   },
-   "quotes": [
-    {
-     "text": "견학할 때 낮과 밤의 인력 구성, 의료진 연락 체계, 사고 대응 절차를 함께 확인하는 편이 좋습니다",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-22",
-     "slug": "care-postpartum-best-general-4"
-    }
-   ]
+  "stdform": {
+   "n": 0,
+   "marks": [],
+   "weeks": {},
+   "questions": {},
+   "quotes": []
   },
   "staffhealth": {
    "n": 1,
@@ -220,17 +210,16 @@
    ]
   },
   "duedate": {
-   "n": 5,
-   "marks": [21,88,107,156,178],
+   "n": 4,
+   "marks": [88,107,156,178],
    "weeks": {
-    "2026-11-15": 1,
     "2026-11-29": 2,
     "2026-12-06": 1,
     "2026-12-13": 1
    },
    "questions": {
-    "care-postpartum-best-general-3": 2,
     "care-postpartum-best-general": 1,
+    "care-postpartum-best-general-3": 1,
     "care-postpartum-best-general-5": 1,
     "care-postpartum-best-general-4": 1
    },
@@ -262,17 +251,17 @@
    ]
   },
   "deposit": {
-   "n": 6,
-   "marks": [79,83,125,126,159,193],
+   "n": 5,
+   "marks": [79,83,126,159,193],
    "weeks": {
     "2026-11-22": 2,
-    "2026-11-29": 2,
+    "2026-11-29": 1,
     "2026-12-06": 1,
     "2026-12-13": 1
    },
    "questions": {
     "care-postpartum-best-general-5": 1,
-    "care-postpartum-transactional-general": 5
+    "care-postpartum-transactional-general": 4
    },
    "quotes": [
     {
@@ -543,9 +532,9 @@
      "slug": "care-postpartum-best-general-4"
     },
     {
-     "text": "방문 상담 시 질문: 신생아실 간호사 수, 야간 근무 인원, 아기 이상 시 의사 호출 절차, 소아과 회진 주기를 구체적으로 물어보세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-06",
+     "text": "견학할 때 낮과 밤의 인력 구성, 의료진 연락 체계, 사고 대응 절차를 함께 확인하는 편이 좋습니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
      "slug": "care-postpartum-best-general-4"
     }
    ]
