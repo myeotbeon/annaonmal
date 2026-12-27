@@ -264,7 +264,7 @@ function desk() {
     // 앱 안쪽 창에서는 허락을 처음 받을 때 답이 영영 안 오기도 한다. 다시 누를 수 있게 풀어 둔다
     const slow = setTimeout(() => { if (opening === asked) opening = 0; if (asked === run) state.textContent = inside ? OUT : '아직 허락을 기다립니다. 묻는 창이 안 보이면 [마이크 켜기]를 다시 누르세요.'; }, 12000);
     try {
-      try { mic = await microphone(); } catch (e) { shut(); return asked === run ? blocked(e) : undefined; } finally { clearTimeout(slow); }
+      try { mic = await microphone(); } catch (e) { shut(); if (asked === run) sheet.open ? state.textContent = hint : blocked(e); return; } finally { clearTimeout(slow); }   // 기다리는 사이 받은 글을 붙여 넣고 있었으면 그 창을 갈아 치우지 않는다
       if (asked !== run) return shut();   // 묻는 사이에 다른 단추를 눌렀다
       opening = asked;   // 허락이 늦게 왔어도 여는 동안에는 다시 잠근다
       open = hearer().open(mic); open.catch(() => {});   // 듣기 파일을 여는 동안 한 말도 들고 있다가 함께 듣는다
