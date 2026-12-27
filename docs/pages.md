@@ -1,6 +1,6 @@
 # 따로 열리는 주소와 폴더
 
-업종, 말, 질문마다 따로 열리는 쪽이 있습니다. [`scripts/build.mjs`](../scripts/build.mjs)가 쪽마다 제목, 설명, 공유 그림, 대표 주소를 다르게 넣어 HTML로 만들고 [`sitemap.xml`](https://annaonmal.vercel.app/sitemap.xml)에 올립니다. 스크립트 없이도 글이 모두 보입니다.
+업종, 말, 질문, AI마다 따로 열리는 쪽이 있습니다. [`scripts/build.mjs`](../scripts/build.mjs)가 쪽마다 제목, 설명, 공유 그림, 대표 주소를 다르게 넣어 HTML로 만들고 [`sitemap.xml`](https://annaonmal.vercel.app/sitemap.xml)에 올립니다. 스크립트 없이도 글이 모두 보입니다.
 
 | 업종 | 상담 듣는 화면 | 말마다 한 쪽 | 질문마다 한 쪽 |
 | --- | --- | --- | --- |
@@ -15,8 +15,11 @@
 | --- | --- | --- |
 | [`/`](https://annaonmal.vercel.app/) | 상담 듣는 화면(인테리어), 예시 상담이 끝난 뒤의 결과, 답마다 나오는 말과 드문 말을 견준 절, 여섯 업종을 가로질러 센 절 | [`pages/field.mjs`](../scripts/pages/field.mjs), [`pages/left.mjs`](../scripts/pages/left.mjs), [`pages/pair.mjs`](../scripts/pages/pair.mjs), [`pages/six.mjs`](../scripts/pages/six.mjs) |
 | [`/q/`](https://annaonmal.vercel.app/q/) | AI에게 물은 질문 모두 | [`pages/question.mjs`](../scripts/pages/question.mjs) |
+| [`/ai/`](https://annaonmal.vercel.app/ai/) | 물어본 AI 고르기. AI마다 그만둘 때를 말한 편수와, 다른 AI는 말했는데 그 AI의 답에는 없던 말 | [`pages/ai.mjs`](../scripts/pages/ai.mjs) |
+| [`/ai/naver-ai-briefing/`](https://annaonmal.vercel.app/ai/naver-ai-briefing/) 등 6쪽 | 그 AI가 업종마다 한 번도 말하지 않은 말, 다른 AI보다 드물게 말한 말 | [`pages/ai.mjs`](../scripts/pages/ai.mjs), [`lib/ais.mjs`](../scripts/lib/ais.mjs) |
 | [`/how/`](https://annaonmal.vercel.app/how/) | 세는 법과 알아듣는 정확도 | [`pages/how.mjs`](../scripts/pages/how.mjs) |
 | `/gym/?q=<질문>` | 그 질문의 답으로 글자 크기를 정한 첫 화면 | [`app.js`](../src/app.js) |
+| `/gym/?ai=<AI>` | 그 AI의 답으로 글자 크기를 정한 첫 화면. `?q=`와 함께 쓸 수 있다 | [`app.js`](../src/app.js), [`count.js`](../src/count.js) |
 | `/moving/?day=start` | 그날 물어볼 말만 띄운 화면. 달력 알림이 여는 주소 | [`app.js`](../src/app.js), [`days.js`](../src/days.js) |
 
 ## 물어볼 말이 따로 있는 날

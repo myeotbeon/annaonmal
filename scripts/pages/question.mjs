@@ -14,7 +14,7 @@ export function questionPage(f, q, fields) {
     title: `“${q.text}” AI 답에 안 나온 말${none.length ? ` ${gaji(none.length)}` : ''} | 안 나온 말`,
     desc: `“${q.text}” 이렇게 물었을 때 AI가 한 답 ${q.answers}편에 ${none.length ? `단 한 번도 안 나온 말: ${none.slice(0, 7).map(w => w.word).join(', ')}` : '모든 말이 한 번은 나왔습니다'}. ${span(d.weeks)}.`,
     body: `<div class="one">${bar(fields, f.id)}
-<h1 class="ask">“${esc(q.text)}”</h1><p class="plain">AI 답 ${q.answers}편에 ${none.length ? `${gaji(none.length)}는 한 번도 안 나왔습니다.` : '모든 말이 한 번은 나왔습니다.'}</p>
+<h1 class="ask">“${esc(q.text)}”</h1><p class="plain">AI 답 ${q.answers}편(${span(d.weeks)})에 ${none.length ? `${gaji(none.length)}는 한 번도 안 나왔습니다.` : '모든 말이 한 번은 나왔습니다.'}</p>
 <ol class="words" style="margin-top:26px">${none.map(w => `<li class="w s1"><a href="/${f.id}/${w.id}/">${w.word}</a></li>`).join(' ')}</ol>
 <div class="go"><a class="b on" href="/${f.id}/?q=${q.slug}">이 말들을 크게 띄운 화면 열기</a><a class="b" href="${askUrl(q.slug)}">GenRank.com에서 답 보기</a></div></div>
 <main>${few.length ? `<section><h2>한두 편에만 나온 말</h2><ul class="index">${few.map(w => `<li><a href="/${f.id}/${w.id}/">${w.word}</a><span>${count(w)}편</span></li>`).join('')}</ul><p class="src" style="margin-top:14px">출처 <a href="${askUrl(q.slug)}">GenRank.com의 이 질문</a>, ${span(d.weeks)}.</p></section>` : ''}
