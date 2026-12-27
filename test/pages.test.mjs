@@ -29,7 +29,7 @@ test('브라우저 코드가 바깥 주소를 부르지 않는다', () => {
   for (const f of walk(path.join(ROOT, 'src')).filter(f => f.endsWith('.js'))) { const text = link.reduce((t, l) => t.replaceAll(l, ''), fs.readFileSync(f, 'utf8')); assert.ok(!/https?:\/\/(?!localhost)/.test(text), f); }
   const csp = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value; assert.match(csp, /connect-src 'self';/);
 });
-const data = fs.readdirSync(path.join(ROOT, 'data')).filter(f => f !== 'hearing.json').map(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')));
+const data = fs.readdirSync(path.join(ROOT, 'data')).filter(f => !['hearing.json', 'audit.json'].includes(f)).map(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')));
 const options = (html, pick) => [...new RegExp(`<span class="pick ${pick}">.*?</select>`).exec(html)[0].matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);
 test('업종마다 질문 고르기와 질문 쪽이 짝이 맞는다', { skip }, () => {
   assert.equal(data.length, 6);
@@ -40,20 +40,22 @@ test('업종마다 질문 고르기와 질문 쪽이 짝이 맞는다', { skip }
   }
 });
 test('업종마다 AI 고르기와 AI 쪽이 짝이 맞고, AI 쪽에 적은 편수가 자료를 따로 센 값과 같다', { skip }, async () => {
-  const { gaji, aiName, aiSlug, josa } = await import('../src/ko.js'); let checked = 0;
+  const { gaji, aiName, aiSlug, josa } = await import('../src/ko.js'), { where } = await import('../scripts/lib/ais.mjs'); let checked = 0; const shown = {};
   for (const d of data) {
     const f = (await import(`../content/${d.field}.mjs`)).default, home = pages.find(p => p.at === `/${d.field}/`).html, now = d.ais.filter(ai => !d.until[ai]); assert.deepEqual(options(home, 'who').sort(), now.map(aiSlug).sort());
     for (const ai of now) {
       const k = d.ais.indexOf(ai), mine = d.by.filter(x => x === k).length, n = id => d.words[id].marks.filter(i => d.by[i] === k).length, none = f.words.filter(w => !n(w.id));
       const page = pages.find(p => p.at === `/ai/${aiSlug(ai)}/`); assert.ok(page, ai); const band = new RegExp(`<li id="${d.field}"[\\s\\S]*?</li>`).exec(page.html)[0], text = bare(band);
-      assert.ok(text.includes(`${f.name} 답 ${mine}편에 ${none.length ? `한 번도 안 나온 말 ${gaji(none.length)}` : '모든 말이 한 번은 나왔습니다'}`), `${ai} ${d.field}`); assert.ok(band.includes(`/${d.field}/?ai=${aiSlug(ai)}`));
+      assert.ok(text.includes(`${f.name} 답 ${mine}편${none.length ? `이 모두 빠뜨린 말 ${gaji(none.length)}` : '에 모든 말이 한 번은 나왔습니다'}`), `${ai} ${d.field}`); (shown[ai] ??= []).push([mine, d.askedBy[ai] || 0]); assert.ok(band.includes(`/${d.field}/?ai=${aiSlug(ai)}`));
       const listed = [...band.matchAll(new RegExp(`href="/${d.field}/([a-z]+)/"`, 'g'))].map(m => m[1]); assert.deepEqual(listed.sort(), none.map(w => w.id).sort(), `${ai} ${d.field}`);
-      const rare = /‘([^’]+)’[은는] (\d+)편 가운데 (\d+)편에만 나왔습니다\. 다른 AI는 (\d+)편 가운데 (\d+)편이/.exec(text);
+      const rare = /‘([^’]+)’[은는] (\d+)편 가운데 (\d+)편에만 나왔습니다\. 나머지 AI의 답에서는 (\d+)편 가운데 (\d+)편에 나왔습니다/.exec(text);
       if (rare) { const w = f.words.find(w => w.word === rare[1]); assert.deepEqual(rare.slice(2).map(Number), [mine, n(w.id), d.answers - mine, d.words[w.id].n - n(w.id)], `${ai} ${rare[1]}`); checked++; }
-      assert.ok(bare(home).includes(`${aiName(ai)} 답 ${mine}편에`), `${d.field} ${ai}`); assert.ok(page.html.includes(`${josa(aiName(ai), '이', '가')} <br>빠뜨린 말`));
+      assert.ok(bare(home).includes(`${aiName(ai)} ${where(ai)} 답 ${mine}편${none.length ? '이 모두 빠뜨린 말' : '에 모든 말이'}`), `${d.field} ${ai}`); assert.ok(page.html.includes(`${josa(aiName(ai), '이', '가')} <br>빠뜨린 말`));
     }
   }
   assert.ok(checked > 5);
+  // 머리글에 적은 편수는 아래에 펼친 업종 편수의 합이다
+  for (const [ai, list] of Object.entries(shown)) { const text = bare(pages.find(p => p.at === `/ai/${aiSlug(ai)}/`).html), n = list.reduce((s, x) => s + x[0], 0), back = list.reduce((s, x) => s + x[1], 0); assert.ok(text.includes(`한 답 ${n + back}편(`), ai); if (back) assert.ok(text.includes(`남은 ${n}편`), ai); }
 });
 test('첫 화면에 넘긴 표로 질문과 AI를 고쳐 세어도 자료의 편수와 같다', { skip }, async () => {
   const { count } = await import('../src/count.js'), { aiSlug } = await import('../src/ko.js');
@@ -65,11 +67,10 @@ test('첫 화면에 넘긴 표로 질문과 AI를 고쳐 세어도 자료의 편
 test('첫 화면에 말로 적은 피해의 몫이 업종마다 적어 둔 통계와 맞는다', { skip }, async () => {
   const nums = t => [...t.matchAll(/((?:\d+만 )?[\d,]+)건/g)].map(m => { const [a, b] = m[1].includes('만') ? m[1].split('만 ') : [0, m[1]]; return a * 10000 + +b.replace(/,/g, ''); }), text = bare(pages.find(p => p.at === '/').html);
   const load = async id => (await import(`../content/${id}.mjs`)).default, harm = (f, id) => f.words.find(w => w.id === id).harm;
-  const [pilates, gym, postpartum, interior] = await Promise.all(['pilates', 'gym', 'postpartum', 'interior'].map(load)), [pt, quit] = nums(harm(gym, 'refund'));
-  assert.match(text, /필라테스 피해는 대개 그만둘 때 났습니다\. 한국소비자원에 들어온 피해구제 신청 열 건 가운데 아홉 건이 계약을 끝내다 생긴 일이었습니다\. 헬스장 PT로 들어온 신청도 열 건에 아홉 건이 그랬습니다\. 산후조리원은 절반이 조금 넘고, 인테리어는 열 건에 한 건 남짓입니다/);
+  const [pilates, gym] = await Promise.all(['pilates', 'gym'].map(load)), [pt, quit] = nums(harm(gym, 'refund'));
+  assert.match(text, /필라테스와 헬스장 PT는 한국소비자원에 들어온 피해구제 신청 열 건 가운데 아홉 건이 계약을 끝내다 생긴 일이었습니다/);
   const near = (name, share, from, to) => assert.ok(share >= from && share < to, `${name} ${share}`);
   near('필라테스', nums(harm(pilates, 'refund'))[0] / nums(pilates.harm.text)[0], .9, .95); near('헬스장 PT', quit / pt, .9, .95);
-  near('산후조리원', nums(harm(postpartum, 'cancel'))[0] / nums(postpartum.harm.text)[0], .5, .6); near('인테리어', nums(harm(interior, 'cancel'))[0] / nums(interior.harm.text)[0], .1, .15);
   // 괄호에 적은 몫(%)은 앞의 건수를 분모로 나눈 값과 같다
   for (const f of await Promise.all(data.map(d => load(d.field)))) for (const w of f.words) { const m = /([\d,]+)건\(([\d.]+)%\)/.exec(w.harm || ''); if (!m) continue; const list = nums(f.harm.text), of = f.id === 'gym' ? pt : list[list.length - 1]; near(`${f.id} ${w.id}`, +m[1].replace(/,/g, '') / of * 100, +m[2] - .06, +m[2] + .06); }
 });
@@ -82,12 +83,14 @@ test('첫 화면이 견준 하자보수와 덮기 전 사진의 편수가 자료
 test('첫 화면의 여섯 업종 띠에 적은 편수가 자료와 같다', { skip }, async () => {
   const text = bare(pages.find(p => p.at === '/').html); let all = 0, quit = 0;
   for (const d of data) { const f = (await import(`../content/${d.field}.mjs`)).default, n = new Set(f.quit.flatMap(id => d.words[id].marks)).size; assert.ok(text.includes(`${f.name} AI 답 ${d.answers}편 가운데 ${n}편`), f.name); all += d.answers; quit += n; }
-  assert.ok(text.includes(`AI 답 ${all.toLocaleString('ko-KR')}편을 모두 뒤졌습니다`)); assert.ok(text.includes(`한 번이라도 말한 답은 ${quit}편`)); const fees = data.reduce((n, d) => n + d.fees.length, 0); assert.ok(text.includes(`위약금으로 얼마를 떼는지 말한 답은 ${fees ? `${fees}편뿐입니다` : '한 편도 없습니다'}`)); assert.ok(text.includes(`이라는 말이 나온 답은 ${data.reduce((n, d) => n + d.named, 0)}편이고, 공정거래위원회 것이라고까지 말한 답은 ${data.reduce((n, d) => n + d.ftcNamed, 0)}편`));
+  assert.ok(text.includes(`AI 답 ${all.toLocaleString('ko-KR')}편을 모두 뒤졌습니다`)); assert.ok(text.includes(`한 번이라도 말한 답은 ${quit}편`)); const fees = data.reduce((n, d) => n + d.fees.length, 0); assert.ok(text.includes(`위약금을 금액이나 비율로 적은 답은 ${fees ? `${fees}편입니다` : '한 편도 없습니다'}`)); const { fee } = await import('../scripts/lib/text.mjs'); for (const d of data) { assert.equal(!!d.fees.length, !!d.feeSays.length, d.field); for (const q of d.feeSays) assert.ok(fee(q.text), q.text); if (fees === 1 && d.fees.length) assert.ok(text.includes(d.feeSays[0].text), '그 한 편을 보여 준다'); }
+  if (fees <= all * .01) assert.ok(text.includes(`위약금으로 얼마를 떼는지 말한 AI 답은 ${all.toLocaleString('ko-KR')}편에 ${fees ? `${fees}편뿐입니다` : '한 편도 없습니다'}`)); assert.ok(text.includes(`이라는 말이 나온 답은 ${data.reduce((n, d) => n + d.named, 0)}편이고, 공정거래위원회 것이라고까지 말한 답은 ${data.reduce((n, d) => n + d.ftcNamed, 0)}편`));
 });
 test('약관과 견준 문장은 거기 적은 말이 지금도 드물 때만 쓴다', async () => {
   const { fieldBody } = await import('../scripts/pages/field.mjs'), { FIELDS } = await import('../scripts/lib/fields.mjs');
   const load = async () => Promise.all(FIELDS.map(async id => { const f = (await import(`../content/${id}.mjs`)).default, data = JSON.parse(fs.readFileSync(path.join(ROOT, `data/${id}.json`), 'utf8')); return { ...f, data, words: f.words.map(w => ({ ...w, n: data.words[w.id].n, share: data.words[w.id].n / data.answers })) }; }));
   const all = await load(), proof = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/hearing.json'), 'utf8')), says = f => /대어 보니, ([^<]*?) 거의/.exec(fieldBody(f, all, proof))[1];
+  const { six } = await import('../scripts/pages/six.mjs'), title = () => /<h2>(.*?)<\/h2>/.exec(six(all))[1], keep = all[0].data.fees; assert.match(title(), /위약금으로 얼마를 떼는지/); all[0].data.fees = Array(100).fill(0); assert.match(title(), /그만두는 법은/); all[0].data.fees = keep;   // 액수를 말한 답이 늘면 제목도 바뀐다
   for (const f of all) {
     assert.ok(f.found.of.length && f.found.of.every(id => f.words.some(w => w.id === id)), f.id); const own = /대어 보니, (.*?) 거의/.exec(f.found.text)[1];
     for (const w of f.words) w.share = 0; assert.equal(says(f), own, f.id);

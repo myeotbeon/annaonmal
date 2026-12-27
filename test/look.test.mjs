@@ -10,6 +10,12 @@ test('그라데이션, 그림자, 흐림을 쓰지 않는다', () => {
 test('둥근 모서리는 3px뿐이다. 떠 있는 둥근 카드를 만들지 않는다', () => {
   for (const [f, text] of [['src/app.css', css], ...code]) for (const [, r] of text.matchAll(/border-radius:\s*([^;}"]+)/g)) assert.match(r.trim(), /^(3px|0)$/, f);
 });
+test('아이콘을 쓰지 않는다. 그림은 답 한 편을 세로줄 하나로 그린 것과, 보내기 전에 보여 주는 결과 그림뿐이다', () => {
+  for (const [f, text] of code) {
+    assert.doesNotMatch(text, /<picture\b|linearGradient|radialGradient/i, f);
+    for (const [img] of text.matchAll(/<img\b[^>]*/g)) assert.match(img, /^<img class="card"/, f); for (const [svg] of text.matchAll(/<svg\b[^>]*/g)) assert.match(svg, /preserveAspectRatio="none"/, f);
+  }
+});
 test('글꼴은 함렛과 IBM Plex Sans KR 둘이다', () => {
   assert.deepEqual([...css.matchAll(/@font-face\s*{[^}]*?font-family:\s*['"]?([^;'"}]+)/g)].map(m => m[1].trim()).filter((x, i, a) => a.indexOf(x) === i).sort(), ['Hahmlet', 'Plex']);
 });

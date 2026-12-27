@@ -72,14 +72,14 @@ const first = await open(390, 664, '/interior/'), view = () => {
   const font = e => `${css(e).fontFamily.includes('Hahmlet') ? '함렛' : 'IBM Plex Sans KR'} ${css(e).fontWeight}`, top = e => Math.round(e.getBoundingClientRect().top), text = e => e.innerText.replace(/\s+/g, ' ').trim();
   const hex = c => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return '#' + [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); };
   const read = $('.key p').cloneNode(true); for (const s of read.querySelectorAll('select')) s.remove();
-  const words = $$('.stage .w'), steps = [...new Set(words.map(size))], one = s => words.filter(w => size(w) === s).slice(0, 2).map(text).join(', '), b = $$('.dock .b'), t = $('.dock .t'), key = $('.key p');
+  const words = $$('.stage .w'), steps = [...new Set(words.map(size))], word = w => { const n = w.querySelector('small'); return text(w.querySelector('a')) + (n?.offsetWidth ? `(${text(n)})` : ''); }, one = s => words.filter(w => size(w) === s).slice(0, 2).map(word).join(', '), b = $$('.dock .b'), t = $('.dock .t'), key = $('.key p');
   const done = $('#stage').dataset.state === 'done', list = e => { const out = []; for (let x = e.nextElementSibling; x?.classList.contains('w'); x = x.nextElementSibling) if (x.offsetWidth) out.push(x); return out; };
   return { paper: hex(css($('#stage')).backgroundColor), ink: hex(css($('#stage')).color), rows: [
     [top($('.bar .name')), text($('.bar .name')), `${font($('.bar .name'))}, ${size($('.bar .name'))}px`],
     [top($('.bar nav')), $$('.bar nav a').map(text).join(' · '), `${font($('.bar nav a:not([aria-current])'))}, ${size($('.bar nav a'))}px. 지금 업종만 600에 밑줄`],
     [top($('h1')), text($('h1')), `${font($('h1'))}, ${size($('h1'))}px`],
     [top($('.state')), done ? text($('.state')) : '예시 상담이 두 줄로 지나간다', `${font($('.state'))}, ${size($('.state'))}px`],
-    ...done ? $$('.cut:not(.rule)').map(c => { const w = list(c); return [top(c), `가는 금을 긋고 “${text(c)}” 아래에 ${w.map(text).join(', ')}`, `이름 ${size(c)}px, 말 ${font(w[0])}, ${[...new Set(w.map(size))].join('·')}px`]; })
+    ...done ? $$('.cut:not(.rule)').map(c => { const w = list(c); return [top(c), `가는 금을 긋고 “${text(c)}” 아래에 ${w.map(word).join(', ')}`, `이름 ${size(c)}px, 말 ${font(w[0])}, ${[...new Set(w.map(size))].join('·')}px`]; })
       : [[top(words[0]), `들어야 할 말 ${words.length}개. ${steps.map(one).join(' / ')} …`, `${font(words[0])}, 다섯 단 ${steps.join('·')}px`]],
     [top(key), read.textContent.replace(/\s+/g, ' ').trim().split('. ').slice(0, 2).join('. ') + '. 출처와 측정 주', `${font(key)}, ${size(key)}px`],
     [top(b[0]), b.map(e => `[${text(e)}]`).join(' '), `${font(b[0])}, ${size(b[0])}px, 높이 ${Math.round(b[0].getBoundingClientRect().height)}px. 화면 아래에 붙는다`],

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 export const SITE = process.env.SITE_URL || 'https://annaonmal.vercel.app';
 export const GENRANK = 'https://www.genrank.com/ko-kr';
 export const REPO = 'https://github.com/myeotbeon/annaonmal';
-import { esc, gaji, clock, josa, day, size, ends, span, askUrl, aiName } from '../../src/ko.js';
-export { esc, gaji, clock, josa, day, size, ends, span, askUrl };
+import { esc, gaji, clock, josa, day, size, span, askUrl, aiName } from '../../src/ko.js';
+export { esc, gaji, clock, josa, day, size, span, askUrl };
 
 export const catUrl = key => `${GENRANK}/c/${key}`;
 
@@ -68,7 +68,7 @@ ${data ? `<script type="application/json" id="field">${JSON.stringify(data).repl
 
 export function foot(fields) {
   return `<footer class="foot">
-<p><b>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></b> — AI에게 업체를 물은 답의 원문과 측정 주를 GenRank.com API v2로 받아 세었습니다. 편수는 AI가 그 말을 했는지를 센 것이고, 업체의 품질이나 순위와는 관계가 없습니다.</p>
+<p><b>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></b> — AI에게 업체를 물은 답의 원문과 측정 주를 GenRank.com API v2로 받아 세었습니다. 편수는 AI가 그 말을 했는지를 센 것이고, 업체의 품질이나 순위, AI의 우열과는 관계가 없습니다.</p>
 <p>조항은 공정거래위원회가 공개한 표준계약서와 표준약관에서 옮겼습니다. 이 사이트는 법률 상담을 대신하지 않습니다.</p>
 <p>말소리 알아듣기: Powered by Moonshine AI. 말소리 구간 찾기: Silero VAD. 글꼴: 함렛, IBM Plex Sans KR.</p>
 <p>${fields.map(f => `<a href="/${f.id}/">${f.name}</a>`).join(' &nbsp; ')} &nbsp; <a href="/q/">AI에게 물은 질문</a> &nbsp; <a href="/ai/">AI마다 빠뜨린 말</a> &nbsp; <a href="/how/">세는 법과 알아듣는 정확도</a> &nbsp; <a href="${REPO}">코드</a></p>

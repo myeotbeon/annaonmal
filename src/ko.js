@@ -26,5 +26,3 @@ export const aiName = ai => CALLED[ai] || ai;
 export const aiSlug = ai => ai.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 /** 글자 크기 다섯 가지: AI 답에 드물게 나온 말일수록 크다 */
 export const size = share => share <= .01 ? 1 : share <= .04 ? 2 : share <= .12 ? 3 : share <= .3 ? 4 : 5;
-/** 말이 얼마나 드문지 한 줄로: 한 번도 안 나온 말의 수, 하나뿐이거나 없으면 가장 드문 말과 가장 흔한 말. words는 드문 차례 */
-export const ends = words => { const none = words.filter(w => !w.n).length; return none > 1 ? `한 번도 안 나온 말이 ${gaji(none)}입니다` : [words[0], words.at(-1)].map(w => `‘${w.word}’ ${w.n}편`).join(', '); };

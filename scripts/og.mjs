@@ -21,19 +21,19 @@ for (const id of FIELDS) {
   all.push({ ...f, data: d }); pages.push([id, home]);
   for (const w of f.words) pages.push([`${id}-${w.id}`, frame(f, f.scene, `<div style="margin-top:auto;padding-top:10px"><span class="w" style="font-size:${fit(w.word, 190)}px">${w.word}</span></div><p style="font:700 40px/1.4 H;letter-spacing:-.035em;margin-top:14px">“${w.ask}”</p>`, `AI 답 ${d.answers}편 가운데 ${d.words[w.id].n || '한 '}편에${d.words[w.id].n ? ' 나온' : '도 안 나온'} 말. 출처 GenRank.com, ${span(d.weeks)}`)]);
   for (const q of d.questions) { const none = f.words.filter(w => !d.words[w.id].questions[q.slug]).sort((a, b) => d.words[a.id].n - d.words[b.id].n);
-    pages.push([`q-${q.slug}`, frame(f, f.name, `<p style="font:700 42px/1.35 H;letter-spacing:-.035em;margin-top:40px">“${esc(q.text)}”</p><div class="fit">${none.slice(0, 7).map(w => `<span class="w" style="--px:76">${w.word}</span>`).join('')}</div>`, `AI 답 ${q.answers}편에 한 번도 안 나온 말 ${gaji(none.length)}. 출처 GenRank.com, ${span(d.weeks)}`)]); }
+    pages.push([`q-${q.slug}`, frame(f, f.name, `<p style="font:700 42px/1.35 H;letter-spacing:-.035em;margin-top:40px">“${esc(q.text)}”</p><div class="fit">${none.slice(0, 7).map(w => `<span class="w" style="--px:76">${w.word}</span>`).join('')}</div>`, `AI 답 ${q.answers}편이 모두 빠뜨린 말 ${gaji(none.length)}. 출처 GenRank.com, ${span(d.weeks)}`)]); }
 }
 const first = (await import('../content/interior.mjs')).default;
 // 첫 화면의 그림: 업종마다 제 색 띠에 그만두는 말을 적는다
 const bands = (name, title, rows, foot) => `<div style="width:1200px;height:630px;overflow:hidden;display:flex;flex-direction:column"><div style="height:118px;padding:0 64px;background:${first.ink};color:${first.paper};display:flex;align-items:center;justify-content:space-between"><span style="font:880 58px/1 H;letter-spacing:-.045em">${name}</span><span style="font:760 48px/1 H;letter-spacing:-.04em">${title}</span></div>${
   rows.map(({ f, w, text }) => `<div style="flex:1;padding:0 64px;background:${f.paper};color:${f.ink};display:flex;align-items:center;justify-content:space-between"><span class="w" style="font-size:57px;margin:0">${w.word}</span><span style="font-size:33px;letter-spacing:-.02em"><b style="font-weight:600">${f.name}</b> ${text}</span></div>`).join('')}<div style="height:44px;padding:0 64px;background:${first.ink};color:${first.paper};display:flex;align-items:center;font:400 21px/1 P">${foot} 출처 GenRank.com, ${span(all.flatMap(f => f.data.weeks).sort())}</div></div>`;
 pages.push(['home', bands('안 나온 말', '상담에서 안 나온 말을 찾아 줍니다', quits(all).map(({ f, w, n, answers }) => ({ f, w, text: `AI 답 ${answers}편 가운데 <b style="font-weight:600">${n}편</b>` })), '업종마다 그만두는 말 하나와 그 말을 한 AI 답의 수.')]);
-// AI마다 한 쪽: 업종마다 그 AI의 답에 한 번도 안 나온 말 하나씩
+// AI마다 한 쪽: 업종마다 그 AI의 답이 모두 빠뜨린 말 하나씩
 const ais = aiPages(all);
-for (const me of ais) pages.push([`ai-${me.slug}`, bands(`${josa(me.name, '이', '가')} 빠뜨린 말`, '', all.filter(f => current(f).includes(me.ai)).map(f => { const s = heardFrom(f, me.ai); return { f, w: never(s)[0]?.w, text: `답 ${s.answers}편에 한 번도 안 나온 말` }; }).filter(r => r.w), '안 나온 말. 업종마다 하나씩 적었습니다.')]);
+for (const me of ais) pages.push([`ai-${me.slug}`, bands(`${josa(me.name, '이', '가')} 빠뜨린 말`, '', all.filter(f => current(f).includes(me.ai)).map(f => { const s = heardFrom(f, me.ai); return { f, w: never(s)[0]?.w, text: `답 ${s.answers}편이 모두 빠뜨린 말` }; }).filter(r => r.w), '업종마다 하나씩 적었습니다.')]);
 pages.push(['ai', frame(first, '', `<div style="margin-top:30px">${ais.map(me => `<p style="font:800 44px/1.25 H;letter-spacing:-.04em;padding:6px 0;border-top:2px solid ${first.ink}">${me.name}</p>`).join('')}</div>`, '물어본 AI가 업체를 골라 줄 때 빠뜨린 말을 찾아 줍니다')]);
 const firstData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/interior.json')));
-pages.push(['q', frame(first, '', `<div style="margin-top:44px">${firstData.questions.slice(0, 5).map(q => `<p style="font:700 40px/1.3 H;letter-spacing:-.035em;padding:13px 0;border-top:2px solid ${first.ink};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">“${esc(q.text)}”</p>`).join('')}</div>`, 'AI에게 이렇게 물었을 때, 답에 한 번도 안 나온 말')]);
+pages.push(['q', frame(first, '', `<div style="margin-top:44px">${firstData.questions.slice(0, 5).map(q => `<p style="font:700 40px/1.3 H;letter-spacing:-.035em;padding:13px 0;border-top:2px solid ${first.ink};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">“${esc(q.text)}”</p>`).join('')}</div>`, 'AI에게 이렇게 물었을 때, 답이 모두 빠뜨린 말')]);
 pages.push(['how', frame(first, '', '<div style="margin:auto 0"><span class="w" style="font-size:120px">세는 법과<br>알아듣는 정확도</span></div>', 'AI 답에서 말을 세는 규칙과, 폰 안에서 말소리를 알아듣는 정확도')]);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME, headless: true, args: ['--disable-gpu'] });

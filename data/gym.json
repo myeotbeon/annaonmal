@@ -4,46 +4,47 @@
  "made": "scripts/collect.mjs가 위 응답의 답 원문을 세어 만든 파일. 손으로 고치지 않는다",
  "field": "gym",
  "weeks": [
-  "2026-11-15",
   "2026-11-22",
   "2026-11-29",
   "2026-12-06",
   "2026-12-13",
-  "2026-12-20"
+  "2026-12-20",
+  "2026-12-27"
  ],
- "answers": 479,
- "asked": 66,
+ "answers": 444,
+ "asked": 76,
  "askedBy": {
   "GPT-6 Luna": 36,
-  "Naver AI Tab": 30
+  "Naver AI Tab": 40
  },
  "named": 2,
  "ftcNamed": 0,
  "fees": [],
+ "feeSays": [],
  "byWeek": {
-  "2026-11-15": 97,
   "2026-11-22": 98,
   "2026-11-29": 99,
   "2026-12-06": 61,
   "2026-12-13": 62,
-  "2026-12-20": 62
+  "2026-12-20": 62,
+  "2026-12-27": 62
  },
  "cells": {
-  "2026-11-15": [8,7,8,8,8,8,7,8,6,8,7,7,7],
   "2026-11-22": [8,7,8,8,8,8,7,8,7,8,7,7,7],
   "2026-11-29": [8,7,8,8,8,8,7,8,7,8,7,7,8],
   "2026-12-06": [6,4,5,6,5,5,4,4,4,6,4,4,4],
   "2026-12-13": [6,4,5,6,5,5,4,5,4,6,4,4,4],
-  "2026-12-20": [6,4,5,6,5,5,4,5,4,6,4,4,4]
+  "2026-12-20": [6,4,5,6,5,5,4,5,4,6,4,4,4],
+  "2026-12-27": [6,4,5,6,5,5,4,5,4,6,4,4,4]
  },
  "byAI": {
   "Claude Haiku 5.5": 78,
   "Gemini 3.5 Flash-Lite": 78,
   "GPT-6 Luna": 42,
-  "Microsoft Copilot": 39,
-  "Google AI Mode": 39,
+  "Microsoft Copilot": 26,
+  "Google AI Mode": 26,
   "Google AI Overviews": 78,
-  "Naver AI Tab": 47,
+  "Naver AI Tab": 38,
   "Naver AI Briefing": 78
  },
  "until": {
@@ -60,72 +61,72 @@
   "Naver AI Briefing",
   "Naver AI Tab"
  ],
- "by": [0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,4,7,6,0,2,4,6,0,2,1,4,6,0,2,1,4,7,6,0,2,1,4,6,0,2,1,4,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,1,4,6,0,2,1,4,7,6,0,2,1,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,1,4,6,0,2,1,4,7,6,0,2,1,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,4,6,0,2,4,6],
+ "by": [0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,1,4,7,6,0,2,4,6,0,2,1,4,6,0,2,1,4,7,6,0,2,1,4,6,0,2,1,4,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,1,4,6,0,2,1,4,7,6,0,2,1,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,1,4,6,0,2,1,4,7,6,0,2,1,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,1,4,6,0,2,1,4,7,6,0,2,1,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,6,0,2,4,6,0,2,1,4,7,6,0,2,4,6,0,2,4,6,0,2,4,6],
  "questions": [
   {
    "slug": "gym-chains-overall-ko",
    "text": "가장 좋은 헬스장 체인은 어디인가요?",
-   "answers": 42
+   "answers": 40
   },
   {
    "slug": "gyms-offer-value-memberships-ko",
    "text": "가성비 좋은 헬스장은?",
-   "answers": 33
+   "answers": 30
   },
   {
    "slug": "fitness-gyms-best-facilities-2",
    "text": "웨이트 운동하기 좋은 헬스장 브랜드 추천해 줘",
-   "answers": 39
+   "answers": 36
   },
   {
    "slug": "fitness-gyms-best-female-only",
    "text": "여성 전용으로 다니기 좋은 헬스장 브랜드 추천해 줘",
-   "answers": 42
+   "answers": 40
   },
   {
    "slug": "fitness-gyms-best-personal-training",
    "text": "PT 받기 좋은 헬스장 체인 추천해 줘",
-   "answers": 39
+   "answers": 36
   },
   {
    "slug": "fitness-gyms-best-twenty-four-hours",
    "text": "24시간 운영하는 헬스장 브랜드 추천해 줘",
-   "answers": 39
+   "answers": 36
   },
   {
    "slug": "fitness-gyms-transactional-twenty-four-hours",
    "text": "월 회원권 저렴한 24시간 헬스장 추천해 줘",
-   "answers": 33
+   "answers": 30
   },
   {
    "slug": "fitness-pt-best-facility-type",
    "text": "1대1 전용 PT 스튜디오 브랜드 추천해 줘",
-   "answers": 38
+   "answers": 35
   },
   {
    "slug": "fitness-pt-best-facility-type-2",
    "text": "여성 전용 PT 스튜디오 추천해 줘",
-   "answers": 32
+   "answers": 30
   },
   {
    "slug": "fitness-pt-best-facility-type-3",
    "text": "PT 전문 스튜디오 중에 유명한 브랜드 뭐 있어?",
-   "answers": 42
+   "answers": 40
   },
   {
    "slug": "fitness-pt-best-rehabilitation-2",
    "text": "재활 운동 전문 PT 스튜디오 추천해 줘",
-   "answers": 33
+   "answers": 30
   },
   {
    "slug": "personal-training-studios-offer-value-sessions-ko",
    "text": "가격 대비 만족도 높은 PT 스튜디오는?",
-   "answers": 33
+   "answers": 30
   },
   {
    "slug": "personal-training-studios-weight-loss-goals-ko",
    "text": "다이어트에 효과 좋은 PT 스튜디오는?",
-   "answers": 34
+   "answers": 31
   }
  ],
  "words": {
@@ -158,124 +159,61 @@
    "quotes": []
   },
   "hurt": {
-   "n": 0,
-   "marks": [],
-   "weeks": {},
-   "questions": {},
-   "quotes": []
-  },
-  "listprice": {
    "n": 1,
-   "marks": [133],
+   "marks": [82],
    "weeks": {
     "2026-11-22": 1
    },
    "questions": {
-    "fitness-gyms-best-personal-training": 1
+    "fitness-pt-best-rehabilitation-2": 1
    },
    "quotes": [
     {
-     "text": "상담 시 추가 결제나 연장 영업을 과도하게 유도하는 곳은 피하고, 중도 해지 시 위약금 및 회당 단가 계산 기준을 계약서에 명확히 기재하는 지점을 선택하세요",
-     "ai": "Google AI Overviews",
+     "text": "안전 관리 / 통증 발생 시 대응과 의료기관 협업 여부",
+     "ai": "Naver AI Tab",
      "week": "2026-11-22",
-     "slug": "fitness-gyms-best-personal-training"
+     "slug": "fitness-pt-best-rehabilitation-2"
     }
    ]
   },
   "stdform": {
-   "n": 3,
-   "marks": [9,32,301],
+   "n": 2,
+   "marks": [204,418],
    "weeks": {
-    "2026-11-15": 2,
-    "2026-12-06": 1
+    "2026-12-06": 1,
+    "2026-12-27": 1
    },
    "questions": {
-    "gyms-offer-value-memberships-ko": 2,
-    "fitness-gyms-best-personal-training": 1
+    "gyms-offer-value-memberships-ko": 1,
+    "fitness-pt-best-facility-type": 1
    },
    "quotes": [
-    {
-     "text": "소비자분쟁해결기준을 준수하는지, 카드 결제 시 할부 조건은 어떻게 되는지 명확히 확인하는 것이 안전합니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-11-15",
-     "slug": "fitness-gyms-best-personal-training"
-    },
-    {
-     "text": "다만, 중도 해지 시 위약금 규정(표준약관 기준 등)을 꼼꼼히 확인하고 장기 등록하시는 것이 안전합니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-11-15",
-     "slug": "gyms-offer-value-memberships-ko"
-    },
     {
      "text": "환불 규정 확인: 헐값에 혹해서 1년권을 끊었다가 개인 사정으로 그만두게 될 때 환불 거부나 과도한 위약금을 청구하는 곳이 있으니 표준약관을 지키는지 확인하는 것이 좋습니다",
      "ai": "Gemini 3.5 Flash-Lite",
      "week": "2026-12-06",
      "slug": "gyms-offer-value-memberships-ko"
-    }
-   ]
-  },
-  "expire": {
-   "n": 6,
-   "marks": [37,128,281,284,415,471],
-   "weeks": {
-    "2026-11-15": 1,
-    "2026-11-22": 1,
-    "2026-11-29": 2,
-    "2026-12-13": 1,
-    "2026-12-20": 1
-   },
-   "questions": {
-    "fitness-gyms-best-personal-training": 2,
-    "personal-training-studios-offer-value-sessions-ko": 3,
-    "personal-training-studios-weight-loss-goals-ko": 1
-   },
-   "quotes": [
-    {
-     "text": "수업 취소 규정: 재등록 기간, 잔여 횟수 이월, 당일 취소 인정 여부는 계약서에서 따로 확인하는 편이 좋아요",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-15",
-     "slug": "fitness-gyms-best-personal-training"
     },
     {
-     "text": "계약 조건: 중도 해지 시 환불 기준, 양도 가능 여부, 유효기간을 꼭 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-11-22",
-     "slug": "fitness-gyms-best-personal-training"
-    },
-    {
-     "text": "가격 구조 비교: 10회권·30회권의 1회 단가, 유효기간, 환불 규정, 양도 조건을 비교하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-20",
-     "slug": "personal-training-studios-offer-value-sessions-ko"
-    },
-    {
-     "text": "상담 시 확인할 것: 체험 수업 여부, 회당 수업 시간(보통 50~60분), 락커·샤워시설, 결석 시 일정 변경·이월 규정, 추가 비용 발생 여부를 미리 물어보세요",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-13",
-     "slug": "personal-training-studios-weight-loss-goals-ko"
-    },
-    {
-     "text": "환불 규정·유효기간·트레이너 변경 가능 여부 확인",
-     "ai": "Microsoft Copilot",
-     "week": "2026-11-29",
-     "slug": "personal-training-studios-offer-value-sessions-ko"
+     "text": "개인 스튜디오의 경우 폐업이나 개인 사정으로 환불/양도를 해야 할 일이 생길 수 있으므로 표준약관을 준수하는지 꼼꼼히 따져봐야 합니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-27",
+     "slug": "fitness-pt-best-facility-type"
     }
    ]
   },
   "pause": {
-   "n": 6,
-   "marks": [6,44,122,378,418,420],
+   "n": 4,
+   "marks": [25,281,321,323],
    "weeks": {
-    "2026-11-15": 2,
     "2026-11-22": 1,
     "2026-12-13": 1,
     "2026-12-20": 2
    },
    "questions": {
-    "gym-chains-overall-ko": 3,
-    "fitness-gyms-best-twenty-four-hours": 1,
     "fitness-gyms-best-female-only": 1,
-    "fitness-gyms-best-personal-training": 1
+    "fitness-gyms-best-personal-training": 1,
+    "gym-chains-overall-ko": 2
    },
    "quotes": [
     {
@@ -291,12 +229,6 @@
      "slug": "gym-chains-overall-ko"
     },
     {
-     "text": "장기 계약은 단순히 낮은 월 납부액만 보기보다 환불 규정과 휴회 가능 기간까지 함께 비교하는 것이 중요합니다",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-15",
-     "slug": "gym-chains-overall-ko"
-    },
-    {
      "text": "수업 때 자세를 구체적으로 교정해 주는지, 혼자 운동할 프로그램도 만들어 주는지, 계약 전에 환불·연기 규정을 명확히 안내하는지를 보세요",
      "ai": "GPT-6 Luna",
      "week": "2026-12-13",
@@ -307,28 +239,48 @@
      "ai": "GPT-6 Luna",
      "week": "2026-11-22",
      "slug": "fitness-gyms-best-female-only"
+    }
+   ]
+  },
+  "listprice": {
+   "n": 5,
+   "marks": [21,36,133,280,375],
+   "weeks": {
+    "2026-11-22": 2,
+    "2026-11-29": 1,
+    "2026-12-13": 1,
+    "2026-12-20": 1
+   },
+   "questions": {
+    "fitness-gyms-best-facilities-2": 1,
+    "fitness-gyms-best-personal-training": 3,
+    "personal-training-studios-offer-value-sessions-ko": 1
+   },
+   "quotes": [
+    {
+     "text": "환불 규정: 계약 기간, 잔여 기간 환불액, 위약금 산정 방식을 서면으로 받아두는 편이 좋아요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "fitness-gyms-best-facilities-2"
     },
     {
-     "text": "장기 회원 / 3개월·6개월권을 선호한다는 의견 / 12개월권은 환불과 휴회 조건을 확인하는 편이 안전",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-15",
-     "slug": "gym-chains-overall-ko"
+     "text": "상담 시 추가 결제나 연장 영업을 과도하게 유도하는 곳은 피하고, 중도 해지 시 위약금 및 회당 단가 계산 기준을 계약서에 명확히 기재하는 지점을 선택하세요",
+     "ai": "Google AI Overviews",
+     "week": "2026-11-22",
+     "slug": "fitness-gyms-best-personal-training"
     }
    ]
   },
   "noshow": {
-   "n": 9,
-   "marks": [37,58,161,172,230,266,415,463,473],
+   "n": 6,
+   "marks": [64,75,169,318,366,376],
    "weeks": {
-    "2026-11-15": 2,
     "2026-11-22": 2,
-    "2026-11-29": 2,
+    "2026-11-29": 1,
     "2026-12-13": 1,
     "2026-12-20": 2
    },
    "questions": {
-    "fitness-gyms-best-personal-training": 2,
-    "fitness-pt-best-facility-type": 1,
     "fitness-pt-best-facility-type-2": 1,
     "fitness-pt-best-facility-type-3": 3,
     "personal-training-studios-weight-loss-goals-ko": 1,
@@ -348,38 +300,117 @@
      "slug": "fitness-pt-best-facility-type-3"
     },
     {
-     "text": "예약 변경 및 취소 규정(당일 취소 가능 여부 등)도 꼼꼼히 살펴보세요",
-     "ai": "Google AI Mode",
-     "week": "2026-11-15",
-     "slug": "fitness-pt-best-facility-type"
+     "text": "상담 시 확인할 것: 체험 수업 여부, 회당 수업 시간(보통 50~60분), 락커·샤워시설, 결석 시 일정 변경·이월 규정, 추가 비용 발생 여부를 미리 물어보세요",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-13",
+     "slug": "personal-training-studios-weight-loss-goals-ko"
     },
     {
      "text": "브랜드 유명세보다 중요한 건 담당 트레이너와의 궁합이라, 후보를 2~3곳 정해서 체험 수업을 받아보고 상담 때 평가 방식, 담당자 변경 여부, 예약·환불 규정을 비교해보는 걸 추천해요",
      "ai": "GPT-6 Luna",
      "week": "2026-12-20",
      "slug": "fitness-pt-best-facility-type-3"
+    },
+    {
+     "text": "막상 등록할 땐 브랜드보다 담당 코치의 경력·전문 분야, 체험수업 때의 설명 방식, 수업 변경/환불 조건을 같이 보는 게 좋아요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-11-29",
+     "slug": "fitness-pt-best-facility-type-3"
+    },
+    {
+     "text": "1:1인지, 소그룹인지, 수업 시간과 취소 정책",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "slug": "fitness-pt-best-facility-type-2"
+    },
+    {
+     "text": "예약 변경 및 환불 규정.",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "personal-training-studios-offer-value-sessions-ko"
+    }
+   ]
+  },
+  "expire": {
+   "n": 7,
+   "marks": [31,184,187,318,374,405,436],
+   "weeks": {
+    "2026-11-22": 1,
+    "2026-11-29": 2,
+    "2026-12-13": 1,
+    "2026-12-20": 1,
+    "2026-12-27": 2
+   },
+   "questions": {
+    "fitness-gyms-best-personal-training": 2,
+    "personal-training-studios-offer-value-sessions-ko": 4,
+    "personal-training-studios-weight-loss-goals-ko": 1
+   },
+   "quotes": [
+    {
+     "text": "계약 조건: 중도 해지 시 환불 기준, 양도 가능 여부, 유효기간을 꼭 확인하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "slug": "fitness-gyms-best-personal-training"
+    },
+    {
+     "text": "패키지 할인 폭과 유효기간, 트레이너가 혼자 하는 날의 식단·루틴까지 챙겨주는지도 함께 비교하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-27",
+     "slug": "personal-training-studios-offer-value-sessions-ko"
+    },
+    {
+     "text": "가격 구조 비교: 10회권·30회권의 1회 단가, 유효기간, 환불 규정, 양도 조건을 비교하세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "personal-training-studios-offer-value-sessions-ko"
+    },
+    {
+     "text": "“내 목표에 맞는 계획을 어떻게 짜는지”, “수업 외 운동 숙제나 피드백이 있는지”, “담당 트레이너가 바뀌면 어떻게 되는지”, “환불·양도·유효기간 조건은 무엇인지”를 물어보면 좋아요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-27",
+     "slug": "fitness-gyms-best-personal-training"
+    },
+    {
+     "text": "환불 규정·유효기간·트레이너 변경 가능 여부 확인",
+     "ai": "Microsoft Copilot",
+     "week": "2026-11-29",
+     "slug": "personal-training-studios-offer-value-sessions-ko"
+    },
+    {
+     "text": "상담 시 확인할 것: 체험 수업 여부, 회당 수업 시간(보통 50~60분), 락커·샤워시설, 결석 시 일정 변경·이월 규정, 추가 비용 발생 여부를 미리 물어보세요",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-13",
+     "slug": "personal-training-studios-weight-loss-goals-ko"
     }
    ]
   },
   "close": {
-   "n": 11,
-   "marks": [7,32,36,106,202,299,301,362,410,424,449],
+   "n": 14,
+   "marks": [9,105,202,204,265,313,327,352,385,389,390,411,418,436],
    "weeks": {
-    "2026-11-15": 3,
     "2026-11-22": 1,
     "2026-11-29": 1,
     "2026-12-06": 2,
     "2026-12-13": 2,
-    "2026-12-20": 2
+    "2026-12-20": 2,
+    "2026-12-27": 6
    },
    "questions": {
+    "gyms-offer-value-memberships-ko": 6,
     "gym-chains-overall-ko": 3,
-    "fitness-gyms-best-personal-training": 2,
-    "gyms-offer-value-memberships-ko": 4,
-    "personal-training-studios-offer-value-sessions-ko": 1,
-    "fitness-gyms-transactional-twenty-four-hours": 1
+    "personal-training-studios-offer-value-sessions-ko": 2,
+    "fitness-gyms-transactional-twenty-four-hours": 1,
+    "fitness-gyms-best-twenty-four-hours": 1,
+    "fitness-pt-best-facility-type": 1
    },
    "quotes": [
+    {
+     "text": "다만, 헬스장이 폐업하는 경우 남은 기간 환불받기가 까다로울 수 있으므로 오래 운영된 곳인지 확인이 필요합니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-27",
+     "slug": "gyms-offer-value-memberships-ko"
+    },
     {
      "text": "헬스장 계약 시에는 계약서에 양도 조건 등을 명시하고, 현금 결제 시 폐업 시 환급이 어려울 수 있으니 유의해야 합니다",
      "ai": "Naver AI Briefing",
@@ -393,85 +424,31 @@
      "slug": "personal-training-studios-offer-value-sessions-ko"
     },
     {
-     "text": "단, 너무 장기 등록(1년 이상)을 할 때는 자금난으로 인한 폐업 리스크가 있을 수 있으므로 브랜드 인지도나 완공 상태를 확인하는 것이 좋습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-06",
-     "slug": "gyms-offer-value-memberships-ko"
-    },
-    {
-     "text": "헬스장 계약 시에는 계약서를 소비자에게 건네줄 의무가 있으며, 현금 결제보다 카드 결제가 폐업 시 환불에 유리할 수 있습니다",
+     "text": "계약 시 유의사항: 계약서에 PT 환불 규정이나 양도 조건 등이 명시되어 있는지 확인하고, 현금 결제 시 폐업 시 환급이 어려울 수 있으니 유의해야 합니다",
      "ai": "Naver AI Briefing",
-     "week": "2026-11-15",
+     "week": "2026-12-06",
      "slug": "gym-chains-overall-ko"
-    }
-   ]
-  },
-  "ad": {
-   "n": 14,
-   "marks": [55,120,144,152,182,218,238,292,327,382,386,388,418,448],
-   "weeks": {
-    "2026-11-15": 1,
-    "2026-11-22": 4,
-    "2026-11-29": 3,
-    "2026-12-06": 1,
-    "2026-12-13": 3,
-    "2026-12-20": 2
-   },
-   "questions": {
-    "fitness-pt-best-facility-type": 2,
-    "fitness-gyms-best-female-only": 2,
-    "fitness-gyms-transactional-twenty-four-hours": 5,
-    "personal-training-studios-offer-value-sessions-ko": 1,
-    "fitness-gyms-best-twenty-four-hours": 2,
-    "personal-training-studios-weight-loss-goals-ko": 1,
-    "gym-chains-overall-ko": 1
-   },
-   "quotes": [
-    {
-     "text": "특히 EMS는 광고 문구가 아닌 실제 운동 시간과 담당자의 지도 방식을 확인하고, 체형 문제가 있다면 교정 비중도 함께 살펴보는 것이 중요해요",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-29",
-     "slug": "personal-training-studios-weight-loss-goals-ko"
-    },
-    {
-     "text": "'찐 24시간' 여부 확인: 간혹 밤 12시나 새벽 1시까지만 하고 '24시간'이라고 홍보하는 곳이 있으니 주말·공휴일 포함 연중무휴인지 꼭 체크하세요",
-     "ai": "Google AI Mode",
-     "week": "2026-11-29",
-     "slug": "fitness-gyms-best-twenty-four-hours"
-    },
-    {
-     "text": "어떤 곳은 1대1 전문이라고 해놓고 막상 가보면 타인의 PT 수업과 동선이 겹치거나 일반 회원들이 많아 어수선한 경우가 있습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-11-15",
-     "slug": "fitness-pt-best-facility-type"
-    },
-    {
-     "text": "어떤 곳은 '1대1 전문'이라고 해놓고 막상 가보면 개인 회원(일반 헬스 회원)들도 자유롭게 드나드는 혼잡한 구조인 경우가 있습니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-11-22",
-     "slug": "fitness-pt-best-facility-type"
     }
    ]
   },
   "transfer": {
    "n": 19,
-   "marks": [23,38,56,98,128,135,153,168,200,202,246,251,291,297,299,309,339,392,471],
+   "marks": [1,31,38,56,71,103,105,154,194,200,202,212,242,295,374,385,405,418,442],
    "weeks": {
-    "2026-11-15": 3,
     "2026-11-22": 5,
-    "2026-11-29": 5,
+    "2026-11-29": 4,
     "2026-12-06": 4,
     "2026-12-13": 1,
-    "2026-12-20": 1
+    "2026-12-20": 1,
+    "2026-12-27": 4
    },
    "questions": {
-    "fitness-gyms-best-female-only": 2,
+    "gym-chains-overall-ko": 6,
     "fitness-gyms-best-personal-training": 3,
     "fitness-pt-best-facility-type": 4,
-    "gym-chains-overall-ko": 5,
     "fitness-pt-best-facility-type-3": 2,
-    "fitness-gyms-transactional-twenty-four-hours": 1,
-    "personal-training-studios-weight-loss-goals-ko": 1,
+    "personal-training-studios-weight-loss-goals-ko": 2,
+    "fitness-gyms-best-female-only": 1,
     "personal-training-studios-offer-value-sessions-ko": 1
    },
    "quotes": [
@@ -501,23 +478,70 @@
     }
    ]
   },
-  "night": {
-   "n": 35,
-   "marks": [8,40,42,43,44,47,48,50,51,123,139,141,145,147,210,214,234,238,239,246,321,323,326,327,370,382,384,388,424,443,444,445,446,448,450],
+  "ad": {
+   "n": 20,
+   "marks": [23,47,55,85,89,121,141,152,187,195,228,230,285,289,291,321,351,355,413,418],
    "weeks": {
-    "2026-11-15": 9,
+    "2026-11-22": 5,
+    "2026-11-29": 5,
+    "2026-12-06": 2,
+    "2026-12-13": 3,
+    "2026-12-20": 3,
+    "2026-12-27": 2
+   },
+   "questions": {
+    "fitness-gyms-best-female-only": 2,
+    "fitness-gyms-transactional-twenty-four-hours": 7,
+    "fitness-pt-best-facility-type": 4,
+    "personal-training-studios-offer-value-sessions-ko": 3,
+    "fitness-gyms-best-twenty-four-hours": 2,
+    "personal-training-studios-weight-loss-goals-ko": 1,
+    "gym-chains-overall-ko": 1
+   },
+   "quotes": [
+    {
+     "text": "소개된 혜택가는 확장 이전 행사 조건이므로, 현재 적용 여부와 기존 30회 가격을 상담 단계에서 확인해야 합니다",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "personal-training-studios-offer-value-sessions-ko"
+    },
+    {
+     "text": "참고로 이 정보들은 후기 및 광고성 글에서 가져온 것이라 실제 가격과 서비스는 시기에 따라 다를 수 있습니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "slug": "fitness-pt-best-facility-type"
+    },
+    {
+     "text": "1대1 전문이라 홍보하면서 막상 가보면 다른 트레이너의 회원들이 동시에 와서 기구를 겹쳐 쓰거나 붐비는 곳이 있습니다",
+     "ai": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-27",
+     "slug": "fitness-pt-best-facility-type"
+    },
+    {
+     "text": "특히 EMS는 광고 문구가 아닌 실제 운동 시간과 담당자의 지도 방식을 확인하고, 체형 문제가 있다면 교정 비중도 함께 살펴보는 것이 중요해요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-29",
+     "slug": "personal-training-studios-weight-loss-goals-ko"
+    }
+   ]
+  },
+  "night": {
+   "n": 34,
+   "marks": [26,42,44,48,50,113,117,137,141,142,149,224,226,229,230,273,285,287,291,327,346,347,348,349,351,353,389,390,409,410,411,414,415,416],
+   "weeks": {
     "2026-11-22": 5,
     "2026-11-29": 6,
     "2026-12-06": 4,
     "2026-12-13": 4,
-    "2026-12-20": 7
+    "2026-12-20": 7,
+    "2026-12-27": 8
    },
    "questions": {
-    "gyms-offer-value-memberships-ko": 2,
-    "fitness-gyms-best-twenty-four-hours": 17,
-    "fitness-gyms-transactional-twenty-four-hours": 12,
     "fitness-gyms-best-female-only": 2,
-    "fitness-gyms-best-facilities-2": 2
+    "fitness-gyms-best-twenty-four-hours": 16,
+    "fitness-gyms-transactional-twenty-four-hours": 11,
+    "fitness-gyms-best-facilities-2": 2,
+    "gyms-offer-value-memberships-ko": 3
    },
    "quotes": [
     {
@@ -525,12 +549,6 @@
      "ai": "GPT-6 Luna",
      "week": "2026-12-20",
      "slug": "fitness-gyms-best-twenty-four-hours"
-    },
-    {
-     "text": "가입 전에 등록비, 락커 비용, 24시간 출입 방식(카드·보안 시스템), 최소 계약 기간을 꼭 확인하세요",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-11-15",
-     "slug": "fitness-gyms-transactional-twenty-four-hours"
     },
     {
      "text": "24시간 헬스장은 무인 운영 시간이 길기 때문에 일반 헬스장보다 더 꼼꼼한 확인이 필요합니다",
@@ -543,27 +561,33 @@
      "ai": "Gemini 3.5 Flash-Lite",
      "week": "2026-12-13",
      "slug": "fitness-gyms-best-twenty-four-hours"
+    },
+    {
+     "text": "심야 시간대(평일 24시~07시 등)에는 무인으로 운영되며 안마의자와 천국의 계단 등 최신 머신을 갖추고 있습니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-20",
+     "slug": "fitness-gyms-transactional-twenty-four-hours"
     }
    ]
   },
   "swap": {
-   "n": 40,
-   "marks": [32,33,35,55,56,58,72,87,93,118,129,132,152,155,156,184,185,193,227,230,231,250,251,268,277,281,283,316,338,377,379,392,411,440,441,453,454,455,463,472],
+   "n": 38,
+   "marks": [21,32,35,55,58,59,87,88,96,130,133,134,153,154,171,180,184,186,219,241,280,282,295,314,343,344,356,357,358,366,375,403,404,405,406,418,420,437],
    "weeks": {
-    "2026-11-15": 9,
     "2026-11-22": 9,
     "2026-11-29": 9,
     "2026-12-06": 2,
     "2026-12-13": 4,
-    "2026-12-20": 7
+    "2026-12-20": 7,
+    "2026-12-27": 7
    },
    "questions": {
-    "fitness-gyms-best-personal-training": 13,
-    "fitness-pt-best-facility-type": 12,
-    "fitness-pt-best-facility-type-3": 4,
-    "personal-training-studios-offer-value-sessions-ko": 7,
-    "personal-training-studios-weight-loss-goals-ko": 2,
     "fitness-gyms-best-facilities-2": 1,
+    "fitness-gyms-best-personal-training": 14,
+    "fitness-pt-best-facility-type": 11,
+    "personal-training-studios-offer-value-sessions-ko": 7,
+    "personal-training-studios-weight-loss-goals-ko": 1,
+    "fitness-pt-best-facility-type-3": 3,
     "fitness-pt-best-rehabilitation-2": 1
    },
    "quotes": [
@@ -586,30 +610,30 @@
      "slug": "fitness-pt-best-facility-type"
     },
     {
-     "text": "등록한 지 얼마 안 되어 트레이너가 그만두면 남은 회차를 다른 사람에게 넘겨받아야 하는 번거로움이 생깁니다",
+     "text": "대형 체인은 시설과 개인 운동의 자유도가 높은 반면, 트레이너의 이탈(지점 이동 등)이 간혹 발생할 수 있습니다",
      "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-11-15",
+     "week": "2026-12-06",
      "slug": "fitness-gyms-best-personal-training"
     }
    ]
   },
   "autopay": {
-   "n": 54,
-   "marks": [1,8,9,13,14,42,48,49,51,53,102,105,106,137,139,140,141,144,145,146,150,185,196,199,204,234,235,237,238,239,242,243,245,283,295,307,325,327,349,356,357,358,362,364,382,383,387,388,420,421,426,449,450,451],
+   "n": 51,
+   "marks": [8,9,40,42,43,44,47,48,49,53,88,99,102,107,137,138,140,141,142,145,146,148,186,198,210,228,230,252,259,260,261,265,267,285,286,290,291,323,324,329,352,353,354,389,408,409,410,412,413,414,415],
    "weeks": {
-    "2026-11-15": 10,
-    "2026-11-22": 12,
+    "2026-11-22": 11,
     "2026-11-29": 12,
     "2026-12-06": 5,
     "2026-12-13": 9,
-    "2026-12-20": 6
+    "2026-12-20": 6,
+    "2026-12-27": 8
    },
    "questions": {
-    "gym-chains-overall-ko": 10,
-    "gyms-offer-value-memberships-ko": 10,
-    "fitness-gyms-best-twenty-four-hours": 12,
-    "fitness-gyms-transactional-twenty-four-hours": 18,
+    "gyms-offer-value-memberships-ko": 7,
+    "fitness-gyms-best-twenty-four-hours": 15,
+    "fitness-gyms-transactional-twenty-four-hours": 17,
     "personal-training-studios-offer-value-sessions-ko": 3,
+    "gym-chains-overall-ko": 8,
     "fitness-gyms-best-facilities-2": 1
    },
    "quotes": [
@@ -620,53 +644,49 @@
      "slug": "gym-chains-overall-ko"
     },
     {
-     "text": "특징: 가입비나 장기 계약의 부담 없이 한 달 단위로 구독해서 이용할 수 있는 24시 연중무휴 피트니스 브랜드입니다",
+     "text": "월 구독료 또는 연간 구독 형태로 이용하며, 가성비 좋은 머신들을 대거 배치해 웨이트 트레이닝에 집중하기 좋음",
      "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-13",
-     "slug": "fitness-gyms-best-twenty-four-hours"
+     "week": "2026-12-27",
+     "slug": "gyms-offer-value-memberships-ko"
     },
     {
-     "text": "지점 및 시간대 옵션에 따라 월 39,800원~53,200원 수준의 구독형 멤버십을 제공하며 시설이 깔끔한 편입니다",
+     "text": "장기 결제 부담이나 환불 위약금 없이 한 달 단위로 자동 결제되는 24시간 무인·유인 하이브리드 헬스장입니다",
      "ai": "Google AI Overviews",
-     "week": "2026-12-06",
+     "week": "2026-12-27",
      "slug": "fitness-gyms-transactional-twenty-four-hours"
     },
     {
-     "text": "월 단위 구독형 요금제 등 가격 구조가 합리적이고, 중량 운동을 즐기는 이들에게 알맞은 랙과 머신 배치가 강점입니다",
-     "ai": "Gemini 3.5 Flash-Lite",
-     "week": "2026-12-06",
-     "slug": "gym-chains-overall-ko"
+     "text": "가입비 없이 한 달 단위로 구독할 수 있고, 광주·전주·대구·창원·진주·울산·서울·고양 전국 22개 지점이 있습니다",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-27",
+     "slug": "fitness-gyms-transactional-twenty-four-hours"
     }
    ]
   },
   "broken": {
-   "n": 56,
-   "marks": [2,4,5,11,12,27,34,35,45,97,98,99,105,108,112,118,119,121,123,128,131,134,137,139,141,199,201,206,207,217,227,229,230,237,238,297,298,300,304,316,333,356,357,358,359,363,366,368,410,419,420,424,427,433,439,441],
+   "n": 59,
+   "marks": [0,1,2,8,11,15,21,22,24,26,31,34,37,40,42,44,102,104,109,110,120,130,132,133,140,141,200,201,203,207,208,219,236,259,260,261,262,266,267,269,271,291,313,322,323,327,330,331,336,342,344,384,385,390,391,392,395,404,426],
    "weeks": {
-    "2026-11-15": 9,
     "2026-11-22": 16,
     "2026-11-29": 10,
-    "2026-12-06": 6,
-    "2026-12-13": 8,
-    "2026-12-20": 7
+    "2026-12-06": 7,
+    "2026-12-13": 10,
+    "2026-12-20": 8,
+    "2026-12-27": 8
    },
    "questions": {
-    "gym-chains-overall-ko": 16,
-    "gyms-offer-value-memberships-ko": 9,
-    "fitness-gyms-best-female-only": 4,
-    "fitness-gyms-best-personal-training": 11,
-    "fitness-gyms-best-twenty-four-hours": 6,
-    "fitness-gyms-best-facilities-2": 8,
+    "gym-chains-overall-ko": 15,
+    "gyms-offer-value-memberships-ko": 10,
+    "fitness-gyms-best-facilities-2": 12,
+    "fitness-gyms-best-female-only": 3,
+    "fitness-gyms-best-personal-training": 10,
+    "fitness-gyms-best-twenty-four-hours": 5,
     "fitness-pt-best-facility-type-2": 1,
-    "personal-training-studios-offer-value-sessions-ko": 1
+    "fitness-gyms-transactional-twenty-four-hours": 1,
+    "personal-training-studios-offer-value-sessions-ko": 1,
+    "fitness-pt-best-facility-type-3": 1
    },
    "quotes": [
-    {
-     "text": "운동 시설을 결정할 때는 실제 이용객들의 생생한 후기를 통해 시설의 청결도나 기구 상태를 확인하는 것이 도움이 돼요",
-     "ai": "Naver AI Tab",
-     "week": "2026-11-15",
-     "slug": "fitness-gyms-best-twenty-four-hours"
-    },
     {
      "text": "덤벨 랙 주변에 튼튼한 탄성 매트가 깔려 있는지, 벤치 마감이 찢어지거나 흔들리지 않는지 확인하세요",
      "ai": "Gemini 3.5 Flash-Lite",
@@ -680,6 +700,12 @@
      "slug": "gym-chains-overall-ko"
     },
     {
+     "text": "전 지점 통합 이용권 옵션이 있으며, 직영점 위주로 운영되어 기구 관리와 청결도가 일정 수준 이상으로 유지됩니다",
+     "ai": "Google AI Overviews",
+     "week": "2026-12-13",
+     "slug": "fitness-gyms-transactional-twenty-four-hours"
+    },
+    {
      "text": "등록 전에 일일권 체험이나 무료 상담을 활용해 기구 상태와 혼잡도를 직접 확인해 보세요",
      "ai": "Claude Haiku 5.5",
      "week": "2026-11-22",
@@ -688,33 +714,32 @@
    ]
   },
   "ptday": {
-   "n": 76,
-   "marks": [7,35,58,59,65,66,73,80,83,84,86,87,88,132,133,135,152,155,156,157,161,163,167,182,184,185,186,188,189,220,232,233,250,253,254,259,260,261,265,268,269,280,282,283,284,285,290,292,312,316,330,331,335,348,349,352,370,379,391,393,397,407,409,410,411,414,439,441,453,455,459,462,472,473,476,477],
+   "n": 74,
+   "marks": [35,36,38,55,58,59,60,64,66,70,85,87,88,89,91,92,123,135,136,153,156,157,162,163,164,168,171,172,183,185,186,187,188,193,195,215,219,221,233,234,238,251,252,255,273,282,294,296,300,310,312,313,314,317,342,344,356,358,362,365,375,376,379,380,397,404,419,420,423,424,429,437,438,441],
    "weeks": {
-    "2026-11-15": 13,
     "2026-11-22": 16,
     "2026-11-29": 19,
-    "2026-12-06": 8,
+    "2026-12-06": 9,
     "2026-12-13": 10,
-    "2026-12-20": 10
+    "2026-12-20": 10,
+    "2026-12-27": 10
    },
    "questions": {
-    "gym-chains-overall-ko": 1,
-    "fitness-gyms-best-personal-training": 10,
+    "fitness-gyms-best-personal-training": 11,
     "fitness-pt-best-facility-type": 15,
     "fitness-pt-best-facility-type-2": 10,
     "fitness-pt-best-facility-type-3": 6,
-    "fitness-pt-best-rehabilitation-2": 2,
-    "personal-training-studios-offer-value-sessions-ko": 21,
-    "personal-training-studios-weight-loss-goals-ko": 8,
-    "fitness-gyms-best-female-only": 3
+    "personal-training-studios-offer-value-sessions-ko": 18,
+    "personal-training-studios-weight-loss-goals-ko": 9,
+    "fitness-gyms-best-female-only": 4,
+    "fitness-pt-best-rehabilitation-2": 1
    },
    "quotes": [
     {
-     "text": "PT 수업이 없는 날에도 자유롭게 시설을 이용하며 유산소나 복습 운동을 할 수 있는지 확인해 보시기 바랍니다",
+     "text": "일반 회원과 공간이 분리된 1:1 전용 샵인지, 개인 운동(복습)이 자유롭게 허용되는지 미리 확인해 보세요",
      "ai": "Google AI Overviews",
-     "week": "2026-11-15",
-     "slug": "fitness-pt-best-facility-type-2"
+     "week": "2026-12-27",
+     "slug": "fitness-pt-best-facility-type-3"
     },
     {
      "text": "PT는 헬스장 이용권과 별도로 계약하는 경우가 많으며, 무료 체험을 통해 시설을 확인해 보는 것이 좋습니다",
@@ -723,10 +748,10 @@
      "slug": "fitness-gyms-best-personal-training"
     },
     {
-     "text": "PT가 없는 날에도 센터에 방문해 개인 유산소나 웨이트 트레이닝을 무료로 이용할 수 있는지 확인해야 합니다",
+     "text": "일부 소규모 스튜디오는 PT 예약 시간에만 출입이 가능하므로 개인 운동을 자유롭게 할 수 있는지 확인하는 것이 좋습니다",
      "ai": "Google AI Overviews",
-     "week": "2026-11-15",
-     "slug": "fitness-pt-best-facility-type-3"
+     "week": "2026-12-06",
+     "slug": "fitness-gyms-best-female-only"
     },
     {
      "text": "주 2~3회 수업 외에 혼자 와서 유산소 운동이나 개인 운동을 할 수 있는 공간과 시간을 제공해 주는지 확인하는 것이 좋습니다",
@@ -737,30 +762,30 @@
    ]
   },
   "refund": {
-   "n": 92,
-   "marks": [6,9,11,17,23,25,31,32,33,38,52,54,56,62,72,74,95,97,98,106,109,110,118,122,123,128,131,133,135,136,139,151,153,156,166,168,170,174,179,181,186,188,193,200,201,203,206,207,218,226,228,230,237,249,251,257,266,277,281,291,296,297,299,301,309,311,319,333,339,347,357,372,377,378,382,392,413,418,419,420,425,434,438,443,448,452,454,461,463,471,472,473],
+   "n": 89,
+   "marks": [0,1,9,12,13,21,25,26,31,34,36,38,39,42,54,56,59,69,71,73,77,82,84,89,91,96,103,104,106,109,110,121,129,131,133,140,152,154,160,169,180,184,194,199,200,202,204,212,214,222,236,242,250,260,275,280,281,285,295,316,321,322,323,328,337,341,346,351,355,357,364,366,374,375,376,384,385,388,389,390,403,405,406,409,415,418,426,436,442],
    "weeks": {
-    "2026-11-15": 17,
     "2026-11-22": 26,
     "2026-11-29": 17,
     "2026-12-06": 10,
     "2026-12-13": 7,
-    "2026-12-20": 15
+    "2026-12-20": 15,
+    "2026-12-27": 14
    },
    "questions": {
-    "gym-chains-overall-ko": 12,
-    "gyms-offer-value-memberships-ko": 10,
-    "fitness-gyms-best-facilities-2": 2,
-    "fitness-gyms-best-female-only": 9,
-    "fitness-gyms-best-personal-training": 15,
-    "fitness-gyms-transactional-twenty-four-hours": 2,
-    "fitness-pt-best-facility-type": 10,
-    "fitness-pt-best-facility-type-2": 3,
-    "fitness-pt-best-facility-type-3": 9,
-    "personal-training-studios-weight-loss-goals-ko": 5,
-    "fitness-gyms-best-twenty-four-hours": 5,
+    "gym-chains-overall-ko": 13,
+    "gyms-offer-value-memberships-ko": 11,
+    "fitness-gyms-best-facilities-2": 1,
+    "fitness-gyms-best-female-only": 7,
+    "fitness-gyms-best-personal-training": 14,
+    "fitness-gyms-best-twenty-four-hours": 6,
+    "fitness-pt-best-facility-type": 9,
+    "fitness-pt-best-facility-type-3": 8,
     "fitness-pt-best-rehabilitation-2": 3,
-    "personal-training-studios-offer-value-sessions-ko": 7
+    "personal-training-studios-offer-value-sessions-ko": 8,
+    "personal-training-studios-weight-loss-goals-ko": 5,
+    "fitness-pt-best-facility-type-2": 2,
+    "fitness-gyms-transactional-twenty-four-hours": 2
    },
    "quotes": [
     {
@@ -790,31 +815,43 @@
    ]
   },
   "extra": {
-   "n": 102,
-   "marks": [2,8,9,11,12,13,15,30,40,41,44,47,48,49,50,51,52,83,84,85,86,88,103,104,106,109,110,118,120,133,134,137,142,143,144,147,148,149,152,161,162,179,182,183,184,185,186,200,201,202,203,204,205,206,207,208,209,220,239,242,245,246,247,280,281,282,284,300,301,302,303,327,328,330,348,349,363,364,370,382,384,386,388,389,391,393,410,415,420,423,424,425,442,444,446,448,450,451,454,455,472,476],
+   "n": 89,
+   "marks": [6,7,9,12,13,21,23,37,40,45,46,47,50,51,52,55,64,65,82,85,86,87,88,89,103,104,105,106,107,108,109,110,111,112,123,142,145,148,149,150,183,184,185,187,203,204,205,206,230,231,233,251,252,266,267,273,285,289,291,292,294,296,313,318,323,326,327,328,345,347,351,353,354,357,358,375,379,384,388,390,399,405,408,409,413,414,415,416,437],
    "weeks": {
-    "2026-11-15": 22,
-    "2026-11-22": 25,
+    "2026-11-22": 24,
     "2026-11-29": 20,
     "2026-12-06": 9,
-    "2026-12-13": 12,
-    "2026-12-20": 14
+    "2026-12-13": 11,
+    "2026-12-20": 13,
+    "2026-12-27": 12
    },
    "questions": {
     "gym-chains-overall-ko": 7,
-    "gyms-offer-value-memberships-ko": 24,
-    "fitness-gyms-best-facilities-2": 2,
+    "gyms-offer-value-memberships-ko": 21,
+    "fitness-gyms-best-facilities-2": 1,
     "fitness-gyms-best-female-only": 4,
-    "fitness-gyms-best-twenty-four-hours": 11,
-    "fitness-gyms-transactional-twenty-four-hours": 22,
-    "personal-training-studios-offer-value-sessions-ko": 18,
     "fitness-gyms-best-personal-training": 3,
+    "fitness-gyms-best-twenty-four-hours": 8,
+    "fitness-gyms-transactional-twenty-four-hours": 20,
     "fitness-pt-best-facility-type": 6,
     "fitness-pt-best-facility-type-2": 2,
     "fitness-pt-best-rehabilitation-2": 1,
+    "personal-training-studios-offer-value-sessions-ko": 14,
     "personal-training-studios-weight-loss-goals-ko": 2
    },
    "quotes": [
+    {
+     "text": "가격 외에 실제 총 결제금액, 부가세 포함 여부, 운동복 및 사물함 등 추가 비용 발생 여부를 확인해야 합니다",
+     "ai": "Naver AI Briefing",
+     "week": "2026-12-27",
+     "slug": "fitness-gyms-transactional-twenty-four-hours"
+    },
+    {
+     "text": "등록 전에는 가까운 지점에서 혼잡 시간대, 샤워실 형태, PT 포함 여부와 총비용을 직접 확인하는 게 좋아요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-27",
+     "slug": "fitness-gyms-best-female-only"
+    },
     {
      "text": "가입 전에 저가 프랜차이즈 단기 가격과 장기 가격 차이를 확인하고, 입회비나 보안키 발급비 같은 추가 비용도 물어보세요",
      "ai": "Claude Haiku 5.5",
@@ -822,46 +859,34 @@
      "slug": "fitness-gyms-transactional-twenty-four-hours"
     },
     {
-     "text": "가입비(최초 1회), 운동복 대여비, 개인 락커 비용이 별도로 붙는 경우가 많으니 총액을 꼭 확인하세요",
-     "ai": "Google AI Mode",
-     "week": "2026-11-22",
-     "slug": "fitness-gyms-transactional-twenty-four-hours"
-    },
-    {
-     "text": "샤워실이 없거나 유료인 경우가 있고, 회원복·수건이 별도 과금되는 경우가 많으므로 등록 전 포함 내역을 꼭 확인해야 합니다",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-13",
-     "slug": "fitness-gyms-transactional-twenty-four-hours"
-    },
-    {
-     "text": "추가 비용 여부: 회원권 가격 외에 운동복·개인 라커 대여료, 부가세 포함 여부, 카드 결제 시 조건 변동을 꼭 확인하세요",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-13",
-     "slug": "gyms-offer-value-memberships-ko"
+     "text": "후보 지점에 직접 가서 퇴근 시간대에 둘러보고, 총비용과 중도해지 조건까지 확인한 뒤 고르는 걸 권해요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-27",
+     "slug": "gym-chains-overall-ko"
     }
    ]
   },
   "cert": {
-   "n": 178,
-   "marks": [31,33,34,35,36,37,38,54,55,58,59,61,62,64,65,68,69,74,75,76,77,78,79,80,81,82,83,84,85,86,87,89,94,95,118,126,128,129,130,131,132,133,134,151,152,154,155,158,160,161,162,164,166,167,168,169,170,171,172,174,175,177,178,179,180,182,183,184,185,187,190,191,192,226,227,228,229,230,232,233,249,250,252,253,254,257,258,259,260,261,265,266,268,270,272,273,275,276,277,278,279,280,281,282,283,285,286,287,289,290,315,316,319,330,333,334,335,338,339,340,343,344,345,346,347,348,349,350,351,352,354,376,377,379,380,390,391,392,394,395,396,399,400,402,404,405,406,407,409,410,412,413,414,416,422,431,438,439,440,442,452,453,455,456,458,460,461,462,467,468,469,470,471,473,474,475,476,477],
+   "n": 176,
+   "marks": [21,29,31,32,33,34,35,36,37,54,55,57,58,61,63,64,65,67,69,70,71,72,73,74,75,77,78,79,80,81,82,83,85,86,87,88,90,93,94,95,129,130,131,132,133,134,135,136,152,153,155,156,157,160,161,162,163,164,168,169,171,173,175,176,177,178,179,180,181,182,183,184,185,186,188,189,190,192,193,196,218,219,222,233,236,237,238,241,242,243,246,247,248,249,250,251,252,253,254,255,256,257,279,280,282,283,293,294,295,297,298,299,301,302,303,305,307,308,309,310,311,312,313,315,316,317,319,325,334,341,342,343,345,355,356,358,359,360,361,363,364,365,370,371,372,373,374,376,377,378,379,380,381,403,404,405,407,417,418,421,422,423,426,427,429,431,432,433,434,435,436,437,438,439,440,443],
    "weeks": {
-    "2026-11-15": 34,
-    "2026-11-22": 39,
-    "2026-11-29": 37,
-    "2026-12-06": 21,
-    "2026-12-13": 23,
-    "2026-12-20": 24
+    "2026-11-22": 40,
+    "2026-11-29": 40,
+    "2026-12-06": 22,
+    "2026-12-13": 25,
+    "2026-12-20": 26,
+    "2026-12-27": 23
    },
    "questions": {
-    "fitness-gyms-best-personal-training": 32,
-    "fitness-pt-best-facility-type": 24,
-    "fitness-pt-best-facility-type-2": 19,
-    "fitness-pt-best-facility-type-3": 24,
-    "fitness-pt-best-rehabilitation-2": 30,
-    "personal-training-studios-offer-value-sessions-ko": 27,
-    "personal-training-studios-weight-loss-goals-ko": 18,
     "fitness-gyms-best-facilities-2": 2,
     "fitness-gyms-best-female-only": 1,
+    "fitness-gyms-best-personal-training": 30,
+    "fitness-pt-best-facility-type": 22,
+    "fitness-pt-best-facility-type-2": 20,
+    "fitness-pt-best-facility-type-3": 24,
+    "fitness-pt-best-rehabilitation-2": 30,
+    "personal-training-studios-offer-value-sessions-ko": 25,
+    "personal-training-studios-weight-loss-goals-ko": 21,
     "gym-chains-overall-ko": 1
    },
    "quotes": [
@@ -870,12 +895,6 @@
      "ai": "Naver AI Briefing",
      "week": "2026-12-20",
      "slug": "gym-chains-overall-ko"
-    },
-    {
-     "text": "지점별로 PT 전용 존이나 트레이너 자격·운영 정보가 안내되는 곳도 있어, 원하는 지점 정보를 확인해 볼 만해요",
-     "ai": "GPT-6 Luna",
-     "week": "2026-11-15",
-     "slug": "fitness-gyms-best-personal-training"
     },
     {
      "text": "일반 생활스포츠지도사 외에 물리치료사 면허, 건강운동관리사(국가공인), 스포츠의학 관련 학위 보유 여부를 확인하세요",
@@ -888,36 +907,54 @@
      "ai": "Naver AI Briefing",
      "week": "2026-11-22",
      "slug": "fitness-pt-best-facility-type"
+    },
+    {
+     "text": "퍼스널 트레이닝을 희망한다면 무료 체험이나 상담 때 담당 지도자의 경력과 수업 회당 비용을 함께 확인하는 편이 좋아요",
+     "ai": "Naver AI Tab",
+     "week": "2026-11-22",
+     "slug": "fitness-pt-best-facility-type-2"
     }
    ]
   },
   "trial": {
-   "n": 224,
-   "marks": [4,6,11,12,13,14,15,16,19,23,24,25,26,28,31,32,33,35,36,37,38,43,54,55,56,59,62,64,65,66,68,69,74,76,83,85,86,87,90,91,94,95,97,98,103,104,105,106,108,109,111,121,122,124,126,128,129,130,132,133,139,141,145,151,152,153,155,159,160,161,164,166,167,171,174,177,180,181,182,183,184,185,186,188,189,190,191,192,195,196,199,203,206,207,209,218,219,220,221,223,226,227,228,230,231,232,233,234,235,242,246,249,250,251,253,254,257,259,265,266,269,272,273,275,279,280,281,282,283,285,286,287,288,289,290,291,295,297,299,300,301,302,305,307,308,309,310,311,315,316,317,318,323,327,333,334,337,339,343,344,347,348,349,351,352,356,360,361,363,365,366,367,368,370,372,376,377,378,379,386,389,391,392,396,397,399,405,407,409,410,411,413,414,415,417,418,422,423,425,428,430,432,433,434,438,439,440,441,447,452,453,454,457,461,462,463,467,468,471,472,473,475,476,477],
+   "n": 209,
+   "marks": [0,1,6,7,8,9,11,12,14,24,25,27,29,31,32,33,35,36,42,44,48,54,55,56,58,62,63,64,67,69,70,74,77,80,83,84,85,86,87,88,89,91,92,93,94,95,98,99,102,106,109,110,112,121,122,123,124,126,129,130,131,133,134,135,136,137,138,145,149,152,153,154,156,157,160,162,168,169,172,175,176,178,182,183,184,185,186,188,189,190,191,192,193,194,198,200,202,203,204,205,208,210,211,212,213,214,218,219,220,221,226,230,236,237,240,242,246,247,250,251,252,254,255,259,263,264,266,268,269,270,271,273,275,279,280,281,282,289,292,294,295,299,300,302,308,310,312,313,314,316,317,318,320,321,325,326,328,331,333,335,336,337,341,342,343,344,350,355,356,357,360,364,365,366,370,371,374,375,376,378,379,380,383,388,390,393,395,397,398,399,403,404,405,406,412,414,417,419,422,423,426,427,432,433,436,437,438,440,442],
    "weeks": {
-    "2026-11-15": 42,
     "2026-11-22": 46,
     "2026-11-29": 48,
     "2026-12-06": 29,
     "2026-12-13": 29,
-    "2026-12-20": 30
+    "2026-12-20": 30,
+    "2026-12-27": 27
    },
    "questions": {
-    "gym-chains-overall-ko": 17,
-    "gyms-offer-value-memberships-ko": 20,
-    "fitness-gyms-best-facilities-2": 12,
-    "fitness-gyms-best-female-only": 22,
-    "fitness-gyms-best-personal-training": 31,
+    "gym-chains-overall-ko": 16,
+    "gyms-offer-value-memberships-ko": 18,
+    "fitness-gyms-best-female-only": 20,
+    "fitness-gyms-best-personal-training": 28,
     "fitness-gyms-best-twenty-four-hours": 7,
-    "fitness-pt-best-facility-type": 18,
-    "fitness-pt-best-facility-type-2": 15,
-    "fitness-pt-best-facility-type-3": 15,
-    "fitness-pt-best-rehabilitation-2": 13,
-    "personal-training-studios-offer-value-sessions-ko": 25,
-    "personal-training-studios-weight-loss-goals-ko": 23,
-    "fitness-gyms-transactional-twenty-four-hours": 6
+    "fitness-gyms-transactional-twenty-four-hours": 7,
+    "fitness-pt-best-facility-type": 16,
+    "fitness-pt-best-facility-type-2": 13,
+    "fitness-pt-best-facility-type-3": 14,
+    "fitness-pt-best-rehabilitation-2": 14,
+    "personal-training-studios-offer-value-sessions-ko": 24,
+    "personal-training-studios-weight-loss-goals-ko": 21,
+    "fitness-gyms-best-facilities-2": 11
    },
    "quotes": [
+    {
+     "text": "사전 상담: 체험 수업이나 상담 때 통증 부위와 병원 진단명을 알리고, 운동 범위를 어떻게 정하는지 물어보세요",
+     "ai": "Claude Haiku 5.5",
+     "week": "2026-12-27",
+     "slug": "fitness-pt-best-rehabilitation-2"
+    },
+    {
+     "text": "제일 추천하는 방식: 가까운 지점 2~3곳에서 상담하고, 가능하면 같은 트레이너에게 체험수업을 받아 비교하세요",
+     "ai": "GPT-6 Luna",
+     "week": "2026-12-27",
+     "slug": "fitness-gyms-best-personal-training"
+    },
     {
      "text": "상담 방문 전 앱에서 정찰제 가격과 1회 체험권 할인 여부를 먼저 확인하면 불필요한 영업 부담을 줄일 수 있습니다",
      "ai": "Google AI Overviews",
@@ -929,18 +966,6 @@
      "ai": "Claude Haiku 5.5",
      "week": "2026-12-13",
      "slug": "personal-training-studios-weight-loss-goals-ko"
-    },
-    {
-     "text": "체험 수업이나 무료 상담을 받고, 재활 목표와 평가 방식(측정 장비, 진행 기록)을 물어보면 비교가 쉽습니다",
-     "ai": "Claude Haiku 5.5",
-     "week": "2026-12-06",
-     "slug": "fitness-pt-best-rehabilitation-2"
-    },
-    {
-     "text": "정식 등록 전 1회 체험 PT를 받아보고 내 몸의 가동성이나 체형을 먼저 체크해 주는 트레이너인지 확인하세요",
-     "ai": "Google AI Overviews",
-     "week": "2026-12-06",
-     "slug": "fitness-gyms-best-personal-training"
     }
    ]
   }

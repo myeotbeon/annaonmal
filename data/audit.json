@@ -1,0 +1,120 @@
+{
+ "date": "2026-12-28",
+ "weeks": [
+  "2026-11-22",
+  "2026-11-29",
+  "2026-12-06",
+  "2026-12-13",
+  "2026-12-20",
+  "2026-12-27"
+ ],
+ "answers": 1449,
+ "words": 134,
+ "judged": 32416,
+ "said": [
+  5835,
+  6028
+ ],
+ "missed": 287,
+ "wrong": 94,
+ "fields": {
+  "interior": {
+   "answers": 269,
+   "words": {
+    "late": { "from": 7, "to": 8, "missed": 1, "wrong": 0 },
+    "hidden": { "from": 1, "to": 2, "missed": 1, "wrong": 0 },
+    "swap": { "from": 6, "to": 7, "missed": 1, "wrong": 0 },
+    "designfee": { "from": 9, "to": 15, "missed": 6, "wrong": 0, "grew": true },
+    "bizreg": { "from": 24, "to": 34, "missed": 10, "wrong": 0, "grew": true },
+    "neighbor": { "from": 19, "to": 25, "missed": 6, "wrong": 0 },
+    "bond": { "from": 44, "to": 43, "missed": 5, "wrong": 6 },
+    "stdform": { "from": 27, "to": 29, "missed": 2, "wrong": 0 },
+    "pay": { "from": 30, "to": 37, "missed": 7, "wrong": 0, "grew": true },
+    "protect": { "from": 24, "to": 25, "missed": 1, "wrong": 0 },
+    "period": { "from": 55, "to": 59, "missed": 6, "wrong": 2 },
+    "extra": { "from": 136, "to": 143, "missed": 7, "wrong": 0 },
+    "demolish": { "from": 143, "to": 123, "missed": 0, "wrong": 20 },
+    "manager": { "from": 108, "to": 136, "missed": 33, "wrong": 5 },
+    "license": { "from": 90, "to": 91, "missed": 2, "wrong": 1 },
+    "material": { "from": 140, "to": 147, "missed": 12, "wrong": 5 },
+    "warranty": { "from": 241, "to": 242, "missed": 1, "wrong": 0 },
+    "survey": { "from": 84, "to": 86, "missed": 2, "wrong": 0 },
+    "visit": { "from": 166, "to": 195, "missed": 32, "wrong": 3 },
+    "scope": { "from": 179, "to": 202, "missed": 23, "wrong": 0 },
+    "leak": { "from": 55, "to": 44, "missed": 0, "wrong": 11 }
+   }
+  },
+  "moving": {
+   "answers": 261,
+   "words": {
+    "late": { "from": 4, "to": 13, "missed": 10, "wrong": 1, "grew": true },
+    "theycancel": { "from": 2, "to": 3, "missed": 1, "wrong": 0, "grew": true },
+    "icancel": { "from": 13, "to": 16, "missed": 3, "wrong": 0 },
+    "notice": { "from": 12, "to": 16, "missed": 4, "wrong": 0 },
+    "crew": { "from": 127, "to": 121, "missed": 3, "wrong": 9 },
+    "scope": { "from": 144, "to": 146, "missed": 4, "wrong": 2 },
+    "refuse": { "from": 19, "to": 24, "missed": 5, "wrong": 0 },
+    "team": { "from": 109, "to": 113, "missed": 4, "wrong": 0 },
+    "visit": { "from": 178, "to": 182, "missed": 4, "wrong": 0 },
+    "aircon": { "from": 61, "to": 62, "missed": 1, "wrong": 0 }
+   }
+  },
+  "gym": {
+   "answers": 444,
+   "words": {
+    "listprice": { "from": 1, "to": 5, "missed": 4, "wrong": 0, "grew": true },
+    "extra": { "from": 94, "to": 89, "missed": 0, "wrong": 5 },
+    "noshow": { "from": 7, "to": 6, "missed": 0, "wrong": 1 },
+    "ptday": { "from": 72, "to": 74, "missed": 2, "wrong": 0 },
+    "pause": { "from": 5, "to": 4, "missed": 0, "wrong": 1, "grew": true },
+    "transfer": { "from": 20, "to": 19, "missed": 0, "wrong": 1 },
+    "autopay": { "from": 52, "to": 51, "missed": 0, "wrong": 1 },
+    "ad": { "from": 13, "to": 20, "missed": 7, "wrong": 0, "grew": true },
+    "broken": { "from": 56, "to": 59, "missed": 4, "wrong": 1 },
+    "hurt": { "from": 0, "to": 1, "missed": 1, "wrong": 0 },
+    "cert": { "from": 167, "to": 176, "missed": 9, "wrong": 0 }
+   }
+  },
+  "pilates": {
+   "answers": 154,
+   "words": {
+    "noshow": { "from": 16, "to": 15, "missed": 0, "wrong": 1 },
+    "booking": { "from": 40, "to": 42, "missed": 2, "wrong": 0 },
+    "pause": { "from": 6, "to": 5, "missed": 0, "wrong": 1 },
+    "health": { "from": 9, "to": 15, "missed": 6, "wrong": 0 },
+    "cert": { "from": 116, "to": 117, "missed": 1, "wrong": 0 }
+   }
+  },
+  "postpartum": {
+   "answers": 215,
+   "words": {
+    "otherhosp": { "from": 26, "to": 35, "missed": 9, "wrong": 0 },
+    "deposit": { "from": 6, "to": 5, "missed": 0, "wrong": 1 },
+    "extra": { "from": 70, "to": 72, "missed": 2, "wrong": 0 },
+    "stdform": { "from": 1, "to": 0, "missed": 0, "wrong": 1 },
+    "ratio": { "from": 93, "to": 94, "missed": 1, "wrong": 0 },
+    "night": { "from": 30, "to": 33, "missed": 3, "wrong": 0 },
+    "doctor": { "from": 103, "to": 97, "missed": 1, "wrong": 7 },
+    "sick": { "from": 94, "to": 106, "missed": 12, "wrong": 0 }
+   }
+  },
+  "funeral": {
+   "answers": 106,
+   "words": {
+    "hours": { "from": 9, "to": 13, "missed": 4, "wrong": 0, "grew": true },
+    "tip": { "from": 5, "to": 4, "missed": 0, "wrong": 1, "grew": true },
+    "goods": { "from": 15, "to": 16, "missed": 1, "wrong": 0 },
+    "cancel": { "from": 11, "to": 9, "missed": 0, "wrong": 2 },
+    "receipt": { "from": 8, "to": 13, "missed": 5, "wrong": 0, "grew": true },
+    "paytime": { "from": 29, "to": 30, "missed": 1, "wrong": 0 },
+    "posted": { "from": 65, "to": 68, "missed": 3, "wrong": 0 },
+    "total": { "from": 66, "to": 66, "missed": 2, "wrong": 2 },
+    "meals": { "from": 49, "to": 53, "missed": 4, "wrong": 0 },
+    "helper": { "from": 6, "to": 6, "missed": 1, "wrong": 1 },
+    "car": { "from": 47, "to": 48, "missed": 2, "wrong": 1 },
+    "altar": { "from": 13, "to": 13, "missed": 1, "wrong": 1 },
+    "sangjo": { "from": 3, "to": 5, "missed": 2, "wrong": 0, "grew": true }
+   }
+  }
+ }
+}

@@ -9,6 +9,6 @@
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs"
   },
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=20.11" },
   "license": "MIT"
 }

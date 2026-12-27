@@ -48,7 +48,7 @@ for (const f of fields) {
 put('/q/', questionsPage(fields));
 for (const me of aiPages(fields)) put(`/ai/${me.slug}/`, aiPage(me, fields));
 put('/ai/', aisPage(fields));
-put('/how/', howPage(fields, proof));
+put('/how/', howPage(fields, proof, json('data/audit.json')));
 save('404.html', shell({ path: '/404', og: 'home', alt: picture, paper: main.paper, ink: main.ink, script: false, title: '없는 쪽입니다 | 안 나온 말', desc: '주소를 다시 확인해 주세요.', body: `<div class="one" style="min-height:100svh">${bar(fields)}<h1>없는 쪽입니다</h1><div class="go"><a class="b on" href="/">첫 화면으로</a></div></div>` }));
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${main.data.weeks.at(-1)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 save('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);

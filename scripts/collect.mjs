@@ -70,12 +70,13 @@ for (const f of fields) {
   const cells = Object.fromEntries(weeks.map(week => [week, questions.map(q => all.filter(a => a.week === week && a.slug === q.slug).length)]));   // 답 번호가 어느 주 어느 질문인지 되찾는 표
   const form = /표준\s?((이사|이용|시공|도급|공사|인테리어)\s?)?(약관|계약서)/, ftc = new RegExp(`(공정\\s?거래\\s?위원회|공정위)[^.\\n]{0,12}${form.source}`), many = re => all.filter(a => re.test(clean(a.text))).length;
   const named = many(form), ftcNamed = many(ftc);   // ‘표준약관’이나 ‘표준계약서’라는 말이 나온 답(플랫폼이나 업체가 만든 계약서를 부른 답도 몇 편 있다)과, 공정거래위원회 것이라고까지 말한 답
-  const fees = all.flatMap((a, i) => sentences(a.text).some(fee) ? [i] : []);   // 위약금으로 얼마를 떼는지 말한 답의 번호
-  const asked = weeks.flatMap(w => f.slugs.filter(s => cache.has(w, s)).flatMap(s => { const { models = [], responses = [] } = cache.read(w, s); return responses.filter(r => asksBack(r.response_text || '')).map(r => ({ ai: models.find(m => m.model_id === r.model_id)?.name || r.model_id })); }));   // 지역만 되묻고 끝나 셈에서 뺀 답
+  const priced = all.map((a, i) => ({ a, i, list: sentences(a.text).filter(fee) })).filter(x => x.list.length), fees = priced.map(x => x.i);   // 위약금으로 얼마를 떼는지 말한 답의 번호
+  const asked = weeks.flatMap(w => f.slugs.filter(s => cache.has(w, s)).flatMap(s => { const { models = [], responses = [] } = cache.read(w, s); return responses.filter(r => asksBack(r.response_text || '')).map(r => ({ week: w, ai: models.find(m => m.model_id === r.model_id)?.name || r.model_id })); }));   // 지역만 되묻고 끝나 셈에서 뺀 답
   const from = { source: 'GenRank.com API v2, GET /questions/{slug}/results?language=ko&week={측정 주}', responses: weeks.reduce((n, w) => n + f.slugs.filter(s => cache.has(w, s)).length, 0), made: 'scripts/collect.mjs가 위 응답의 답 원문을 세어 만든 파일. 손으로 고치지 않는다' };
-  const last = Object.fromEntries(all.map(a => [a.ai, a.week])), until = Object.fromEntries(Object.entries(last).filter(([, w]) => w !== weeks.at(-1)));   // 마지막 측정에는 답이 없는 AI와 그 답이 있던 마지막 주
+  const last = {}; for (const { ai, week } of [...all, ...asked]) if (!(last[ai] >= week)) last[ai] = week;
+  const until = Object.fromEntries(Object.entries(last).filter(([, w]) => w !== weeks.at(-1)));   // 마지막 측정에서는 묻지 않은 AI와, 마지막으로 물은 주. 되묻기만 한 답도 물은 것으로 친다
   const ais = [...new Set(all.map(a => a.ai))].sort(), by = all.map(a => ais.indexOf(a.ai));   // 답 번호마다 어느 AI의 답인지
-  const out = { ...from, field: f.id, weeks, answers: all.length, asked: asked.length, askedBy: tally(asked, 'ai'), named, ftcNamed, fees, byWeek: tally(all, 'week'), cells, byAI: tally(all, 'ai'), until, ais, by, questions, words };
+  const out = { ...from, field: f.id, weeks, answers: all.length, asked: asked.length, askedBy: tally(asked, 'ai'), named, ftcNamed, fees, feeSays: quotes({ ai: [/위약금|해약금|배상금/] }, priced, new Set(), branded), byWeek: tally(all, 'week'), cells, byAI: tally(all, 'ai'), until, ais, by, questions, words };
   fs.writeFileSync(path.join(ROOT, 'data', f.id + '.json'), JSON.stringify(out, null, 1).replace(/\[[\d,\s]+\]/g, m => m.replace(/\s+/g, '')) + '\n');
   console.log(`${f.name}: 답 ${all.length}편(되묻기만 한 ${asked.length}편은 뺌), 질문 ${questions.length}개, ${weeks[0]}~${weeks.at(-1)}, 표준약관이라는 말 ${named}편(공정거래위원회까지 ${ftcNamed}편), 그만두는 말 ${new Set(f.quit.flatMap(id => words[id].marks)).size}편, 위약금이 얼마인지 ${fees.length}편`);
 }

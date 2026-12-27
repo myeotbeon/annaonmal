@@ -1,11 +1,11 @@
 // 업종마다 한 쪽: /interior/ … 첫 화면 / 도 같은 틀을 쓴다.
-import { esc, gaji, josa, span, askUrl, catUrl, size, ends, tally, quotes, source, hurt, bar, foot } from '../lib/page.mjs';
+import { esc, gaji, josa, day, span, askUrl, catUrl, size, tally, quotes, source, hurt, bar, foot } from '../lib/page.mjs';
 import { left } from './left.mjs';
 import { six } from './six.mjs';
 import { pair } from './pair.mjs';
 import { aisOf } from './ai.mjs';
 import { tableOf } from '../lib/count.mjs';
-import { current } from '../lib/ais.mjs';
+import { current, where } from '../lib/ais.mjs';
 import { aiName, aiSlug } from '../../src/ko.js';
 
 const plain = r => r instanceof RegExp ? { re: r.source } : Array.isArray(r) ? r.map(plain) : r;
@@ -31,10 +31,10 @@ ${bar(fields, f.id)}
 <div class="dock"><button class="b on" data-do="listen">마이크 켜기 <small>녹음하지 않습니다</small></button>${f.sample ? `<button class="b" data-do="sample">예시 상담 틀기 <small>${Math.floor(f.sample.seconds)}초</small></button>` : ''}
 <div class="more"><button class="t" data-do="after">상담이 벌써 끝났나요?</button><button class="t" data-do="just" hidden>방금 한 상담 다시 보기</button><button class="t" data-do="shelf" hidden></button></div></div>
 <ol class="words">
-${f.words.map(w => `<li class="w s${size(w.share)}" data-id="${w.id}"><a href="/${f.id}/${w.id}/">${w.word}</a></li>`).join('\n')}
+${f.words.map(w => `<li class="w s${size(w.share)}" data-id="${w.id}"><a href="/${f.id}/${w.id}/">${w.word}</a>${size(w.share) === 1 ? `<small>${w.n}편</small>` : ''}</li>`).join('\n')}
 </ol>
 <ol class="talk" aria-label="상담에서 들린 말"></ol>
-<div class="key"><p><span class="rarer">AI에게 물어도 잘 안 나오는 말일수록 글자가 큽니다. </span><span class="pick ask"><span>${f.other} 고르는 질문 ${d.questions.length}개</span><select aria-label="AI에게 물은 말 바꾸기" aria-describedby="ends"><option value="">${f.other} 고르는 질문 ${d.questions.length}개</option>${d.questions.map(q => `<option value="${q.slug}">“${esc(q.text)}”</option>`).join('')}</select></span>에 <span class="pick who"><span>여러 AI</span><select aria-label="답한 AI 바꾸기" aria-describedby="ends"><option value="">여러 AI</option>${current(f).map(ai => `<option value="${aiSlug(ai)}">${aiName(ai)}</option>`).join('')}</select></span><span id="by">가</span> 한 답 <span id="of">${d.answers}</span>편을 셌습니다. <span class="also"><span id="ends">${ends(f.words)}</span>. </span>출처 <a class="from" href="${catUrl(f.categories[0])}" data-all="${catUrl(f.categories[0])}" data-name="GenRank.com ${f.name}">GenRank.com ${f.name}</a>, <span class="weeks">${span(d.weeks)}</span>. <span class="fresh" role="status"></span></p></div>
+<div class="key"><p><span class="pick ask"><span>${f.other} 고르는 질문 ${d.questions.length}개</span><select aria-label="AI에게 물은 말 바꾸기"><option value="">${f.other} 고르는 질문 ${d.questions.length}개</option>${d.questions.map(q => `<option value="${q.slug}">“${esc(q.text)}”</option>`).join('')}</select></span>에 <span class="pick who"><span>여러 AI</span><select aria-label="답한 AI 바꾸기"><option value="">여러 AI</option>${current(f).map(ai => `<option value="${aiSlug(ai)}" data-name="${aiName(ai)}">${aiName(ai)}${where(ai) && ` (${where(ai)})`}</option>`).join('')}</select></span><span id="by">가</span> 한 답 <span id="of">${d.answers}</span>편<span class="grow">에 드문 말일수록 글자가 큽니다</span>. <span class="also">큰 말 옆의 숫자가 그 말을 한 답입니다. </span>출처 <a class="from" href="${catUrl(f.categories[0])}" data-all="${catUrl(f.categories[0])}" data-name="GenRank.com ${f.name}">GenRank.com ${f.name}</a>, <span class="weeks">${span(d.weeks)}</span>. <span class="fresh" role="status"></span></p></div>
 </section>`;
 }
 
@@ -58,10 +58,13 @@ ${when(d)}<p class="src"><a href="/${f.id}/?day=${d.id}">${d.of ? '이날' : '�
 <p class="put"><button class="b on" data-do="calendar" disabled>달력에 넣기</button> <span class="src" role="status">위에서 날짜를 하나 이상 고르세요.</span></p></section>`;
 }
 
+/** 고르는 목록에는 없지만 편수에는 든 답: 이제는 재지 않는 AI가 한 것 */
+const stopped = d => { const list = Object.entries(d.until); return list.length ? `답 ${d.answers}편에는 ${[...new Set(list.map(([, week]) => day(week)))].join(', ')} 측정까지만 있는 ${list.map(([ai]) => aiName(ai)).join(', ')}의 답 ${list.reduce((n, [ai]) => n + d.byAI[ai], 0)}편도 들어 있습니다. ` : ''; };
+
 /** 이 업종의 상담으로 잰 값. 네 편 넘게 목소리로 만든 업종은 들려준 값, 나머지는 대본 글자를 넣은 값 */
-function tried(f, { text, voice }) {
+function tried(f, { text, voice, human }) {
   const v = voice[f.id], t = text[f.id], loud = v.talks > 3, { said, not } = loud ? v.calm : t, count = ['', '한', '두', '세', '네', '다섯', '여섯'];
-  return `<p>말을 알아듣도록 가르칠 때 쓰지 않은 ${loud ? `${f.scene} ${count[v.talks]} 편(합성한 목소리, ${Math.round(v.minutes)}분)을 들려주어 시험했더니` : `${f.scene} 대본 ${count[t.talks]} 편(${t.lines}줄)을 글자로 넣어 시험했더니`}, 나온 말 ${said[1]}개 가운데 ${said[0]}개를 알아들었고, 안 나온 말 ${not[1]}개 가운데 ${not[0] ? `${not[0]}개를 나온 말로 잘못 들었습니다` : '나온 말로 잘못 들은 것은 없었습니다'}. 잘못 들은 말은 눌러서 되살립니다.</p>`;
+  return `<p>말을 알아듣도록 가르칠 때 쓰지 않은 ${loud ? `${f.scene} ${count[v.talks]} 편(합성한 목소리, ${Math.round(v.minutes)}분)을 들려주어 시험했더니` : `${f.scene} 대본 ${count[t.talks]} 편(${t.lines}줄)을 글자로 넣어 시험했더니`}, 나온 말 ${said[1]}개 가운데 ${said[0]}개를 알아들었고, 안 나온 말 ${not[1]}개 가운데 ${not[0] ? `${not[0]}개를 나온 말로 잘못 들었습니다` : '나온 말로 잘못 들은 것은 없었습니다'}. 사람이 백과사전 문장을 읽은 녹음 ${human.minutes}분을 들려주었을 때는 안 나온 말 ${human.voice[f.id][1]}개 가운데 ${human.voice[f.id][0]}개를 잘못 지웠습니다. 잘못 지운 말은 눌러서 되살립니다.</p>`;
 }
 
 export function fieldBody(f, fields, proof, home) {
@@ -74,7 +77,7 @@ export function fieldBody(f, fields, proof, home) {
 <main>
 ${left(f)}
 
-${side && side + '\n\n'}${home ? six(fields) + '\n\n' : ''}${side ? '' : `<section id="found"><h2>${f.found.title}</h2>
+${home ? six(fields) + '\n\n' : ''}${side && side + '\n\n'}${side ? '' : `<section id="found"><h2>${f.found.title}</h2>
 <p>${told.replace('{n}', d.answers).replace('{w}', d.weeks.length)}</p>
 <p class="src">아래 그림은 세로줄 하나가 답 한 편이고, 길고 진한 줄이 그 말이 나온 답입니다.</p>
 <ol class="found">${found.map(w => `<li><div class="left"><p class="src">${f.form.short} ${w.clause.art}</p><h3><a href="/${f.id}/${w.id}/">${w.word}</a></h3><p class="plain">${w.clause.text}${w.clause.law ? ' ' + w.clause.law : ''}</p>${w.harm ? `<p class="src">${hurt(f, w)}</p>` : ''}</div>
@@ -86,17 +89,18 @@ ${more.length ? `<p>이 밖에 조항은 있는데 답에 드문 말: ${more.map
 <section id="all"><h2>${f.scene}에서 들어야 할 말 ${gaji(f.words.length)}</h2>
 <p>말마다 소리 내어 읽을 질문과 계약서에 옮겨 적을 문장을 붙여 두었습니다. 옆의 수는 그 말을 한 AI 답입니다.</p>
 <ul class="index">${f.words.map(w => `<li><a href="/${f.id}/${w.id}/">${w.word}</a><span data-n="${w.id}">${w.n}편</span></li>`).join('')}</ul>
-<p class="src" style="margin-top:14px">AI 답 <span data-answers>${d.answers}</span>편 기준. 출처 <a href="${catUrl(f.categories[0])}">GenRank.com ${f.name}</a>, <span data-weeks>${span(d.weeks)}</span>.</p></section>
+<p class="src" style="margin-top:14px">AI 답 <span data-answers>${d.answers}</span>편 기준. 출처 <a href="${catUrl(f.categories[0])}">GenRank.com ${f.name}</a>, <span data-weeks>${span(d.weeks)}</span>.</p>${home ? `
+<p>AI에게 물은 <a href="/q/">질문 ${fields.reduce((n, x) => n + x.data.questions.length, 0)}개</a>마다, 물어본 <a href="/ai/">AI</a>마다 빠뜨린 말도 따로 모아 두었습니다.</p>` : ''}</section>
 
-<section id="questions"><h2>AI에게 이렇게만 묻고 상담에 간다면</h2>
-<p>질문마다 AI 답을 모두 뒤져, 단 한 편에도 안 나온 말을 골랐습니다.</p>
-<ul class="asks">${d.questions.map(q => { const none = f.words.filter(w => !d.words[w.id].questions[q.slug]); return `<li><a class="q" href="/q/${q.slug}/">“${esc(q.text)}”</a><p>${none.length ? `답 ${q.answers}편에 안 나온 말 ${gaji(none.length)}: ${none.slice(0, 6).map(w => w.word).join(', ')}${none.length > 6 ? ' …' : ''}` : `답 ${q.answers}편에 모든 말이 한 번은 나왔습니다`}</p><p class="src"><a href="${askUrl(q.slug)}">GenRank.com에서 이 질문의 답 보기</a>, ${span(d.weeks)}</p></li>`; }).join('')}</ul></section>
+${home ? '' : `<section id="questions"><h2>AI에게 이렇게만 묻고 상담에 간다면</h2>
+<p>질문마다 AI 답을 모두 뒤져, 단 한 편도 하지 않은 말을 골랐습니다.</p>
+<ul class="asks">${d.questions.map(q => { const none = f.words.filter(w => !d.words[w.id].questions[q.slug]); return `<li><a class="q" href="/q/${q.slug}/">“${esc(q.text)}”</a><p>${none.length ? `답 ${q.answers}편이 모두 빠뜨린 말 ${gaji(none.length)}: ${none.slice(0, 6).map(w => w.word).join(', ')}${none.length > 6 ? ' …' : ''}` : `답 ${q.answers}편에 모든 말이 한 번은 나왔습니다`}</p><p class="src"><a href="${askUrl(q.slug)}">GenRank.com에서 이 질문의 답 보기</a>, ${span(d.weeks)}</p></li>`; }).join('')}</ul></section>
 
 <section id="ais"><h2>어느 AI에게 물어보고 가시나요?</h2>
-<p>같은 질문을 같은 주에 물어도 빠지는 말은 AI마다 다릅니다. 물어본 AI를 고르면, 그 AI가 빠뜨린 말이 첫 화면에서 커집니다.</p>
-${aisOf(f)}<p class="src" style="margin-top:14px">${source(f)}</p></section>
+<p>같은 질문을 같은 주에 물어도 빠뜨리는 말은 AI마다 다릅니다. 물어본 AI를 첫 화면에서 고르면, 그 AI가 한 번도 안 한 말이 가장 큰 글자가 됩니다.</p>
+${aisOf(f)}<p class="src" style="margin-top:14px">${stopped(d)}${source(f)}</p></section>
 
-<section id="sound"><h2>소리는 폰 밖으로 나가지 않습니다</h2>
+`}<section id="sound"><h2>소리는 폰 밖으로 나가지 않습니다</h2>
 <p>말소리를 글자로 바꾸는 파일을 폰에 내려받아 폰 안에서 돌립니다. 이 사이트에는 소리를 받을 서버가 없고, 한 번 받아 두면 비행기 모드에서도 듣습니다. 소리는 글자로 바뀌는 즉시 버리고, 들린 말 앞뒤 몇 마디는 이 창을 닫을 때까지만 남습니다. [이 ${f.other} 적어 두기]를 누르면 이름과 날짜, 무엇이 나왔고 안 나왔는지만 폰에 남습니다.</p>
 <p>전화로 상담했다면 통화 녹음 파일을 넣으세요. 그 파일도 폰 안에서만 듣습니다. <button class="t" data-do="call">통화 녹음 넣기</button></p>
 ${proof ? tried(f, proof) : ''}<p class="src"><a href="/how/">세는 법과 알아듣는 정확도</a></p></section>

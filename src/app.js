@@ -2,7 +2,7 @@
 import { finder } from '/ear/find.js';
 import { asks as listenFor } from '/ear/again.js';
 import { Listener, engine, microphone, supported, light, dark } from '/listen.js';
-import { gaji, clock, esc, josa, day, size, ends, span, askUrl, around } from '/ko.js';
+import { gaji, clock, esc, josa, day, size, span, askUrl, around } from '/ko.js';
 import { count } from '/count.js';
 import { fresh } from '/fresh.js';
 import { plan, move, ics, google } from '/days.js';
@@ -186,22 +186,29 @@ function desk() {
 
   // ── 글자 크기는 GenRank.com의 답이 정한다 ─────────────────
   // 질문이나 AI를 고르면 그 답만으로, 새로 잰 주가 더해지면 그 주까지 넣어 다시 정한다
-  const pick = { ask: $('.ask select', stage), ai: $('.who select', stage) }, label = el => el.selectedOptions[0].textContent, LEAST = 3;
+  const pick = { ask: $('.ask select', stage), ai: $('.who select', stage) }, label = el => el.selectedOptions[0].dataset.name || el.selectedOptions[0].textContent, LEAST = 3;
   let tally = field;   // 고른 질문과 AI의 답만 센 값
   /** 지금 세고 있는 답의 이름: ‘AI 답’, ‘고른 질문의 네이버 AI 브리핑 답’ */
   const basket = () => `${pick.ask.value ? '고른 질문의 ' : ''}${pick.ai.value ? label(pick.ai) : 'AI'} 답`;
   function weigh() {
     tally = count(field, pick.ask.value, pick.ai.value); if (!tally.answers) { pick.ask.value = pick.ai.value = ''; tally = count(field); }   // 고른 질문을 더는 재지 않으면 모두 센 값으로 돌아간다
-    const q = pick.ask.value, answers = tally.answers, from = $('.from', stage), who = label(pick.ai);
-    for (const w of field.words) { w.now = tally.words[w.id]; const li = items.get(w.id), s = size(w.now / answers); li.classList.remove('s1', 's2', 's3', 's4', 's5'); li.classList.add('s' + s); }
+    const q = pick.ask.value, answers = tally.answers, from = $('.from', stage), who = label(pick.ai), picked = !!(q || pick.ai.value); stage.classList.toggle('picked', picked);
+    for (const w of field.words) { w.now = tally.words[w.id]; const li = items.get(w.id), s = size(w.now / answers); li.classList.remove('s1', 's2', 's3', 's4', 's5'); li.classList.add('s' + s);
+      $('small', li)?.remove(); if (s === 1 && !picked) { const n = document.createElement('small'); n.textContent = `${w.now}편`; li.append(n); } }   // 가장 드문 말에는 몇 편이 말했는지 붙인다. 질문이나 AI를 고르면 가장 큰 말은 모두 0편이라 붙이지 않는다
     const order = [...field.words].sort(rarest);
     if (mode === 'idle') lay([['', order]]);
-    $('#of').textContent = answers; $('#ends').textContent = ends(order.map(w => ({ word: w.word, n: w.now })));
-    for (const el of [pick.ask, pick.ai]) $('span', el.parentNode).textContent = label(el); $('#by').textContent = josa(who, '이', '가').slice(who.length);
+    $('#of').textContent = answers; if ($('.read', state)) read();
+    for (const el of [pick.ask, pick.ai]) { $('span', el.parentNode).textContent = label(el); el.dataset.at = el.value; } $('#by').textContent = josa(who, '이', '가').slice(who.length);
+    if (pick.ai.value && !q) $('span', pick.ask.parentNode).textContent = label(pick.ask).replace(/\d+(?=개$)/, field.asks.filter(a => count(field, a, pick.ai.value).answers).length);   // 고른 AI가 되묻기만 해서 답이 남지 않은 질문은 세지 않는다
     // 답이 세 편도 안 되는 짝은 고르지 못하게 한다. 한두 편으로는 그 AI가 빠뜨렸다고 하기 어렵다
     for (const o of pick.ask.options) o.disabled = !!o.value && count(field, o.value, pick.ai.value).answers < LEAST; for (const o of pick.ai.options) o.disabled = !!o.value && count(field, q, o.value).answers < LEAST;
     from.href = q ? askUrl(q) : from.dataset.all; from.textContent = q ? 'GenRank.com의 이 질문' : from.dataset.name; $('.weeks', stage).textContent = span(field.weeks);
     if (mode === 'done') finish(last); else fit();
+  }
+  /** 화면 읽는 법: 굵기는 상담이, 크기는 AI의 답이 정한다. 질문이나 AI를 골랐으면 그래서 무엇이 커졌는지 적는다 */
+  function read() {
+    const none = field.words.filter(w => !w.now).length, who = pick.ai.value ? label(pick.ai) : 'AI', tap = '누르면 질문이 나옵니다.';
+    state.innerHTML = `<span class="read">${pick.ask.value || pick.ai.value ? `${pick.ask.value ? '이 질문에 ' : ''}${josa(who, '이', '가')} ${none ? `한 번도 안 한 말 ${gaji(none)}가 가장 큽니다` : '모든 말을 한 번은 했습니다'}. ${tap}` : `굵으면 ${josa(field.other, '이', '가')} 안 한 말, 크면 AI도 거의 안 해 준 말입니다. ${tap}<span class="wide"> ${back} ${begin}.</span>`}</span>`;
   }
   const ask = () => fresh(field, {
     say(text, again) { const el = $('.fresh', stage), key = el.closest('.key'), up = mode === 'idle' && stage.classList.contains('up'), before = up && key.offsetHeight; el.textContent = text; el.classList.toggle('stay', !!again); if (again === true) { const b = document.createElement('button'); b.className = 't'; b.dataset.do = 'fresh'; b.textContent = '다시 묻기'; el.append(' ', b); } if (up && (key.offsetHeight > before || stage.classList.contains('tight'))) fit(); },   // 줄이 늘었거나 접혀 있을 때만. 읽는 사이에 글자 크기가 흔들리지 않게 한다. again: true면 [다시 묻기]를 붙이고, 'stay'면 글만 붙들어 작은 폰에서도 접지 않는다
@@ -216,7 +223,7 @@ function desk() {
   const speaker = l => l.who === 'S' ? field.other : '손님';
   async function preview() {   // 처음 열었을 때 소리 없이 빠르게 한 번 돈다
     if (!field.sample) return;
-    const me = ++run; hush(true); state.textContent = `${begin}. 예시 상담 ${Math.floor(field.sample.seconds)}초를 빠르게 돌립니다.`; await wait(2600);
+    const me = ++run; hush(true); state.textContent = `${begin}. 곧 예시 상담이 소리 없이 지나갑니다.`; await wait(2200);
     for (const l of field.sample.lines) {
       if (me !== run) return;
       line(l.text, l.hits, l.at, speaker(l)); await wait(420);
@@ -225,8 +232,8 @@ function desk() {
     }
     if (me === run) shown();
   }
-  /** 예시가 지나간 화면을 읽는 법과 다시 켤 까닭. 넓은 화면에는 켜는 때까지 이어 적는다 */
-  function shown() { hush(false); state.innerHTML = `굵은 글자가 안 나온 말입니다. 누르면 질문이 나옵니다. <span class="back">${back}</span><span class="wide"> ${begin}.</span>`; }
+  /** 예시가 지나갔다 */
+  function shown() { hush(false); read(); }
   let audio;
   function sample() {
     reset('sample'); head.innerHTML = '나온 말은 홀쭉해집니다.<br>안 나온 말만 굵게 남습니다.'; const me = run, { src, lines, seconds } = field.sample; let i = 0;
@@ -485,7 +492,7 @@ function desk() {
   async function card() {
     const hue = getComputedStyle(page), order = [...field.words].sort(rarest);
     const blob = await draw({ paper: hue.getPropertyValue('--paper').trim(), ink: hue.getPropertyValue('--ink').trim(), title: [`${kind === 'sample' ? '예시 ' : ''}${field.scene}에서`, head.textContent],
-      words: order.map(w => ({ word: w.word, size: size(w.now / total()), said: !!heard.get(w.id)?.sure, maybe: heard.get(w.id)?.sure === false, no: !!heard.get(w.id)?.no })), foot: [refused().length ? '굵은 글자가 안 나온 말입니다. 밑줄 그은 말은 불리한 답을 들었습니다.' : '굵은 글자가 상담에서 안 나온 말입니다. AI 답에 드문 말일수록 큽니다.', `출처 GenRank.com ${field.name}, ${span(field.weeks)}`, location.host] });
+      words: order.map(w => ({ word: w.word, size: size(w.now / total()), said: !!heard.get(w.id)?.sure, maybe: heard.get(w.id)?.sure === false, no: !!heard.get(w.id)?.no })), foot: [refused().length ? '굵은 글자가 안 나온 말입니다. 밑줄 그은 말은 불리한 답을 들었습니다.' : `굵은 글자가 상담에서 안 나온 말입니다. ${basket()} ${total()}편에 드문 말일수록 큽니다.`, `출처 GenRank.com ${field.name}, ${span(field.weeks)}`, location.host] });
     show('그림으로 보내기', `<img class="card" alt="안 나온 말을 굵게 적은 그림. ${head.textContent}" src="${URL.createObjectURL(blob)}"><p class="why">함께 결정할 사람에게 보내 보세요. 들린 말이나 업체 이름은 들어 있지 않습니다.</p>`, [['보내기', async b => { if (inside && !navigator.canShare) b.textContent = '이 화면을 캡처해 보내세요'; else if (await send(blob, `안나온말-${field.name}.png`) === 'saved') { b.textContent = '그림을 내려받았습니다'; $('.why', sheet).textContent = '사진첩이나 내려받은 파일에서 보내세요.'; } }]], { onend: () => URL.revokeObjectURL($('.card', sheet)?.src) });
   }
   /** 적어 둘 상담 하나. visit에 id가 있으면 그 상담을 고쳐 적는다 */
@@ -530,7 +537,8 @@ function desk() {
   // 높이만 바뀌면 줄었을 때와, 맨 위에서 늘었을 때만 다시 맞춘다. 내려가 읽는 중에 위가 늘면 글이 밀린다. 창이 떠 있거나 120px 넘게 줄면 자판이 올라온 것이라 그대로 둔다
   addEventListener('resize', () => { const [h] = room(); if (page.clientWidth !== width || matchMedia('(min-width: 900px)').matches || !sheet.open && (h < tall - 1 && h > tall - 120 || h > tall + 1 && scrollY < 1)) fit(); });
   items.forEach((li, id) => li.style.viewTransitionName = 'w-' + id);
-  for (const el of [pick.ask, pick.ai]) el.addEventListener('change', () => { if (mode === 'idle') { run++; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = hint; } change(weigh); });
+  for (const el of [pick.ask, pick.ai]) el.addEventListener('change', () => { if (mode === 'idle') { run++; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); hush(false); } change(() => { weigh(); if (mode === 'idle') read(); }); });
+  addEventListener('pageshow', () => { if ([pick.ask, pick.ai].some(el => el.dataset.at !== el.value)) { weigh(); if (mode === 'idle') read(); } });   // 뒤로 돌아오면 브라우저가 고르는 칸의 값만 되살리고 셈은 그대로 둔다
   if (box) { const chosen = keep.dates(field.id); for (const i of $$('input[type=date]', box)) { i.value = chosen[i.name] || ''; i.addEventListener('change', () => dates(true)); } dates(); }
 
   // ── 열기 ─────────────────────────────────
