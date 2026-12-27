@@ -13,6 +13,10 @@
  ],
  "answers": 113,
  "asked": 13,
+ "askedBy": {
+  "GPT-6 Luna": 10,
+  "Naver AI Tab": 3
+ },
  "named": 1,
  "ftcNamed": 0,
  "fees": [],
@@ -46,6 +50,17 @@
   "Microsoft Copilot": "2026-11-29",
   "Google AI Mode": "2026-11-29"
  },
+ "ais": [
+  "Claude Haiku 5.5",
+  "GPT-6 Luna",
+  "Gemini 3.5 Flash-Lite",
+  "Google AI Mode",
+  "Google AI Overviews",
+  "Microsoft Copilot",
+  "Naver AI Briefing",
+  "Naver AI Tab"
+ ],
+ "by": [0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,4,6,0,2,1,4,7,6,0,2,1,4,7,6,0,2,4,6,0,2,1,4,7,6,0,2,1,4,7,6,0,2,4,6,0,2,4,7,6,0,2,1,4,7,6],
  "questions": [
   {
    "slug": "care-funeral-best-general",

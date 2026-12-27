@@ -3,6 +3,10 @@ import { esc, gaji, josa, span, askUrl, catUrl, size, ends, tally, quotes, sourc
 import { left } from './left.mjs';
 import { six } from './six.mjs';
 import { pair } from './pair.mjs';
+import { aisOf } from './ai.mjs';
+import { tableOf } from '../lib/count.mjs';
+import { current } from '../lib/ais.mjs';
+import { aiName, aiSlug } from '../../src/ko.js';
 
 const plain = r => r instanceof RegExp ? { re: r.source } : Array.isArray(r) ? r.map(plain) : r;
 /** 물어본 뒤에 누르는 단추 [불리한 답, 유리한 답]. content에 적지 않은 말은 app.js가 [안 된대요] [약속받았어요]로 둔다 */
@@ -11,12 +15,12 @@ const reply = ({ see = [], told = [], own = {} }, id) => own[id] || (see.include
 export const client = f => ({
   id: f.id, name: f.name, other: f.other, scene: f.scene, doc: f.doc, answers: f.data.answers, weeks: f.data.weeks, form: f.form, letter: f.letter, days: f.days, often: f.often, bye: f.bye, signed: f.signed, place: f.place,
   words: f.words.map(w => ({ id: w.id, word: w.word, aloud: w.aloud, ask: w.ask, n: w.n, size: size(w.share), clause: w.clause, why: w.why, write: w.write, reply: reply(f.reply, w.id), refused: f.refused?.[w.id], named: w.named, must: w.must?.map(plain), say: w.say.map(plain), unless: w.unless && plain(w.unless) })),
-  // 질문마다 몇 편이 그 말을 했는지. 첫 화면에서 질문을 고르면 이 값으로 글자 크기를 다시 정한다
-  questions: Object.fromEntries(f.data.questions.map(q => [q.slug, { answers: q.answers, words: Object.fromEntries(f.words.map(w => [w.id, f.data.words[w.id].questions[q.slug] || 0])) }])),
+  // 답 번호마다 어느 질문에 어느 AI가 한 답인지와, 말마다 그 말을 한 답의 번호. 첫 화면에서 질문이나 AI를 고르면 이 표로 다시 세어 글자 크기를 정한다(src/count.js)
+  ...tableOf(f),
   sample: f.sample && { src: `/sample/${f.id}.mp3`, seconds: f.sample.seconds, lines: f.sample.lines }
 });
 
-/** 폰 한 화면. 글자 크기와 차례는 고른 질문의 GenRank.com 답에서 센 값, 굵기는 상담에서 나왔는지가 정한다.
+/** 폰 한 화면. 글자 크기와 차례는 고른 질문과 AI의 GenRank.com 답에서 센 값, 굵기는 상담에서 나왔는지가 정한다.
  *  글로 읽을 때 제목 다음이 곧 [마이크 켜기]가 되게 단추를 말 목록 앞에 적는다. 휴대폰에서는 엄지가 닿는 맨 아래에 그린다(app.css의 grid) */
 function stage(f, fields) {
   const d = f.data;
@@ -30,7 +34,7 @@ ${bar(fields, f.id)}
 ${f.words.map(w => `<li class="w s${size(w.share)}" data-id="${w.id}"><a href="/${f.id}/${w.id}/">${w.word}</a></li>`).join('\n')}
 </ol>
 <ol class="talk" aria-label="상담에서 들린 말"></ol>
-<div class="key"><p><span class="rarer">AI에게 물어도 잘 안 나오는 말일수록 글자가 큽니다. </span><span class="pick"><span>${f.other} 고르는 질문 ${d.questions.length}개</span><select aria-label="AI에게 물은 말 바꾸기" aria-describedby="ends"><option value="">${f.other} 고르는 질문 ${d.questions.length}개</option>${d.questions.map(q => `<option value="${q.slug}">“${esc(q.text)}”</option>`).join('')}</select></span>에 AI가 한 답 <span id="of">${d.answers}</span>편을 셌습니다. <span class="also"><span id="ends">${ends(f.words)}</span>. </span>출처 <a class="from" href="${catUrl(f.categories[0])}" data-all="${catUrl(f.categories[0])}" data-name="GenRank.com ${f.name}">GenRank.com ${f.name}</a>, <span class="weeks">${span(d.weeks)}</span>. <span class="fresh" role="status"></span></p></div>
+<div class="key"><p><span class="rarer">AI에게 물어도 잘 안 나오는 말일수록 글자가 큽니다. </span><span class="pick ask"><span>${f.other} 고르는 질문 ${d.questions.length}개</span><select aria-label="AI에게 물은 말 바꾸기" aria-describedby="ends"><option value="">${f.other} 고르는 질문 ${d.questions.length}개</option>${d.questions.map(q => `<option value="${q.slug}">“${esc(q.text)}”</option>`).join('')}</select></span>에 <span class="pick who"><span>여러 AI</span><select aria-label="답한 AI 바꾸기" aria-describedby="ends"><option value="">여러 AI</option>${current(f).map(ai => `<option value="${aiSlug(ai)}">${aiName(ai)}</option>`).join('')}</select></span><span id="by">가</span> 한 답 <span id="of">${d.answers}</span>편을 셌습니다. <span class="also"><span id="ends">${ends(f.words)}</span>. </span>출처 <a class="from" href="${catUrl(f.categories[0])}" data-all="${catUrl(f.categories[0])}" data-name="GenRank.com ${f.name}">GenRank.com ${f.name}</a>, <span class="weeks">${span(d.weeks)}</span>. <span class="fresh" role="status"></span></p></div>
 </section>`;
 }
 
@@ -87,6 +91,10 @@ ${more.length ? `<p>이 밖에 조항은 있는데 답에 드문 말: ${more.map
 <section id="questions"><h2>AI에게 이렇게만 묻고 상담에 간다면</h2>
 <p>질문마다 AI 답을 모두 뒤져, 단 한 편에도 안 나온 말을 골랐습니다.</p>
 <ul class="asks">${d.questions.map(q => { const none = f.words.filter(w => !d.words[w.id].questions[q.slug]); return `<li><a class="q" href="/q/${q.slug}/">“${esc(q.text)}”</a><p>${none.length ? `답 ${q.answers}편에 안 나온 말 ${gaji(none.length)}: ${none.slice(0, 6).map(w => w.word).join(', ')}${none.length > 6 ? ' …' : ''}` : `답 ${q.answers}편에 모든 말이 한 번은 나왔습니다`}</p><p class="src"><a href="${askUrl(q.slug)}">GenRank.com에서 이 질문의 답 보기</a>, ${span(d.weeks)}</p></li>`; }).join('')}</ul></section>
+
+<section id="ais"><h2>어느 AI에게 물어보고 가시나요?</h2>
+<p>같은 질문을 같은 주에 물어도 빠지는 말은 AI마다 다릅니다. 물어본 AI를 고르면, 그 AI가 빠뜨린 말이 첫 화면에서 커집니다.</p>
+${aisOf(f)}<p class="src" style="margin-top:14px">${source(f)}</p></section>
 
 <section id="sound"><h2>소리는 폰 밖으로 나가지 않습니다</h2>
 <p>말소리를 글자로 바꾸는 파일을 폰에 내려받아 폰 안에서 돌립니다. 이 사이트에는 소리를 받을 서버가 없고, 한 번 받아 두면 비행기 모드에서도 듣습니다. 소리는 글자로 바뀌는 즉시 버리고, 들린 말 앞뒤 몇 마디는 이 창을 닫을 때까지만 남습니다. [이 ${f.other} 적어 두기]를 누르면 이름과 날짜, 무엇이 나왔고 안 나왔는지만 폰에 남습니다.</p>

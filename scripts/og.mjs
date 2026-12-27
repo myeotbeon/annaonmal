@@ -1,7 +1,7 @@
 // 링크를 보냈을 때 뜨는 그림과 앱 아이콘을 만든다(playwright-core와 크롬이 있는 컴퓨터에서).
 //   PLAYWRIGHT=<playwright-core가 있는 package.json> CHROME=<크롬 실행 파일> node scripts/og.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
-import { esc, gaji, span, size } from './lib/page.mjs'; import { quits } from './pages/six.mjs'; import { FIELDS } from './lib/fields.mjs';
+import { esc, gaji, span, size } from './lib/page.mjs'; import { quits } from './pages/six.mjs'; import { FIELDS } from './lib/fields.mjs'; import { josa } from './lib/page.mjs'; import { current, heardFrom, never } from './lib/ais.mjs'; import { aiPages } from './pages/ai.mjs';
 const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright-core');
 const ROOT = path.resolve(import.meta.dirname, '..'), font = f => 'data:font/woff2;base64,' + fs.readFileSync(path.join(ROOT, 'src/fonts', f)).toString('base64');
 const css = `@font-face{font-family:H;src:url(${font('hahmlet.woff2')});font-weight:100 900}@font-face{font-family:P;src:url(${font('plex-400.woff2')})}@font-face{font-family:P;src:url(${font('plex-600.woff2')});font-weight:600}
@@ -25,8 +25,13 @@ for (const id of FIELDS) {
 }
 const first = (await import('../content/interior.mjs')).default;
 // 첫 화면의 그림: 업종마다 제 색 띠에 그만두는 말을 적는다
-pages.push(['home', `<div style="width:1200px;height:630px;overflow:hidden"><div style="height:118px;padding:0 64px;background:${first.ink};color:${first.paper};display:flex;align-items:center;justify-content:space-between"><span style="font:880 58px/1 H;letter-spacing:-.045em">안 나온 말</span><span style="font:760 48px/1 H;letter-spacing:-.04em">상담에서 안 나온 말을 찾아 줍니다</span></div>${
-  quits(all).map(({ f, w, n, answers }) => `<div style="height:78px;padding:0 64px;background:${f.paper};color:${f.ink};display:flex;align-items:center;justify-content:space-between"><span class="w" style="font-size:57px;margin:0">${w.word}</span><span style="font-size:33px;letter-spacing:-.02em"><b style="font-weight:600">${f.name}</b> AI 답 ${answers}편 가운데 <b style="font-weight:600">${n}편</b></span></div>`).join('')}<div style="height:44px;padding:0 64px;background:${first.ink};color:${first.paper};display:flex;align-items:center;font:400 21px/1 P">업종마다 그만두는 말 하나와 그 말을 한 AI 답의 수. 출처 GenRank.com, ${span(all.flatMap(f => f.data.weeks).sort())}</div></div>`]);
+const bands = (name, title, rows, foot) => `<div style="width:1200px;height:630px;overflow:hidden;display:flex;flex-direction:column"><div style="height:118px;padding:0 64px;background:${first.ink};color:${first.paper};display:flex;align-items:center;justify-content:space-between"><span style="font:880 58px/1 H;letter-spacing:-.045em">${name}</span><span style="font:760 48px/1 H;letter-spacing:-.04em">${title}</span></div>${
+  rows.map(({ f, w, text }) => `<div style="flex:1;padding:0 64px;background:${f.paper};color:${f.ink};display:flex;align-items:center;justify-content:space-between"><span class="w" style="font-size:57px;margin:0">${w.word}</span><span style="font-size:33px;letter-spacing:-.02em"><b style="font-weight:600">${f.name}</b> ${text}</span></div>`).join('')}<div style="height:44px;padding:0 64px;background:${first.ink};color:${first.paper};display:flex;align-items:center;font:400 21px/1 P">${foot} 출처 GenRank.com, ${span(all.flatMap(f => f.data.weeks).sort())}</div></div>`;
+pages.push(['home', bands('안 나온 말', '상담에서 안 나온 말을 찾아 줍니다', quits(all).map(({ f, w, n, answers }) => ({ f, w, text: `AI 답 ${answers}편 가운데 <b style="font-weight:600">${n}편</b>` })), '업종마다 그만두는 말 하나와 그 말을 한 AI 답의 수.')]);
+// AI마다 한 쪽: 업종마다 그 AI의 답에 한 번도 안 나온 말 하나씩
+const ais = aiPages(all);
+for (const me of ais) pages.push([`ai-${me.slug}`, bands(`${josa(me.name, '이', '가')} 빠뜨린 말`, '', all.filter(f => current(f).includes(me.ai)).map(f => { const s = heardFrom(f, me.ai); return { f, w: never(s)[0]?.w, text: `답 ${s.answers}편에 한 번도 안 나온 말` }; }).filter(r => r.w), '안 나온 말. 업종마다 하나씩 적었습니다.')]);
+pages.push(['ai', frame(first, '', `<div style="margin-top:30px">${ais.map(me => `<p style="font:800 44px/1.25 H;letter-spacing:-.04em;padding:6px 0;border-top:2px solid ${first.ink}">${me.name}</p>`).join('')}</div>`, '물어본 AI가 업체를 골라 줄 때 빠뜨린 말을 찾아 줍니다')]);
 const firstData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/interior.json')));
 pages.push(['q', frame(first, '', `<div style="margin-top:44px">${firstData.questions.slice(0, 5).map(q => `<p style="font:700 40px/1.3 H;letter-spacing:-.035em;padding:13px 0;border-top:2px solid ${first.ink};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">“${esc(q.text)}”</p>`).join('')}</div>`, 'AI에게 이렇게 물었을 때, 답에 한 번도 안 나온 말')]);
 pages.push(['how', frame(first, '', '<div style="margin:auto 0"><span class="w" style="font-size:120px">세는 법과<br>알아듣는 정확도</span></div>', 'AI 답에서 말을 세는 규칙과, 폰 안에서 말소리를 알아듣는 정확도')]);

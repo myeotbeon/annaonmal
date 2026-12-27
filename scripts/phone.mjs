@@ -60,7 +60,7 @@ const steps = await Promise.all([
 ].map(async ([name, url, act]) => { const p = await open(320, 568, url); await act?.(p); const over = await width(p); await p.context().close(); return { name, over }; }));
 // 말마다·질문마다 한 쪽은 하나도 빼지 않고 연다. 말 이름 하나만 길어져도 그 쪽이 옆으로 넘치기 때문이다
 const pages = (await Promise.all(FIELDS.map(id => import(`../content/${id}.mjs`)))).map(m => m.default), asked = id => JSON.parse(fs.readFileSync(path.join(ROOT, `data/${id}.json`))).questions;
-for (const [name, urls] of [['말마다 한 쪽', pages.flatMap(f => f.words.map(w => `/${f.id}/${w.id}/`))], ['질문마다 한 쪽', pages.flatMap(f => asked(f.id).map(q => `/q/${q.slug}/`))]]) {
+for (const [name, urls] of [['말마다 한 쪽', pages.flatMap(f => f.words.map(w => `/${f.id}/${w.id}/`))], ['질문마다 한 쪽', pages.flatMap(f => asked(f.id).map(q => `/q/${q.slug}/`))], ['AI마다 한 쪽', fs.readdirSync(path.join(ROOT, 'public/ai'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => `/ai/${d.name}/`)]]) {
   const p = await open(320, 568, urls[0]); let over = 0;
   for (const url of urls) { const r = await p.goto(base + url); if (!r.ok()) throw new Error(`${url} ${r.status()}`); const x = await p.evaluate(() => document.fonts.ready.then(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)); if (x > 0) console.error('넘침', url, x); over = Math.max(over, x); }
   await p.context().close(); steps.push({ name: `${name}(${urls.length}쪽 모두)`, over });
@@ -71,7 +71,7 @@ const first = await open(390, 664, '/interior/'), view = () => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)].filter(e => e.offsetWidth), css = e => getComputedStyle(e), size = e => +parseFloat(css(e).fontSize).toFixed(1);
   const font = e => `${css(e).fontFamily.includes('Hahmlet') ? '함렛' : 'IBM Plex Sans KR'} ${css(e).fontWeight}`, top = e => Math.round(e.getBoundingClientRect().top), text = e => e.innerText.replace(/\s+/g, ' ').trim();
   const hex = c => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return '#' + [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); };
-  const read = $('.key p').cloneNode(true); read.querySelector('select')?.remove();
+  const read = $('.key p').cloneNode(true); for (const s of read.querySelectorAll('select')) s.remove();
   const words = $$('.stage .w'), steps = [...new Set(words.map(size))], one = s => words.filter(w => size(w) === s).slice(0, 2).map(text).join(', '), b = $$('.dock .b'), t = $('.dock .t'), key = $('.key p');
   const done = $('#stage').dataset.state === 'done', list = e => { const out = []; for (let x = e.nextElementSibling; x?.classList.contains('w'); x = x.nextElementSibling) if (x.offsetWidth) out.push(x); return out; };
   return { paper: hex(css($('#stage')).backgroundColor), ink: hex(css($('#stage')).color), rows: [

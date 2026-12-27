@@ -3,6 +3,7 @@
 //   /interior/                 업종마다 한 쪽      scripts/pages/field.mjs
 //   /interior/late/ …          말마다 한 쪽        scripts/pages/word.mjs
 //   /q/, /q/<질문>/ …          질문마다 한 쪽      scripts/pages/question.mjs
+//   /ai/, /ai/<AI>/ …          AI마다 한 쪽        scripts/pages/ai.mjs
 //   /how/                      세는 법과 정확도    scripts/pages/how.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +13,7 @@ import { fieldBody, client } from './pages/field.mjs';
 import { quits } from './pages/six.mjs';
 import { wordPage } from './pages/word.mjs';
 import { questionPage, questionsPage } from './pages/question.mjs';
+import { aiPage, aisPage, aiPages } from './pages/ai.mjs';
 import { howPage } from './pages/how.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), OUT = path.join(ROOT, 'public');
@@ -44,10 +46,12 @@ for (const f of fields) {
   for (const q of f.data.questions) put(`/q/${q.slug}/`, questionPage(f, q, fields));
 }
 put('/q/', questionsPage(fields));
+for (const me of aiPages(fields)) put(`/ai/${me.slug}/`, aiPage(me, fields));
+put('/ai/', aisPage(fields));
 put('/how/', howPage(fields, proof));
 save('404.html', shell({ path: '/404', og: 'home', alt: picture, paper: main.paper, ink: main.ink, script: false, title: '없는 쪽입니다 | 안 나온 말', desc: '주소를 다시 확인해 주세요.', body: `<div class="one" style="min-height:100svh">${bar(fields)}<h1>없는 쪽입니다</h1><div class="go"><a class="b on" href="/">첫 화면으로</a></div></div>` }));
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${main.data.weeks.at(-1)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 save('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 save('manifest.webmanifest', JSON.stringify({ name: '안 나온 말', short_name: '안 나온 말', start_url: '/', display: 'standalone', background_color: main.paper, theme_color: main.paper, lang: 'ko', icons: [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }] }));
-for (const [a, b] of [['src/app.js', 'app.js'], ['src/listen.js', 'listen.js'], ['src/keep.js', 'keep.js'], ['src/ko.js', 'ko.js'], ['src/fresh.js', 'fresh.js'], ['src/days.js', 'days.js'], ['src/card.js', 'card.js'], ['src/sw.js', 'sw.js'], ['src/ear', 'ear'], ['src/fonts', 'fonts'], ['src/sample', 'sample'], ['src/og', 'og'], ['src/icons', '.'], ['model/dist', 'model'], ['vendor', 'vendor']]) copy(a, b);
+for (const [a, b] of [['src/app.js', 'app.js'], ['src/listen.js', 'listen.js'], ['src/keep.js', 'keep.js'], ['src/ko.js', 'ko.js'], ['src/count.js', 'count.js'], ['src/fresh.js', 'fresh.js'], ['src/days.js', 'days.js'], ['src/card.js', 'card.js'], ['src/sw.js', 'sw.js'], ['src/ear', 'ear'], ['src/fonts', 'fonts'], ['src/sample', 'sample'], ['src/og', 'og'], ['src/icons', '.'], ['model/dist', 'model'], ['vendor', 'vendor']]) copy(a, b);
 console.log(`쪽 ${urls.length}개를 만들었습니다`);

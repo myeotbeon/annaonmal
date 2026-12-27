@@ -1,6 +1,7 @@
 // 새로 잰 주가 있으면 GenRank.com에서 그 주의 답을 받아 그 자리에서 다시 센다.
 //   GET /api/week/?field=interior
-//   → { checked, weeks, answers, words: { 말: 편수 }, questions: { 질문: { answers, words } }, added: [{ week, answers }] }   더한 주가 없으면 added는 빈 목록
+//   → { checked, weeks, answers, words: { 말: 편수 }, asks, ais, of, by, marks, added: [{ week, answers }] }   더한 주가 없으면 added는 빈 목록
+//     asks부터 marks까지는 답 번호마다 어느 질문에 어느 AI가 한 답인지, 무슨 말을 했는지 적은 표다(src/count.js). 화면에서 질문이나 AI를 고르면 이 표로 다시 센다
 //   → { why: 'limit' | 'slow' | 'down' | 'key' }   받지 못한 까닭(한도, 늦음, 오류, 키 없음). 화면은 저장해 둔 값으로 보여 준다
 // 답 원문은 내보내지 않는다. 결과는 배포망이 여섯 시간 동안 들고 있어, 방문이 늘어도 GenRank.com에 더 묻지 않는다.
 // 못 받은 까닭도 200으로 준다. 그래야 배포망이 2분(한도에 걸렸으면 30분) 동안 들고 있고, 막힌 API를 방문자 수만큼 다시 두드리지 않는다.

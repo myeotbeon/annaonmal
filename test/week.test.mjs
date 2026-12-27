@@ -2,7 +2,9 @@
 import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { answersOf, recount, rowsOf, sum } from '../scripts/lib/count.mjs';
+import { answersOf, recount, rowsOf, table } from '../scripts/lib/count.mjs';
+import { count } from '../src/count.js';
+import { aiSlug } from '../src/ko.js';
 import { sentences, fee, asksBack } from '../scripts/lib/text.mjs';
 import handler from '../api/week.mjs';
 import { fresh } from '../src/fresh.js';
@@ -12,19 +14,25 @@ import data from '../data/interior.json' with { type: 'json' };
 // ── 셈: 말 둘, 질문 둘, 저장해 둔 두 주 ──
 const field = { slugs: ['a', 'b'], words: [{ id: 'bond', ai: [/보증보험/] }, { id: 'vat', ai: [/부가세/] }] };
 const base = {
-  weeks: ['2026-12-13', '2026-12-20'], questions: [{ slug: 'a' }, { slug: 'b' }], cells: { '2026-12-13': [2, 1], '2026-12-20': [1, 1] },
-  words: { bond: { marks: [0, 4] }, vat: { marks: [2] } }   // 답 번호 0,1은 13일 a, 2는 13일 b, 3은 20일 a, 4는 20일 b
+  weeks: ['2026-12-13', '2026-12-20'], questions: [{ slug: 'a' }, { slug: 'b' }], cells: { '2026-12-13': [2, 1], '2026-12-20': [1, 1] }, ais: ['AI', 'B 2.0'], by: [0, 1, 0, 0, 1],
+  words: { bond: { marks: [0, 4] }, vat: { marks: [2] } }   // 답 번호 0,1은 13일 a, 2는 13일 b, 3은 20일 a, 4는 20일 b. 1과 4는 B 2.0의 답
 };
 const reply = (week, ...texts) => ({ week_start: week, question: { text: '업체 추천해 줘' }, models: [{ model_id: 'm', name: 'AI' }], responses: texts.map(t => ({ model_id: 'm', response_text: t, entities: [] })) });
 const server = (newest, table) => async (slug, week = newest) => table[week]?.[slug] ?? reply(week);
 
-test('답 번호로 측정 주와 질문을 되찾는다', () => {
-  assert.deepEqual(rowsOf(base).map(r => `${r.week.slice(-2)}${r.slug}:${r.said}`), ['13a:bond', '13a:', '13b:vat', '20a:', '20b:bond']);
-  assert.deepEqual(sum(rowsOf(base), ['bond', 'vat']).questions.a, { answers: 3, words: { bond: 1, vat: 0 } });
+test('답 번호로 측정 주와 질문과 AI를 되찾는다', () => {
+  assert.deepEqual(rowsOf(base).map(r => `${r.week.slice(-2)}${r.slug} ${r.ai}:${r.said}`), ['13a AI:bond', '13a B 2.0:', '13b AI:vat', '20a AI:', '20b B 2.0:bond']);
+});
+test('질문과 AI를 고르면 그 답만 세고, 재지 않은 것을 고르면 0편이다', () => {
+  const t = table(rowsOf(base), ['bond', 'vat']); assert.deepEqual(t.ais, ['ai', 'b-2-0']);
+  assert.deepEqual(count(t), { answers: 5, words: { bond: 2, vat: 1 } }); assert.deepEqual(count(t, 'a'), { answers: 3, words: { bond: 1, vat: 0 } });
+  assert.deepEqual(count(t, '', 'b-2-0'), { answers: 2, words: { bond: 1, vat: 0 } }); assert.deepEqual(count(t, 'a', 'b-2-0'), { answers: 1, words: { bond: 0, vat: 0 } });
+  assert.equal(count(t, 'x').answers, 0); assert.equal(count(t, 'a', 'x').answers, 0);
 });
 test('실제 자료에서도 줄로 풀어 센 값이 같다', () => {
-  const all = sum(rowsOf(data), interior.words.map(w => w.id)); assert.equal(all.answers, data.answers);
-  for (const w of interior.words) { assert.equal(all.words[w.id], data.words[w.id].n, w.id); for (const q of data.questions) assert.equal(all.questions[q.slug].words[w.id], data.words[w.id].questions[q.slug] || 0); }
+  const t = table(rowsOf(data), interior.words.map(w => w.id)), all = count(t); assert.equal(all.answers, data.answers);
+  for (const ai of data.ais) assert.equal(count(t, '', aiSlug(ai)).answers, data.byAI[ai], ai);
+  for (const w of interior.words) { assert.equal(all.words[w.id], data.words[w.id].n, w.id); for (const q of data.questions) assert.equal(count(t, q.slug).words[w.id], data.words[w.id].questions[q.slug] || 0); }
 });
 test('짧은 항목도 문장으로 세고, 위약금이 얼마인지 말한 문장만 가린다', () => {
   assert.deepEqual(sentences('**계약 전 확인**\n- 환불 조건\n- 추가 비용\n\n가격이 쌉니다.'), ['계약 전 확인', '환불 조건', '추가 비용', '가격이 쌉니다']);
@@ -49,7 +57,7 @@ test('새 주가 없으면 저장해 둔 값 그대로다', async () => {
 test('새 주를 더하고 가장 오래된 주를 뺀다', async () => {
   const r = await recount(field, base, server('2026-12-27', { '2026-12-27': { a: reply('2026-12-27', '하자이행보증보험 증권을 받으세요.', '부가세가 들어 있는지 확인하세요.'), b: reply('2026-12-27', '시공 사례를 보고 고르세요.') } }));
   assert.deepEqual(r.weeks, ['2026-12-20', '2026-12-27']); assert.equal(r.answers, 5); assert.deepEqual(r.words, { bond: 2, vat: 1 });
-  assert.deepEqual(r.questions.a, { answers: 3, words: { bond: 1, vat: 1 } }); assert.deepEqual(r.added, [{ week: '2026-12-27', answers: 3 }]);
+  assert.deepEqual(count(r, 'a'), { answers: 3, words: { bond: 1, vat: 1 } }); assert.deepEqual(count(r, '', 'ai'), { answers: 4, words: { bond: 1, vat: 1 } }); assert.deepEqual(r.added, [{ week: '2026-12-27', answers: 3 }]);
 });
 test('새 주의 답이 아직 비었으면 셈에 넣지 않고, 비었다고 알려 준다', async () => {
   const r = await recount(field, base, server('2026-12-27', {}));
@@ -58,7 +66,7 @@ test('새 주의 답이 아직 비었으면 셈에 넣지 않고, 비었다고 �
 
 test('재기를 끝낸 질문은 건너뛰고, 아직 재는 질문으로 가장 최근 주를 안다', async () => {
   const ask = async (slug, week = '2026-12-27') => slug === 'a' ? null : week === '2026-12-27' ? reply(week, '부가세가 들어 있는지 확인하세요.') : reply(week);
-  const r = await recount(field, base, ask); assert.deepEqual(r.weeks, ['2026-12-20', '2026-12-27']); assert.deepEqual(r.added, [{ week: '2026-12-27', answers: 1 }]); assert.deepEqual(r.questions.b, { answers: 2, words: { bond: 1, vat: 1 } });
+  const r = await recount(field, base, ask); assert.deepEqual(r.weeks, ['2026-12-20', '2026-12-27']); assert.deepEqual(r.added, [{ week: '2026-12-27', answers: 1 }]); assert.deepEqual(count(r, 'b'), { answers: 2, words: { bond: 1, vat: 1 } });
 });
 
 // ── 서버 ──

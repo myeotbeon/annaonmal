@@ -30,12 +30,36 @@ test('브라우저 코드가 바깥 주소를 부르지 않는다', () => {
   const csp = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value; assert.match(csp, /connect-src 'self';/);
 });
 const data = fs.readdirSync(path.join(ROOT, 'data')).filter(f => f !== 'hearing.json').map(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')));
+const options = (html, pick) => [...new RegExp(`<span class="pick ${pick}">.*?</select>`).exec(html)[0].matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);
 test('업종마다 질문 고르기와 질문 쪽이 짝이 맞는다', { skip }, () => {
   assert.equal(data.length, 6);
   for (const d of data) {
-    const home = pages.find(p => p.at === `/${d.field}/`).html, ids = [...home.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids, d.questions.map(q => q.slug));
+    const home = pages.find(p => p.at === `/${d.field}/`).html, ids = options(home, 'ask'); assert.deepEqual(ids, d.questions.map(q => q.slug));
     for (const id of ids) { const p = pages.find(p => p.at === `/q/${id}/`); assert.ok(p, id); assert.ok(p.html.includes(`/${d.field}/?q=${id}`)); assert.ok(p.html.includes(`https://www.genrank.com/ko-kr/q/${id}`)); }
     assert.ok(home.includes(`<a href="/${d.field}/" aria-current="page">`), d.field); assert.ok(home.includes('data-do="sample"'), d.field);
+  }
+});
+test('업종마다 AI 고르기와 AI 쪽이 짝이 맞고, AI 쪽에 적은 편수가 자료를 따로 센 값과 같다', { skip }, async () => {
+  const { gaji, aiName, aiSlug, josa } = await import('../src/ko.js'); let checked = 0;
+  for (const d of data) {
+    const f = (await import(`../content/${d.field}.mjs`)).default, home = pages.find(p => p.at === `/${d.field}/`).html, now = d.ais.filter(ai => !d.until[ai]); assert.deepEqual(options(home, 'who').sort(), now.map(aiSlug).sort());
+    for (const ai of now) {
+      const k = d.ais.indexOf(ai), mine = d.by.filter(x => x === k).length, n = id => d.words[id].marks.filter(i => d.by[i] === k).length, none = f.words.filter(w => !n(w.id));
+      const page = pages.find(p => p.at === `/ai/${aiSlug(ai)}/`); assert.ok(page, ai); const band = new RegExp(`<li id="${d.field}"[\\s\\S]*?</li>`).exec(page.html)[0], text = bare(band);
+      assert.ok(text.includes(`${f.name} 답 ${mine}편에 ${none.length ? `한 번도 안 나온 말 ${gaji(none.length)}` : '모든 말이 한 번은 나왔습니다'}`), `${ai} ${d.field}`); assert.ok(band.includes(`/${d.field}/?ai=${aiSlug(ai)}`));
+      const listed = [...band.matchAll(new RegExp(`href="/${d.field}/([a-z]+)/"`, 'g'))].map(m => m[1]); assert.deepEqual(listed.sort(), none.map(w => w.id).sort(), `${ai} ${d.field}`);
+      const rare = /‘([^’]+)’[은는] (\d+)편 가운데 (\d+)편에만 나왔습니다\. 다른 AI는 (\d+)편 가운데 (\d+)편이/.exec(text);
+      if (rare) { const w = f.words.find(w => w.word === rare[1]); assert.deepEqual(rare.slice(2).map(Number), [mine, n(w.id), d.answers - mine, d.words[w.id].n - n(w.id)], `${ai} ${rare[1]}`); checked++; }
+      assert.ok(bare(home).includes(`${aiName(ai)} 답 ${mine}편에`), `${d.field} ${ai}`); assert.ok(page.html.includes(`${josa(aiName(ai), '이', '가')} <br>빠뜨린 말`));
+    }
+  }
+  assert.ok(checked > 5);
+});
+test('첫 화면에 넘긴 표로 질문과 AI를 고쳐 세어도 자료의 편수와 같다', { skip }, async () => {
+  const { count } = await import('../src/count.js'), { aiSlug } = await import('../src/ko.js');
+  for (const d of data) {
+    const f = JSON.parse(/id="field">([^<]+)</.exec(pages.find(p => p.at === `/${d.field}/`).html)[1]); assert.equal(count(f).answers, d.answers);
+    for (const w of f.words) assert.equal(count(f).words[w.id], w.n); for (const q of d.questions) assert.equal(count(f, q.slug).answers, q.answers); for (const ai of d.ais) assert.equal(count(f, '', aiSlug(ai)).answers, d.byAI[ai]);
   }
 });
 test('첫 화면에 말로 적은 피해의 몫이 업종마다 적어 둔 통계와 맞는다', { skip }, async () => {

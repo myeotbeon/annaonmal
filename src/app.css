@@ -82,11 +82,12 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
 [data-state=listen] .bar nav, [data-state=closing] .bar nav, [data-state=feed] .bar nav { display: none }   /* 듣는 동안 잘못 건드려 상담을 잃지 않게 */
 @media (max-width: 899px) { .state .wide { display: none } .state .back { display: inline-block } } @media (max-width: 359px) { .state .back { display: none } .dock .more { column-gap: 14px } }
 .key p { max-width: 78ch; text-wrap: wrap } .key .t { font-size: 12.5px; padding: 0 } .key a { position: relative }   /* 아래 고르는 칸이 비쳐 보이게 덮여도 출처 링크가 그 위에서 눌린다 */
-/* AI에게 물은 말은 문장 속에서 바로 바꾼다. 보이는 글자 위에 고르는 칸을 비쳐 보이게 덮어, 누를 자리는 44px다 */
+/* AI에게 물은 말과 답한 AI는 문장 속에서 바로 바꾼다. 보이는 글자 위에 고르는 칸을 비쳐 보이게 덮어, 누를 자리는 44px다. 앞 칸은 위로, 뒤 칸은 아래로 넓혀 두 줄로 나뉘어도 서로 덮지 않는다 */
 .pick { position: relative; display: inline-block; max-width: 100%; vertical-align: bottom }
-.pick span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; padding-right: 13px; box-shadow: inset 0 -1px var(--ink) }
+.pick span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; padding-right: 13px; border-bottom: 1px solid; margin-bottom: -1px }
 .pick::after { content: ''; position: absolute; right: 1px; top: 50%; margin-top: -2px; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; pointer-events: none }
-.pick select { position: absolute; inset: -13px 0; width: 100%; height: calc(100% + 26px); opacity: 0; font-size: 16px; cursor: pointer }
+.pick select { position: absolute; inset: -26px 0 0; width: 100%; height: calc(100% + 26px); opacity: 0; font-size: 16px; cursor: pointer } .who select { inset: 0 0 -26px }
+[data-state=done] .ask select { inset: -8px 0 0; height: calc(100% + 8px) }   /* 끝난 화면은 바로 위가 말의 끝줄이다 */
 .pick:focus-within span { outline: 3px solid var(--ink); outline-offset: 2px }
 .pick option { background: var(--sheet); color: var(--ink) }
 
@@ -122,6 +123,7 @@ h1, h2, h3 { font-family: var(--big); font-weight: 760; letter-spacing: -.035em;
   .talk { grid-column: 2; grid-row: 3 / 5; align-self: start; padding-top: 14px; font-size: 15px; height: auto; display: block }
   .talk li:not(:last-child) { display: block } .talk li { padding: 7px 0; border-top: 1px solid var(--rule) }
   .dock { grid-column: 2; grid-row: 2; align-self: start; padding: 26px 0 0; position: static }
+  .pick select, [data-state=done] .pick select { inset: 0; height: 100% }   /* 마우스로 짚는 화면에서는 넓히지 않는다 */
   .key { grid-column: 1; padding-bottom: 26px } .key, .key .t { font-size: 15px } .key p { max-width: none } .cut { font-size: 17px }
   .stage .w, .one .words .w { margin-right: .6em }   /* 말 속 띄어쓰기보다 훨씬 넓게. 어디까지가 말 하나인지 보여야 한다 */
   .talk:not(:empty)::before { content: '받아 적은 그대로라 틀린 글자도 있습니다.'; display: block; font: 400 13px/1.6 var(--read); padding-bottom: 7px }
@@ -175,7 +177,8 @@ section > p, .plain { max-width: 38em; margin-top: 14px }
 .six li { background: var(--paper); color: var(--ink); padding: 16px var(--side) 20px; font-size: 15px; line-height: 1.6; display: grid; gap: 6px 40px }
 .six .w { font: 880 clamp(38px, 12.4vw, 104px)/1.12 var(--big); letter-spacing: -.055em; text-decoration: none; justify-self: start; margin: 0 }
 .six b { font-weight: 600 }
-@media (min-width: 900px) { .lead p { max-width: none } .six .w { font-size: min(104px, 7.2vw) } .six li { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; font-size: 17px; padding-bottom: 26px } }
+.gaps { margin-top: 0 } .gaps .w { display: inline-block; font-size: clamp(24px, 6.3vw, 52px); line-height: 1.3; margin-right: .5em } .gaps p + p { margin-top: 6px }
+@media (min-width: 900px) { .lead p { max-width: none } .six:not(.gaps) .w { font-size: min(104px, 7.2vw) } .six li { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; font-size: 17px; padding-bottom: 26px } }
 
 /* 상담이 끝난 뒤에 연 사람의 세 갈래 */
 .ways { list-style: none; padding: 0; max-width: 640px } .ways li { border-top: 1px solid color-mix(in oklab, var(--paper) 40%, transparent); padding: 14px 0 20px } .ways .b { width: 100% } .ways p { margin-top: 8px; font-size: 15px }

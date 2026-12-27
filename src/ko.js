@@ -19,6 +19,11 @@ export function around(text, phrase = '', room = 90) {
 export const span = weeks => weeks.length > 1 ? `${day(weeks[0], true)}~${day(weeks.at(-1), weeks[0].slice(0, 4) !== weeks.at(-1).slice(0, 4))} 측정` : `${day(weeks[0], true)} 측정`;
 /** GenRank.com에서 그 질문의 답을 볼 수 있는 쪽 */
 export const askUrl = slug => `https://www.genrank.com/ko-kr/q/${slug}`;
+/** GenRank.com이 적는 AI 이름 → 우리말 이름. 표에 없으면 그대로 쓴다 */
+const CALLED = { 'Naver AI Briefing': '네이버 AI 브리핑', 'Naver AI Tab': '네이버 AI 탭', 'Google AI Overviews': '구글 AI 개요', 'Google AI Mode': '구글 AI 모드', 'Microsoft Copilot': '코파일럿' };
+export const aiName = ai => CALLED[ai] || ai;
+/** 주소에 쓰는 AI 이름: 'Claude Haiku 5.5' → 'claude-haiku-5-5' */
+export const aiSlug = ai => ai.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 /** 글자 크기 다섯 가지: AI 답에 드물게 나온 말일수록 크다 */
 export const size = share => share <= .01 ? 1 : share <= .04 ? 2 : share <= .12 ? 3 : share <= .3 ? 4 : 5;
 /** 말이 얼마나 드문지 한 줄로: 한 번도 안 나온 말의 수, 하나뿐이거나 없으면 가장 드문 말과 가장 흔한 말. words는 드문 차례 */

@@ -3,6 +3,7 @@ import { finder } from '/ear/find.js';
 import { asks as listenFor } from '/ear/again.js';
 import { Listener, engine, microphone, supported, light, dark } from '/listen.js';
 import { gaji, clock, esc, josa, day, size, ends, span, askUrl, around } from '/ko.js';
+import { count } from '/count.js';
 import { fresh } from '/fresh.js';
 import { plan, move, ics, google } from '/days.js';
 import { draw, send } from '/card.js';
@@ -142,20 +143,21 @@ function desk() {
       box.append(...list.map(w => items.get(w.id)));
     }
   }
-  const total = () => (field.questions[pick.value] || field).answers, rarest = (a, b) => a.now - b.now || a.n - b.n, few = w => size(w.now / total()) < 3;
+  const total = () => tally.answers, rarest = (a, b) => a.now - b.now || a.n - b.n, few = w => size(w.now / total()) < 3;
   /** 물어볼 차례: 안 나온 말을 AI 답에 드문 것부터, 비슷하게만 들린 말은 맨 뒤에 */
   const asks = () => { const rest = left().sort(rarest); return [...rest.filter(w => !heard.has(w.id)), ...rest.filter(w => heard.has(w.id))]; };
   /** 상담의 결과는 GenRank.com의 답이 둘로 가른다. AI에게 물어도 듣기 어려운 말은 이 자리에서 먼저 묻고, AI 답에 나오는 말은 이어서 묻는다. 불리한 답을 들은 말은 지우지 않고 따로 놓는다 */
   function sort(all) {
     const rest = asks(), sure = rest.filter(w => !heard.has(w.id)), got = field.words.filter(w => { const h = heard.get(w.id); return h?.sure && !h.told && !h.no; });
-    lay([['먼저 물어볼 말', sure.filter(few), 'AI 답에 거의 없습니다'], ['이어서 물어볼 말', sure.filter(w => !few(w)), 'AI 답에도 나옵니다'],
+    const ai = pick.ai.value ? '고른 AI' : 'AI';
+    lay([['먼저 물어볼 말', sure.filter(few), `${ai} 답에 거의 없습니다`], ['이어서 물어볼 말', sure.filter(w => !few(w)), `${ai} 답에도 나옵니다`],
       ['비슷한 말만 나와 확인할 말', rest.filter(w => heard.has(w.id)), '', 'near'], [BAD, refused(), '', 'near'],
       [all ? '약속받은 말' : '', told()], [all ? '답을 들은 말' : '', got.filter(w => heard.get(w.id).late)], [all ? '나온 말' : '', got.filter(w => !heard.get(w.id).late)]]);
   }
   /** 무엇부터 물어볼지도 답이 정한다. AI 답에 가장 드문 말이 먼저다 */
   function first() {
     const [w] = left().filter(w => !heard.has(w.id)).sort(rarest);
-    return w ? ` 먼저 이렇게 물어보세요. “${esc(wording(w))}” <span class="few">${pick.value ? '고른 질문의 ' : ''}AI 답 ${total()}편${w.now ? ` 가운데 ${w.now}편${w.now / total() > .12 ? '이' : '만'} 알려 준` : '이 한 번도 알려 주지 않은'} 말입니다.</span>` : '';
+    return w ? ` 먼저 이렇게 물어보세요. “${esc(wording(w))}” <span class="few">${basket()} ${total()}편${w.now ? ` 가운데 ${w.now}편${w.now / total() > .12 ? '이' : '만'} 알려 준` : '이 한 번도 알려 주지 않은'} 말입니다.</span>` : '';
   }
   /** 끝난 상담을 이 탭에 남기고, 적어 둔 상담이면 그 기록도 고친다. 하나씩 묻는 도중에 새로 고쳐도 적은 답이 사라지지 않는다 */
   const stash = () => { if (['listen', 'feed', 'paste', 'hand'].includes(kind)) keep.setJust(field.id, { how: last, kind, on: talked, heard: [...heard] }); if (saved) saved = keep.save(record(saved)) || saved; };
@@ -183,22 +185,28 @@ function desk() {
   const settle = () => mode === 'done' ? finish(last) : today ? only(today) : 0;
 
   // ── 글자 크기는 GenRank.com의 답이 정한다 ─────────────────
-  // 질문을 고르면 그 질문의 답으로, 새로 잰 주가 더해지면 그 주까지 넣어 다시 정한다
-  const pick = $('.key select', stage);
+  // 질문이나 AI를 고르면 그 답만으로, 새로 잰 주가 더해지면 그 주까지 넣어 다시 정한다
+  const pick = { ask: $('.ask select', stage), ai: $('.who select', stage) }, label = el => el.selectedOptions[0].textContent, LEAST = 3;
+  let tally = field;   // 고른 질문과 AI의 답만 센 값
+  /** 지금 세고 있는 답의 이름: ‘AI 답’, ‘고른 질문의 네이버 AI 브리핑 답’ */
+  const basket = () => `${pick.ask.value ? '고른 질문의 ' : ''}${pick.ai.value ? label(pick.ai) : 'AI'} 답`;
   function weigh() {
-    const q = field.questions[pick.value], answers = q ? q.answers : field.answers, from = $('.from', stage);
-    for (const w of field.words) { w.now = q ? q.words[w.id] : w.n; const li = items.get(w.id), s = size(w.now / answers); li.classList.remove('s1', 's2', 's3', 's4', 's5'); li.classList.add('s' + s); }
+    tally = count(field, pick.ask.value, pick.ai.value); if (!tally.answers) { pick.ask.value = pick.ai.value = ''; tally = count(field); }   // 고른 질문을 더는 재지 않으면 모두 센 값으로 돌아간다
+    const q = pick.ask.value, answers = tally.answers, from = $('.from', stage), who = label(pick.ai);
+    for (const w of field.words) { w.now = tally.words[w.id]; const li = items.get(w.id), s = size(w.now / answers); li.classList.remove('s1', 's2', 's3', 's4', 's5'); li.classList.add('s' + s); }
     const order = [...field.words].sort(rarest);
     if (mode === 'idle') lay([['', order]]);
     $('#of').textContent = answers; $('#ends').textContent = ends(order.map(w => ({ word: w.word, n: w.now })));
-    $('.pick span', stage).textContent = pick.selectedOptions[0].textContent;
-    from.href = q ? askUrl(pick.value) : from.dataset.all; from.textContent = q ? 'GenRank.com의 이 질문' : from.dataset.name; $('.weeks', stage).textContent = span(field.weeks);
+    for (const el of [pick.ask, pick.ai]) $('span', el.parentNode).textContent = label(el); $('#by').textContent = josa(who, '이', '가').slice(who.length);
+    // 답이 세 편도 안 되는 짝은 고르지 못하게 한다. 한두 편으로는 그 AI가 빠뜨렸다고 하기 어렵다
+    for (const o of pick.ask.options) o.disabled = !!o.value && count(field, o.value, pick.ai.value).answers < LEAST; for (const o of pick.ai.options) o.disabled = !!o.value && count(field, q, o.value).answers < LEAST;
+    from.href = q ? askUrl(q) : from.dataset.all; from.textContent = q ? 'GenRank.com의 이 질문' : from.dataset.name; $('.weeks', stage).textContent = span(field.weeks);
     if (mode === 'done') finish(last); else fit();
   }
   const ask = () => fresh(field, {
     say(text, again) { const el = $('.fresh', stage), key = el.closest('.key'), up = mode === 'idle' && stage.classList.contains('up'), before = up && key.offsetHeight; el.textContent = text; el.classList.toggle('stay', !!again); if (again === true) { const b = document.createElement('button'); b.className = 't'; b.dataset.do = 'fresh'; b.textContent = '다시 묻기'; el.append(' ', b); } if (up && (key.offsetHeight > before || stage.classList.contains('tight'))) fit(); },   // 줄이 늘었거나 접혀 있을 때만. 읽는 사이에 글자 크기가 흔들리지 않게 한다. again: true면 [다시 묻기]를 붙이고, 'stay'면 글만 붙들어 작은 폰에서도 접지 않는다
     apply(r) {   // 새 주를 더해 다시 센 값으로 바꾼다
-      Object.assign(field, { answers: r.answers, weeks: r.weeks, questions: r.questions }); for (const w of field.words) w.n = r.words[w.id];
+      for (const k of ['answers', 'weeks', 'asks', 'ais', 'of', 'by', 'marks']) field[k] = r[k]; for (const w of field.words) w.n = r.words[w.id];
       for (const el of $$('[data-n]')) el.textContent = `${words.get(el.dataset.n).n}편`; for (const el of $$('[data-answers]')) el.textContent = r.answers; for (const el of $$('[data-weeks]')) el.textContent = span(r.weeks);
       weigh();
     }
@@ -408,7 +416,7 @@ function desk() {
   function all() { if (whole) return finish(last); whole = true; change(() => { sort(true); items.forEach((li, id) => { li.hidden = false; if (heard.get(id)?.sure) li.style.width = ''; }); stage.classList.add('whole'); }); setTimeout(() => $$('.cut', stage).at(-1)?.scrollIntoView({ block: 'center' }), 400); }
 
   // ── 안 나온 말로 하는 일 ────────────────────────
-  const basis = w => `${w.clause ? `${field.form.short} ${w.clause.art}. ${w.clause.text} ${w.clause.art === '전문' ? '' : (w.clause.law || w.clause.then || field.form.binds) + ' '}` : w.why ? w.why + ' ' : ''}${pick.value ? '고른 질문의 ' : ''}AI 답 ${total()}편 가운데 ${w.now ? `${w.now}편에${w.now / total() > .12 ? '' : '만'} 이런 말이 나옵니다` : '이런 말이 나온 답은 한 편도 없습니다'}(출처 ${busy() ? 'GenRank.com' : `<a href="${$('.from', stage).href}">GenRank.com</a>`}, ${span(field.weeks)}).${busy() ? '' : ` <a href="/${field.id}/${w.id}/">근거 읽기</a>`}`;   // 듣는 중에는 떠나는 길을 두지 않는다
+  const basis = w => `${w.clause ? `${field.form.short} ${w.clause.art}. ${w.clause.text} ${w.clause.art === '전문' ? '' : (w.clause.law || w.clause.then || field.form.binds) + ' '}` : w.why ? w.why + ' ' : ''}${basket()} ${total()}편 가운데 ${w.now ? `${w.now}편에${w.now / total() > .12 ? '' : '만'} 이런 말이 나옵니다` : '이런 말이 나온 답은 한 편도 없습니다'}(출처 ${busy() ? 'GenRank.com' : `<a href="${$('.from', stage).href}">GenRank.com</a>`}, ${span(field.weeks)}).${busy() ? '' : ` <a href="/${field.id}/${w.id}/">근거 읽기</a>`}`;   // 듣는 중에는 떠나는 길을 두지 않는다
   /** 물을 문장. 계약한 뒤의 날에는 그날에 맞는 문장이 따로 있다(content의 days.asks) */
   const wording = w => today?.asks?.[w.id] || w.ask, asked = w => `<p class="ask">“${wording(w)}”</p>`, question = w => `${asked(w)}<p class="why">${basis(w)}</p>`;
   /** 그 말이 든 문장과 바로 다음 말. 어떤 말이 걸렸는지 밑줄로 보인다 */
@@ -477,7 +485,7 @@ function desk() {
   async function card() {
     const hue = getComputedStyle(page), order = [...field.words].sort(rarest);
     const blob = await draw({ paper: hue.getPropertyValue('--paper').trim(), ink: hue.getPropertyValue('--ink').trim(), title: [`${kind === 'sample' ? '예시 ' : ''}${field.scene}에서`, head.textContent],
-      words: order.map(w => ({ word: w.word, size: size(w.now / (field.questions[pick.value]?.answers || field.answers)), said: !!heard.get(w.id)?.sure, maybe: heard.get(w.id)?.sure === false, no: !!heard.get(w.id)?.no })), foot: [refused().length ? '굵은 글자가 안 나온 말입니다. 밑줄 그은 말은 불리한 답을 들었습니다.' : '굵은 글자가 상담에서 안 나온 말입니다. AI 답에 드문 말일수록 큽니다.', `출처 GenRank.com ${field.name}, ${span(field.weeks)}`, location.host] });
+      words: order.map(w => ({ word: w.word, size: size(w.now / total()), said: !!heard.get(w.id)?.sure, maybe: heard.get(w.id)?.sure === false, no: !!heard.get(w.id)?.no })), foot: [refused().length ? '굵은 글자가 안 나온 말입니다. 밑줄 그은 말은 불리한 답을 들었습니다.' : '굵은 글자가 상담에서 안 나온 말입니다. AI 답에 드문 말일수록 큽니다.', `출처 GenRank.com ${field.name}, ${span(field.weeks)}`, location.host] });
     show('그림으로 보내기', `<img class="card" alt="안 나온 말을 굵게 적은 그림. ${head.textContent}" src="${URL.createObjectURL(blob)}"><p class="why">함께 결정할 사람에게 보내 보세요. 들린 말이나 업체 이름은 들어 있지 않습니다.</p>`, [['보내기', async b => { if (inside && !navigator.canShare) b.textContent = '이 화면을 캡처해 보내세요'; else if (await send(blob, `안나온말-${field.name}.png`) === 'saved') { b.textContent = '그림을 내려받았습니다'; $('.why', sheet).textContent = '사진첩이나 내려받은 파일에서 보내세요.'; } }]], { onend: () => URL.revokeObjectURL($('.card', sheet)?.src) });
   }
   /** 적어 둘 상담 하나. visit에 id가 있으면 그 상담을 고쳐 적는다 */
@@ -522,14 +530,15 @@ function desk() {
   // 높이만 바뀌면 줄었을 때와, 맨 위에서 늘었을 때만 다시 맞춘다. 내려가 읽는 중에 위가 늘면 글이 밀린다. 창이 떠 있거나 120px 넘게 줄면 자판이 올라온 것이라 그대로 둔다
   addEventListener('resize', () => { const [h] = room(); if (page.clientWidth !== width || matchMedia('(min-width: 900px)').matches || !sheet.open && (h < tall - 1 && h > tall - 120 || h > tall + 1 && scrollY < 1)) fit(); });
   items.forEach((li, id) => li.style.viewTransitionName = 'w-' + id);
-  pick.addEventListener('change', () => { if (mode === 'idle') { run++; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = hint; } change(weigh); });
+  for (const el of [pick.ask, pick.ai]) el.addEventListener('change', () => { if (mode === 'idle') { run++; [...heard.keys()].forEach(unsaid); talk.replaceChildren(); state.textContent = hint; } change(weigh); });
   if (box) { const chosen = keep.dates(field.id); for (const i of $$('input[type=date]', box)) { i.value = chosen[i.name] || ''; i.addEventListener('change', () => dates(true)); } dates(); }
 
   // ── 열기 ─────────────────────────────────
-  // ?q=질문      그 질문의 답으로 글자 크기를 정해 연다        ?day=start   그날 물어볼 말만 띄운다
+  // ?q=질문, ?ai=AI   그 질문이나 그 AI의 답으로 글자 크기를 정해 연다        ?day=start   그날 물어볼 말만 띄운다
   // 고른 날짜가 오늘이면 링크로 열지 않아도 그날 물어볼 말부터 보여 준다
   const query = new URLSearchParams(location.search), due = field.days?.find(d => d.id === query.get('day')) || coming().find(d => d.date === now());
-  if (field.questions[query.get('q')]) pick.value = query.get('q');
+  if (field.asks.includes(query.get('q'))) pick.ask.value = query.get('q');
+  if (count(field, pick.ask.value, query.get('ai') || '').answers >= LEAST && [...pick.ai.options].some(o => o.value === query.get('ai'))) pick.ai.value = query.get('ai');
   mine(); const hurry = setTimeout(() => { weigh(); stage.classList.add('up'); }, 1000);   // 글꼴이 더 늦으면 폰에 있는 글꼴로 맞춰 먼저 보인다
   Promise.all(['880 1em Hahmlet', '400 1em Plex', '600 1em Plex'].map(x => document.fonts?.load(x))).catch(() => {}).then(() => {
     clearTimeout(hurry); fonts = true; ask(); weigh(); stage.classList.add('up');   // 크기를 맞추는 일이 켤 때 가장 무겁다. 출처 줄에 글이 다 들어온 뒤 한 번만 한다

@@ -13,6 +13,10 @@
  ],
  "answers": 169,
  "asked": 39,
+ "askedBy": {
+  "GPT-6 Luna": 24,
+  "Naver AI Tab": 15
+ },
  "named": 1,
  "ftcNamed": 1,
  "fees": [],
@@ -47,6 +51,17 @@
   "Google AI Mode": "2026-11-29",
   "Naver AI Tab": "2026-11-29"
  },
+ "ais": [
+  "Claude Haiku 5.5",
+  "GPT-6 Luna",
+  "Gemini 3.5 Flash-Lite",
+  "Google AI Mode",
+  "Google AI Overviews",
+  "Microsoft Copilot",
+  "Naver AI Briefing",
+  "Naver AI Tab"
+ ],
+ "by": [0,2,1,5,3,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,5,3,4,7,6,0,2,1,4,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,1,4,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,1,4,6,0,2,4,6,0,2,4,6,0,2,4,6,0,2,4,6],
  "questions": [
   {
    "slug": "fitness-yoga-best-apparatus-pilates",
