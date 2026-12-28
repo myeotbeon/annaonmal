@@ -21,6 +21,19 @@ test('글자가 달라도 뜻이 같으면 같은 묶음이다', () => assert.de
 test('풀어서 한 말도 알아챈다', () => { const look = finder(field.words, table); assert.ok(look('뜯어낸 거 갖다 버리는 값은 누가 냅니까?').some(h => h.id === 'demolish')); });
 test('낱말만 스친 잡담은 지우지 않는다', () => { for (const t of ['삼계탕으로 보양 좀 하셔야겠어요.', '집 살 때 잔금 치르느라 은행을 세 번 갔어요.', '사진 찍어 가도 돼요?', '남편이 그렇게 하자고 했어요.']) assert.deepEqual(finder(field.words, table)(t).filter(h => h.sure), [], t); });
 // 그 말밖에 될 수 없는 표현도 소리만 같으면 다른 말이다. ‘비가 새’, ‘마대’, ‘어디까지예’, ‘재 보고’, ‘계약금 떼’, ‘직영으로’
+test('값도 약속도 없는 말은 들은 말로 치지 않는다. 물어볼 말로 남는다', async () => {
+  const say = async (f, id, vague, real) => {
+    const own = (await import(`../content/${f}.mjs`)).default, sense = JSON.parse(fs.readFileSync(path.join(ROOT, `src/ear/sense/${f}.json`)));
+    for (const written of [false, true]) { const look = finder(own.words, sense, written), has = t => look(t).some(h => h.id === id && h.sure);
+      for (const t of vague) assert.ok(!has(t), `${f} ${id} ${written ? '글' : '말'}: ${t}`); for (const t of real) assert.ok(has(t), `${f} ${id} ${written ? '글' : '말'}: ${t}`); }
+  };
+  await say('interior', 'warranty', ['하자는 저희가 끝까지 책임집니다.', '하자는 걱정 안 하셔도 됩니다.'], ['하자는 1년까지 저희가 책임집니다.', '하자보수는 몇 년이에요?', '하자 생기면 무상으로 고쳐 드려요.', '하자보증기간 1년']);
+  await say('interior', 'warranty', ['하자이행보증보험 발급해 드립니다.', '하자보증보험은 들어 드려요.', '하자이행보증증권 발행 포함'], ['무상 하자보수 1년, 하자이행보증보험 발급']);   // 보험을 들어 준다는 말만으로는 몇 년을 고쳐 주는지 모른다
+  await say('interior', 'late', ['공사 늦어질 일 없어요.', '늦어질 일은 절대 없습니다.'], ['공사가 늦어지면 지체보상금 드립니다.', '늦어질 일은 없지만 늦으면 하루에 십만 원씩 물어 드려요.']);
+  await say('interior', 'material', ['자재는 좋은 걸로만 씁니다.', '자재는 다 최고급으로 써요.'], ['자재는 어떤 회사 제품 쓰세요?', '마루는 동화 제품으로 들어가요.']);
+  await say('interior', 'leak', ['누수는 저희 책임이 아닙니다.'], ['공사 전에 누수 있는지 봐 드려요.', '누수는 철거하면서 확인하고 사진 보내 드릴게요.']);
+  for (const f of ['gym', 'pilates']) await say(f, 'refund', ['환불은 규정대로 해 드려요.', '환불은 약관대로 됩니다.'], ['중간에 그만두면 위약금 십 퍼센트 떼고 돌려드려요.', '환불은 표준약관대로 위약금 10퍼센트만 뗍니다.']);
+});
 test('소리만 같은 흔한 말은 지우지 않는다', () => {
   for (const t of ['요즘 인건비가 세서 그래요.', '엄마 데리고 한 번 더 올게요.', '제가 어디까지 얘기했죠?', '어제 보고 왔어요.', '계약금 때문에 왔어요.', '물이 세게 나와요?', '이 지경으로 해 놨어요.']) assert.deepEqual(finder(field.words, table)(t).filter(h => h.sure), [], t);
   assert.deepEqual(finder(field.words, table, true)('안녕하세요. 문의하신 욕실 공사비 세부 내역입니다.\n타일 180만 원\n설비 90만 원\n세면대 교체 30만 원\n합계 300만 원').filter(h => h.id === 'leak'), []);
@@ -39,7 +52,7 @@ test('아이폰 사파리에서도 열리게 듣기 메모리를 192MB까지만 
   assert.match(mjs, /for\(let p of\[3072,2560,2240\]\)try\{return new WebAssembly\.Memory\(\{initial:256,maximum:p,shared:!0\}\)/); assert.doesNotMatch(mjs, /maximum:65536/); assert.match(worker, /mjs: '\/vendor\/ort-192mb\.mjs'/);
 });
 // 뒤돌아보기 정규식을 파일에 바로 적으면 iOS 16.3까지는 파일을 읽지도 못해 단추가 모두 죽는다. 말 목록의 규칙은 match.js가 하나씩 열어 보며 건너뛴다
-test('아이폰 옛 판에서도 화면 코드가 열린다', () => { for (const f of ['app.js', 'listen.js', 'ko.js', 'fresh.js', 'days.js', 'card.js', 'keep.js', 'ear/find.js', 'ear/match.js', 'ear/gist.js', 'ear/sense.js', 'ear/again.js', 'ear/moonshine.js', 'ear/worker.js', 'ear/mic.js']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), /\(\?<[=!]/, f); });
+test('아이폰 옛 판에서도 화면 코드가 열린다', () => { for (const f of ['app.js', 'listen.js', 'ko.js', 'fresh.js', 'days.js', 'fill.js', 'card.js', 'keep.js', 'ear/find.js', 'ear/match.js', 'ear/gist.js', 'ear/sense.js', 'ear/again.js', 'ear/moonshine.js', 'ear/worker.js', 'ear/mic.js']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), /\(\?<[=!]/, f); });
 test('길이 한도나 되풀이에 걸려 끊긴 글은 되묻지 않는다', () => assert.match(fs.readFileSync(path.join(ROOT, 'src/ear/moonshine.js'), 'utf8'), /if \(best !== END\) return text;/));
 test('글을 토막 내는 법', async () => { const { pieces } = await import('../src/ear/sense.js'); assert.deepEqual(pieces('철거비는 들어 있어요. 폐기물은요? 그건 따로 내셔야 됩니다'), ['철거비는 들어 있어요.', '폐기물은요?', '그건 따로 내셔야 됩니다']); });
 test('아이폰에서 긴 창이 한가운데부터 열리지 않는다', () => assert.match(fs.readFileSync(path.join(ROOT, 'src/app.css'), 'utf8'), /\.sheet \.body \{[^}]*align-content: safe center/));

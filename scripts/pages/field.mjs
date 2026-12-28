@@ -27,9 +27,9 @@ function stage(f, fields) {
   return `<section class="stage" id="stage" data-state="idle" aria-label="${f.scene}">
 <i class="level" aria-hidden="true"></i>
 ${bar(fields, f.id)}
-<div class="lead"><h1>상담에서 안 나온 말을 찾아 줍니다. <br>마이크를 켜고 폰을 탁자에 두세요.</h1><p class="state" role="status">${f.when} 켜세요. ${f.back}</p></div>
+<div class="lead"><h1>상담을 듣고 안 나온 말을 찾아 줍니다. <br>말을 누르면 물어볼 문장이 나옵니다.</h1><p class="state" role="status">${f.when} 마이크를 켜세요. ${f.back}</p></div>
 <div class="dock"><button class="b on" data-do="listen">마이크 켜기 <small>녹음하지 않습니다</small></button>${f.sample ? `<button class="b" data-do="sample">예시 상담 틀기 <small>${Math.floor(f.sample.seconds)}초</small></button>` : ''}
-<div class="more"><button class="t" data-do="after">상담이 벌써 끝났나요?</button><button class="t" data-do="just" hidden>방금 한 상담 다시 보기</button><button class="t" data-do="shelf" hidden></button></div></div>
+<div class="more"><button class="t" data-do="after">받은 ${f.doc}로 찾기</button><button class="t" data-do="just" hidden>방금 한 상담 다시 보기</button>${f.dates.visit ? '<button class="t" data-do="shelf">상담받는 날 달력에 넣기</button>' : '<button class="t" data-do="shelf" hidden></button>'}</div></div>
 <ol class="words">
 ${f.words.map(w => `<li class="w s${size(w.share)}" data-id="${w.id}"><a href="/${f.id}/${w.id}/">${w.word}</a>${size(w.share) === 1 ? `<small>${w.n}편</small>` : ''}</li>`).join('\n')}
 </ol>
@@ -46,14 +46,14 @@ function again(f) {
   const asked = new Set(), when = d => {
     if (!d.of) return '';
     const first = !asked.has(d.of); asked.add(d.of);
-    return `<p class="when">${first ? `<label>${f.dates[d.of]} <input type="date" name="${d.of}"></label> ` : ''}<output data-empty="${first ? '' : `${josa(f.dates[d.of], '을', '를')} 고르면 함께 정해집니다.`}"></output></p>`;
+    return `<p class="when">${first ? `<label>${f.dates[d.of]} <input type="date" max="9999-12-31" name="${d.of}"></label> ` : ''}<output data-empty="${first ? '' : `${josa(f.dates[d.of], '을', '를')} 고르면 함께 정해집니다.`}"></output></p>`;
   };
-  return `<section id="again"><h2>물어볼 말은 때마다 다릅니다</h2>
+  return `<section id="again"><h2>이런 날 다시 여세요</h2>
 <p>${josa(f.thing || f.name, '은', '는')} 상담 한 번으로 끝나지 않습니다. 날짜를 고르면 물어볼 날 아침 9시에 달력이 알려 줍니다. 고른 날짜는 이 폰 안에서만 씁니다.</p>
 <ol class="days">
-<li><h3>다음 ${f.other}에 갈 때</h3><div><p>상담이 끝나고 [이 ${f.other} 적어 두기]를 누르면 이 폰에 남습니다. 두 곳부터는 어디서도 안 나온 말만 골라 보여 드립니다.</p></div></li>
 ${f.days.map(d => `<li data-day="${d.id}"><h3>${d.name}</h3><div><p class="list">${list(d)}</p><p>${d.why}</p>
-${when(d)}<p class="src"><a href="/${f.id}/?day=${d.id}">${d.of ? '이날' : '이때'} 물어볼 말만 띄우기</a><a class="google" target="_blank" rel="noopener" hidden>구글 달력에 넣기</a></p></div></li>`).join('\n')}
+${when(d)}<p class="src"><a href="/${f.id}/?day=${d.id}">${d.id === 'visit' ? '이날 화면 열기' : `${d.of ? '이날' : '이때'} 물어볼 말만 띄우기`}</a><a class="google" target="_blank" rel="noopener" hidden>구글 달력에 넣기</a></p></div></li>`).join('\n')}
+<li><h3>다음 ${f.other}에 갈 때</h3><div><p>[이 ${f.other} 적어 두기]로 남긴 상담은 다시 열 때 첫 화면에 나옵니다. 말을 누르면 다른 곳에서 들은 답이 질문 밑에 보이고, 두 곳부터는 대답이 다른 말과 어디서도 안 나온 말을 골라 드립니다.</p></div></li>
 </ol>
 <p class="put"><button class="b on" data-do="calendar" disabled>달력에 넣기</button> <span class="src" role="status">위에서 날짜를 하나 이상 고르세요.</span></p></section>`;
 }
@@ -77,6 +77,8 @@ export function fieldBody(f, fields, proof, home) {
 <main>
 ${left(f)}
 
+${again(f)}
+
 ${home ? six(fields) + '\n\n' : ''}${side && side + '\n\n'}${side ? '' : `<section id="found"><h2>${f.found.title}</h2>
 <p>${told.replace('{n}', d.answers).replace('{w}', d.weeks.length)}</p>
 <p class="src">아래 그림은 세로줄 하나가 답 한 편이고, 길고 진한 줄이 그 말이 나온 답입니다.</p>
@@ -84,9 +86,7 @@ ${home ? six(fields) + '\n\n' : ''}${side && side + '\n\n'}${side ? '' : `<secti
 <div><p class="n">AI 답 ${d.answers}편 가운데 ${w.n ? `${w.n}편에 이런 말이 나옵니다` : '이런 말이 나온 답은 한 편도 없습니다'}</p>${tally(d, w.id)}${quotes(d.words[w.id].quotes.slice(0, 2), d)}<p class="src">${w.n > 2 ? `<a href="/${f.id}/${w.id}/">나머지 답도 읽기</a>. ` : ''}${source(f)}</p></div></li>`).join('\n')}</ol>
 ${more.length ? `<p>이 밖에 조항은 있는데 답에 드문 말: ${more.map(w => `<a href="/${f.id}/${w.id}/">${w.word}</a>`).join(', ')}</p>` : ''}<p class="src">조항: <a href="${f.form.url}">${f.form.no} ${f.form.name}</a>, ${f.form.date}. ${f.form.binds}</p></section>
 
-`}${again(f)}
-
-<section id="all"><h2>${f.scene}에서 들어야 할 말 ${gaji(f.words.length)}</h2>
+`}<section id="all"><h2>${f.scene}에서 들어야 할 말 ${gaji(f.words.length)}</h2>
 <p>말마다 소리 내어 읽을 질문과 계약서에 옮겨 적을 문장을 붙여 두었습니다. 옆의 수는 그 말을 한 AI 답입니다.</p>
 <ul class="index">${f.words.map(w => `<li><a href="/${f.id}/${w.id}/">${w.word}</a><span data-n="${w.id}">${w.n}편</span></li>`).join('')}</ul>
 <p class="src" style="margin-top:14px">AI 답 <span data-answers>${d.answers}</span>편 기준. 출처 <a href="${catUrl(f.categories[0])}">GenRank.com ${f.name}</a>, <span data-weeks>${span(d.weeks)}</span>.</p>${home ? `
@@ -101,7 +101,7 @@ ${home ? '' : `<section id="questions"><h2>AI에게 이렇게만 묻고 상담�
 ${aisOf(f)}<p class="src" style="margin-top:14px">${stopped(d)}${source(f)}</p></section>
 
 `}<section id="sound"><h2>소리는 폰 밖으로 나가지 않습니다</h2>
-<p>말소리를 글자로 바꾸는 파일을 폰에 내려받아 폰 안에서 돌립니다. 이 사이트에는 소리를 받을 서버가 없고, 한 번 받아 두면 비행기 모드에서도 듣습니다. 소리는 글자로 바뀌는 즉시 버리고, 들린 말 앞뒤 몇 마디는 이 창을 닫을 때까지만 남습니다. [이 ${f.other} 적어 두기]를 누르면 이름과 날짜, 무엇이 나왔고 안 나왔는지만 폰에 남습니다.</p>
+<p>말소리를 글자로 바꾸는 파일을 폰에 내려받아 폰 안에서 돌립니다. 이 사이트에는 소리를 받을 서버가 없고, 한 번 받아 두면 비행기 모드에서도 듣습니다. 소리는 글자로 바뀌는 즉시 버리고, 들린 말 앞뒤 몇 마디와 빈칸에 적은 답은 이 창을 닫을 때까지만 남습니다. [이 ${f.other} 적어 두기]를 누르면 이름과 날짜, 나온 말과 안 나온 말, 들은 대답과 빈칸에 적은 값이 이 폰에 남고, [지우기]를 누르면 함께 지워집니다.</p>
 <p>전화로 상담했다면 통화 녹음 파일을 넣으세요. 그 파일도 폰 안에서만 듣습니다. <button class="t" data-do="call">통화 녹음 넣기</button></p>
 ${proof ? tried(f, proof) : ''}<p class="src"><a href="/how/">세는 법과 알아듣는 정확도</a></p></section>
 

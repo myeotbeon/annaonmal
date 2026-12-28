@@ -13,7 +13,7 @@ export async function fresh(field, { say, apply }) {
   const until = `${day(field.weeks.at(-1))} 측정까지 보여 줍니다.`;
   if (navigator.onLine === false) return say(`인터넷이 끊겨 폰에 남은 ${until}`, 'stay');
   say('새 측정이 있는지 묻는 중입니다.');
-  const slow = setTimeout(() => say(`GenRank.com의 대답이 늦습니다. 그동안 ${until}`), SLOW);
+  const slow = setTimeout(() => say(`GenRank.com의 대답이 늦습니다. 그동안 ${until}`, 'stay'), SLOW);
   let r;
   try { r = await (await fetch(`/api/week/?field=${field.id}`, { signal: AbortSignal.timeout(GIVE_UP) })).json(); } catch { r = { why: 'down' }; }
   clearTimeout(slow);
@@ -25,6 +25,6 @@ export async function fresh(field, { say, apply }) {
   const got = r.added.filter(x => x.answers), empty = r.added.filter(x => !x.answers), at = new Date(r.checked);
   const when = `${at.getMonth() + 1}월 ${at.getDate()}일 ${at.getHours()}시`;
   if (got.length) { apply(r); return say(`${when}에 GenRank.com에 물어 ${got.map(x => `${day(x.week)} 측정 ${x.answers}편`).join(', ')}을 더해 다시 셌습니다.`); }
-  if (empty.length) return say(`${josa(day(empty.at(-1).week), '은', '는')} 재는 중이라 답이 아직 비어 있습니다. ${until}`);
+  if (empty.length) return say(`${josa(day(empty.at(-1).week), '은', '는')} 재는 중이라 답이 아직 비어 있습니다. ${until}`, 'stay');
   say(`${at.toDateString() === new Date().toDateString() ? '오늘' : `${at.getMonth() + 1}월 ${at.getDate()}일`} ${at.getHours()}시 GenRank API로 확인.`);
 }

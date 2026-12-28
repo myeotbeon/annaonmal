@@ -111,8 +111,9 @@ function together(spots) {
 
 /** 걸린 자리의 앞뒤 어절까지 붙여 짧게 옮긴다 */
 function quote(source, from, to) {
-  while (from > 0 && !/[\s.?!,]/.test(source[from - 1])) from--;
-  while (to < source.length && !/[\s.?!,]/.test(source[to])) to++;
+  const stop = i => /[\s.?!,]/.test(source[i]) && !(/[.,]/.test(source[i]) && /\d/.test(source[i - 1] || '') && /\d/.test(source[i + 1] || ''));   // 숫자 사이의 쉼표와 점은 끊는 자리가 아니다
+  while (from > 0 && !stop(from - 1)) from--;
+  while (to < source.length && !stop(to)) to++;
   let words = 0;
   while (to < source.length && words < 1 && !/[.?!]/.test(source[to])) { if (/\s/.test(source[to]) && to + 1 < source.length) words++; to++; while (words < 1 && to < source.length && !/\s/.test(source[to]) && !/[.?!]/.test(source[to])) to++; }
   return source.slice(from, to).join('').trim().replace(/[,\s]+$/, '');

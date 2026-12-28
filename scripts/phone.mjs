@@ -55,7 +55,10 @@ const rows = await Promise.all(SIZES.map(async ([w, h, name]) => {
 const steps = await Promise.all([
   ['상담이 끝난 화면', '/gym/', async p => { await p.click('.dock [data-do=after]'); await p.click('[data-act=paste]'); await p.click('[data-fill]'); await p.click('.sheet .b.on'); await p.waitForTimeout(1500); }],
   ['하나씩 묻기', '/gym/', async p => { await p.click('.stage .w'); await p.waitForTimeout(400); }],
-  ['[상담이 벌써 끝났나요?]', '/postpartum/', async p => { await p.click('.dock [data-do=after]'); await p.waitForTimeout(400); }],
+  ['되묻고 채우는 빈칸', '/interior/', async p => { await p.click('.stage .w'); await p.waitForTimeout(900); await p.click('.sheet .acts button:last-child'); await p.waitForSelector('.sheet .gap'); await p.waitForTimeout(900); }],
+  ['계약서 문장', '/pilates/', async p => { await toEnd(p); await p.click('.dock [data-do=write]'); await p.waitForTimeout(400); for (const box of await p.$$('.sheet .lines [type=checkbox]:visible')) await box.click(); }],
+  ['적어 둔 두 곳', '/moving/', async p => { const ids = await p.$$eval('.stage .w', all => all.map(e => e.dataset.id)); await p.evaluate(ids => localStorage.setItem('annaonmal.visits', JSON.stringify(['가', '나'].map((name, i) => ({ id: name, field: 'moving', name, date: '2026-12-01', said: ids.slice(0, 6), left: ids.slice(6), told: ids.slice(0, 6 - i), no: ids.slice(6 - i, 6) })))), ids); await p.reload(); await p.waitForSelector('.dock [data-do=mine]'); await p.click('.dock [data-do=mine]'); await p.waitForTimeout(400); }],
+  ['[받은 견적서로 찾기]', '/interior/', async p => { await p.click('.dock [data-do=after]'); await p.waitForTimeout(400); }],
   ['세는 법과 정확도', '/how/'], ['아래 절까지 모두', '/']
 ].map(async ([name, url, act]) => { const p = await open(320, 568, url); await act?.(p); const over = await width(p); await p.context().close(); return { name, over }; }));
 // 말마다·질문마다 한 쪽은 하나도 빼지 않고 연다. 말 이름 하나만 길어져도 그 쪽이 옆으로 넘치기 때문이다

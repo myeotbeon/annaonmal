@@ -32,8 +32,8 @@ export function pieces(text, least = 4) {
 
 export class Sense {
   /** table: {ids, cut: 나왔다고 보는 문턱, maybe: 비슷한 말이 들렸다고 보는 문턱, near: 앞뒤 토막을 보는 폭과 몫, rule: 낱말 규칙에 걸렸을 때 더할 점수(말×말), bias:[], scale:[], grams:[글 조각 …], w: base64(int8, 조각×말), gist: {names:[뜻 묶음 …], scale:[], w}} */
-  constructor(table, rules, eager = false) {
-    Object.assign(this, table); this.rules = rules; this.eager = eager; this.fed = 0; this.at = new Map(table.grams.map((g, i) => [g, i])); this.past = [];
+  constructor(table, rules, eager = false, other = () => false) {   // other(말, 토막): 낱말은 같은데 그 말이 아닌 토막인가(content의 unless)
+    Object.assign(this, table); this.rules = rules; this.eager = eager; this.other = other; this.fed = 0; this.at = new Map(table.grams.map((g, i) => [g, i])); this.past = [];
     const bytes = raw => Int8Array.from(atob(raw), c => c.charCodeAt(0) << 24 >> 24); this.w = bytes(table.w);
     if (table.gist) this.gist = { ...table.gist, w: bytes(table.gist.w), at: new Map(table.gist.names.map((g, i) => [g, i])) };
   }
@@ -48,10 +48,10 @@ export class Sense {
     for (const h of hits) if (h.must) out[h.c] = Math.max(out[h.c], this.cut + .1);   // 그 말밖에 될 수 없는 표현은 점수가 모자라도 나온 말이다
     return out;
   }
-  /** 토막을 차례로 넣으면 이번에 문턱을 넘은 말을 [{id, phrase, sure, score}]로 돌려준다. 묻고 답하는 말은 이어지므로 앞뒤 두 토막의 점수를 나눠 받는다 */
+  /** 토막을 차례로 넣으면 이번에 문턱을 넘은 말을 [{id, phrase, sure, score}]로 돌려준다. 묻고 답하는 말은 이어지므로 앞뒤 두 토막의 점수를 나눠 받는다. 그 말이 아닌 토막(other)은 점수를 주지도 받지도 않는다. 그대로 두면 바로 뒤의 진짜 대답이 그 토막에 가려 빠진다 */
   feed(phrase) {
     const { width, share, floor } = this.near, past = this.past, hits = [], early = this.eager && ++this.fed <= EARLY.pieces, over = (line, own, score) => score > this[line] || early && own > this[line] - EARLY[line];
-    past.push({ phrase, s: this.scores(phrase) }); if (past.length > 2 * width + 1) past.shift();
+    past.push({ phrase, s: this.scores(phrase).map((v, c) => this.other(this.ids[c], phrase) ? Math.min(v, floor) : v) }); if (past.length > 2 * width + 1) past.shift();
     for (let i = Math.max(0, past.length - 1 - width); i < past.length; i++) this.ids.forEach((id, c) => {
       let best = floor, from = i; for (let j = Math.max(0, i - width); j <= Math.min(past.length - 1, i + width); j++) if (j !== i && past[j].s[c] > best) { best = past[j].s[c]; if (best > past[i].s[c]) from = j; }
       const own = past[i].s[c], score = own + share * (best - floor); if (over('maybe', own, score)) hits.push({ id, phrase: past[from].phrase, sure: over('cut', own, score), score });   // 보여 줄 말은 이웃 가운데 가장 또렷한 토막

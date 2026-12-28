@@ -32,8 +32,9 @@ const same = rule => { const sides = [rule].flat().map(t => t.replace(/[^가-힣
  *  표준약관처럼 이름을 대야 하는 말(named)은 점수가 높아도 낱말 규칙에 걸리지 않으면 비슷한 말로만 본다.
  *  unless에 걸린 문장은 그 말을 찾을 때만 뺀다. ‘배관 사진 보내 주시면 견적 내 드릴게요’는 ‘덮기 전 사진’이 아니다 */
 export function finder(words, table, written = false) {
-  const rules = compile(sure(words, table?.must), written ? 0 : undefined), named = new Set(words.filter(w => w.named).map(w => w.id)), sense = table && new Sense(table, rules, !written), read = reader(words, written);
+  const rules = compile(sure(words, table?.must), written ? 0 : undefined), named = new Set(words.filter(w => w.named).map(w => w.id));
   const off = new Map(words.filter(w => w.unless).map(w => [w.id, new RegExp(w.unless.re || w.unless.source)])), other = (id, p) => !!off.get(id)?.test(p.toLowerCase().replace(/[^가-힣0-9a-z]/g, ''));
+  const sense = table && new Sense(table, rules, !written, other), read = reader(words, written);
   const spot = text => text.split(/\n+|[.?!…]+\s+/).flatMap(row => scan(row, rules.filter(r => !other(r.id, row)))).filter((h, i, all) => all.findIndex(x => x.id === h.id) === i);
   if (!sense) return text => spot(text).map(({ id, phrase }) => ({ id, phrase, sure: true }));
   return text => {

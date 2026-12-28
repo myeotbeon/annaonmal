@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { shell, bar, josa, gaji, SITE } from './lib/page.mjs';
-import { FIELDS } from './lib/fields.mjs';
+import { FIELDS, visit } from './lib/fields.mjs';
 import { fieldBody, client } from './pages/field.mjs';
 import { quits } from './pages/six.mjs';
 import { wordPage } from './pages/word.mjs';
@@ -27,8 +27,9 @@ for (const id of FIELDS) {
   const f = (await import(`../content/${id}.mjs`)).default, d = json(`data/${id}.json`);
   f.data = d;
   const whole = text => text.replace(/\( +\)/g, m => m.replace(/ /g, '\u00a0'));   // 채워 넣을 빈칸의 괄호가 줄 사이에서 갈라지지 않게 한다
-  f.words = f.words.map(w => ({ ...w, write: { ...w.write, text: whole(w.write.text) }, n: d.words[w.id].n, share: d.words[w.id].n / d.answers })).sort((a, b) => a.n - b.n);
+  f.words = f.words.map(w => ({ ...w, write: { ...w.write, text: whole(w.write.text), ...(w.write.cap && { cap: { ...w.write.cap, plain: whole(w.write.cap.plain) } }) }, n: d.words[w.id].n, share: d.words[w.id].n / d.answers })).sort((a, b) => a.n - b.n);
   f.sample = fs.existsSync(path.join(ROOT, `src/sample/${id}.json`)) ? json(`src/sample/${id}.json`) : null;
+  f.days = [...visit(f), ...f.days];
   fields.push(f);
 }
 const proof = fs.existsSync(path.join(ROOT, 'data/hearing.json')) ? json('data/hearing.json') : null;
@@ -53,5 +54,5 @@ save('404.html', shell({ path: '/404', og: 'home', alt: picture, paper: main.pap
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${main.data.weeks.at(-1)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 save('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 save('manifest.webmanifest', JSON.stringify({ name: '안 나온 말', short_name: '안 나온 말', start_url: '/', display: 'standalone', background_color: main.paper, theme_color: main.paper, lang: 'ko', icons: [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }] }));
-for (const [a, b] of [['src/app.js', 'app.js'], ['src/listen.js', 'listen.js'], ['src/keep.js', 'keep.js'], ['src/ko.js', 'ko.js'], ['src/count.js', 'count.js'], ['src/fresh.js', 'fresh.js'], ['src/days.js', 'days.js'], ['src/card.js', 'card.js'], ['src/sw.js', 'sw.js'], ['src/ear', 'ear'], ['src/fonts', 'fonts'], ['src/sample', 'sample'], ['src/og', 'og'], ['src/icons', '.'], ['model/dist', 'model'], ['vendor', 'vendor']]) copy(a, b);
+for (const [a, b] of [['src/app.js', 'app.js'], ['src/listen.js', 'listen.js'], ['src/keep.js', 'keep.js'], ['src/ko.js', 'ko.js'], ['src/count.js', 'count.js'], ['src/fresh.js', 'fresh.js'], ['src/days.js', 'days.js'], ['src/fill.js', 'fill.js'], ['src/card.js', 'card.js'], ['src/sw.js', 'sw.js'], ['src/ear', 'ear'], ['src/fonts', 'fonts'], ['src/sample', 'sample'], ['src/og', 'og'], ['src/icons', '.'], ['model/dist', 'model'], ['vendor', 'vendor']]) copy(a, b);
 console.log(`쪽 ${urls.length}개를 만들었습니다`);
